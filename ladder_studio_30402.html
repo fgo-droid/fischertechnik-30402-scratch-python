@@ -306,7 +306,7 @@
     .rung-number-gutter {
       width: 48px;
       background: #e5e2dc;
-      border-right: 3px double var(--rail-idle);
+      border-right: 4px double var(--rail-idle);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -327,7 +327,7 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      border-right: 3px solid var(--rail-idle);
+      border-right: 4px solid var(--rail-idle);
       min-width: 0;
     }
     .rung-container.energized .rung-body {
@@ -558,7 +558,8 @@
       margin-top: 5px;
       font-family: "Tahoma", "Segoe UI", sans-serif;
       font-size: 11px;
-      min-width: 158px;
+      font-variant-numeric: tabular-nums;
+      min-width: 164px;
       position: relative;
       z-index: 2;
       box-shadow: 1px 1px 0 rgba(15, 23, 42, 0.08);
@@ -569,17 +570,16 @@
     }
     .ab-block-title {
       color: #1e3a5f;
+      background: #f8fafc;
       font-weight: bold;
       border-bottom: 1px solid #cbd5e1;
-      margin-bottom: 3px;
-      padding-bottom: 2px;
+      margin: -4px -10px 4px -10px;
+      padding: 3px 10px;
       text-align: center;
     }
     .ladder-elem.true-state .ab-block-title {
       color: #14532d;
       background: #dcfce7;
-      margin: -4px -10px 4px -10px;
-      padding: 3px 10px;
       border-bottom-color: #86efac;
     }
 
