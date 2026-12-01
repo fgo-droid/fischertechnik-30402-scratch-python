@@ -1,6 +1,16 @@
 # 🧱 fischertechnik 30 402 — Kit Moderne Scratch (TurboWarp) & Python (Thonny)
 
-> **Ressource pédagogique Open-Source (CoderDojo)** pour redonner vie à la mythique interface robotique **fischertechnik Intelligent Interface (Réf. `30 402`, 1993)** sur les ordinateurs modernes, en **programmation par blocs (TurboWarp / Scratch 3)** via Web Serial et en **Python (Thonny)**.
+> **Ressource pédagogique Open-Source (CoderDojo)** pour redonner vie à la mythique interface robotique **fischertechnik Intelligent Interface (Réf. `30 402`, 1993)** sur les ordinateurs modernes, en **programmation par blocs (TurboWarp / Scratch 3)** via Web Serial et en **Python (Thonny)**, jusqu'à une **supervision SCADA industrielle ISA-101 / FT-View** complète.
+
+### ✨ Aperçu en images
+
+| Éditeur de Synoptiques **FT-View** (Mode Designer ISA-101) | Hommage **Rétro RSView 98** + Popup *Historical Trend* |
+| :---: | :---: |
+| ![FT-View Mode Édition ISA-101](./docs/screenshots/02_ftview_editor_isa101.png) | ![FT-View Batch Process RSView 98 & Historical Trend](./docs/screenshots/03_ftview_batch_rsview98_trend.png) |
+
+| Atelier Mécatronique `30 402` (Thème Moderne Clair) | Bibliothèque de 16 Objets Industriels **Scratch / TurboWarp** |
+| :---: | :---: |
+| ![FT-View Atelier Mécatronique](./docs/screenshots/04_ftview_mechatronique.png) | ![Bibliothèque d'Objets Industriels Scratch](./docs/screenshots/05_scratch_library_gallery.png) |
 
 ---
 
@@ -277,6 +287,8 @@ flowchart LR
   * Dans [`ft30402_turbowarp.js`](./ft30402_turbowarp.js), connectez Scratch au bus WebSocket (`ws://localhost:8402/ws`) pour piloter le `30 402` **sans conflit de port COM** et partager des tags (`TW.*`) avec FT-View.
   * Ouvrez la palette flottante **`bibliothèque d'objets industriels : [AFFICHER]`** pour injecter en 1 clic l'un des **16 sprites SVG multi-costumes** sur la scène (également disponibles en `.sprite3`, `.svg` et `.sb3` dans [`scratch_library/`](./scratch_library/README.md)).
 * **📖 Guide complet :** voir [`docs/GUIDE_FTVIEW_SCADA.md`](./docs/GUIDE_FTVIEW_SCADA.md) et [`mcp_server/README_MCP.md`](./mcp_server/README_MCP.md).
+
+![Tableau de bord SCADA ISA-101 & GEMMA](./docs/screenshots/01_scada_process_gemma.png)
 
 ### 📦 Packaging & Distribution Atelier
 Pour générer des archives propres prêtes à distribuer sur clé USB (dans `dist/`) :

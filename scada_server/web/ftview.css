@@ -427,6 +427,13 @@
   border-radius: 0;
 }
 
+.ftv-root.theme-rsview98 .ftv-trend-readout {
+  background: #000000;
+  color: #00ff00;
+  border: 2px inset #ffffff;
+  border-radius: 0;
+}
+
 /* ---------------- ANIMATIONS SVG INDUSTRIELLES ---------------- */
 @keyframes ftvFlow {
   from { stroke-dashoffset: 36; }

@@ -32,6 +32,10 @@ Cliquez ensuite sur l'onglet **`🎨 Synoptique (FT-View)`**.
 - **Sélecteur de thème** : bascule instantanément entre **ISA-101 Sombre**, **Moderne Clair** et **Rétro RSView 98**.
 - **Mode Plein Écran (`⛶`)** : transforme l'onglet en poste opérateur / kiosque avec bandeau d'alarmes intégré et barre multi-vues en bas d'écran.
 
+![FT-View Batch Process RSView 98 & Trend](./screenshots/03_ftview_batch_rsview98_trend.png)
+
+![FT-View Atelier Mécatronique 30 402](./screenshots/04_ftview_mechatronique.png)
+
 ### ✏️ Mode Édition (Designer)
 1. **Palette gauche (22 composants SVG)** : cliquez ou glissez-déposez un symbole sur la grille aimantée (**Procédé continu**, **Mécatronique 30 402**, **Instrumentation & SCADA**).
 2. **Outil Tuyau Orthogonal (`🔗 Tracer Tuyau`)** : cliquez successivement sur la grille pour poser des coudes parfaitement horizontaux/verticaux, puis double-cliquez (ou `Entrée`) pour valider.
@@ -41,6 +45,8 @@ Cliquez ensuite sur l'onglet **`🎨 Synoptique (FT-View)`**.
    - **Action au clic** : Faceplate, éditer consigne, basculer/écrire un tag, commander un moteur, naviguer vers une autre vue, ouvrir Trend, acquitter alarmes, arrêt d'urgence.
 4. **Raccourcis clavier** : `Ctrl+D` (dupliquer), `Suppr` (effacer), flèches directionnelles (ajuster), `Échap` (annuler/désélectionner).
 5. **Persistance** : **`💾 Sauver`** enregistre le synoptique multi-vues en base SQLite (`/api/synoptics`) ; **`⬇ JSON` / `⬆ JSON`** exporte ou importe un fichier `.ftview.json`.
+
+![FT-View Mode Édition Designer](./screenshots/02_ftview_editor_isa101.png)
 
 ---
 

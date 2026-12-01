@@ -67,7 +67,21 @@
       this._initialized = true;
       this.host = containerEl;
       this.api = api;
-      this.project = root.FTViewPresets.clonePreset("preset_batch_cuve");
+      const qp = new URLSearchParams(location.search);
+      const presetId = qp.get("preset") || "preset_batch_cuve";
+      this.project = root.FTViewPresets.clonePreset(presetId);
+      if (qp.get("theme") && root.FTViewSymbols.THEMES[qp.get("theme")]) {
+        this.project.theme = qp.get("theme");
+      }
+      if (qp.get("view") && this.project.views.some((v) => v.id === qp.get("view"))) {
+        this.project.activeViewId = qp.get("view");
+      }
+      if (qp.get("mode") === "edit") {
+        this.mode = "edit";
+      }
+      if (qp.get("select")) {
+        this.selectedId = qp.get("select");
+      }
       this._buildShell();
       this._renderPalette();
       this._loadSavedList();
@@ -76,6 +90,9 @@
       this._renderCanvas();
       this._renderInspector();
       this._bindGlobalKeys();
+      if (qp.get("trend") === "1") {
+        this.openTrendPopup();
+      }
     }
 
     // =========================================================================

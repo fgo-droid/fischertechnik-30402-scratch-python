@@ -2,6 +2,8 @@
 
 Ce dossier contient une **bibliothèque complète de 16 objets industriels vectoriels (54 costumes SVG multi-états)** conçue pour créer des synoptiques et maquettes animées dans **Scratch 3** et **TurboWarp**, pilotés par l'interface **fischertechnik 30 402** (en Web Serial ou via le **bus SCADA WebSocket**).
 
+![Galerie des 16 Objets Industriels Scratch](../docs/screenshots/05_scratch_library_gallery.png)
+
 ---
 
 ## 📦 Contenu du pack

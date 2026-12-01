@@ -66,6 +66,7 @@
   // CONNEXION WEBSOCKET AUTO-RECONNECT
   // =========================================================================
   function connectWS() {
+    apiGet("/api/state").then((s) => { if (s && !state) onStateUpdate(s); }).catch(() => {});
     const proto = location.protocol === "https:" ? "wss:" : "ws:";
     ws = new WebSocket(`${proto}//${location.host}/ws`);
     ws.onopen = () => {
@@ -944,6 +945,13 @@
         apiPost,
         getState: () => state,
       });
+    }
+
+    // Sélection d'onglet initiale via ?tab=synoptic|trends|alarms|ops
+    const initTab = new URLSearchParams(location.search).get("tab");
+    if (initTab) {
+      const targetBtn = document.querySelector(`.tab-btn[data-tab="${initTab}"]`);
+      if (targetBtn) targetBtn.click();
     }
 
     // Tiroir Connexion & Dropdown Studios
