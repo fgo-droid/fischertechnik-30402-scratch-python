@@ -50,7 +50,7 @@
       padding: 4px 8px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 10px;
       flex-wrap: wrap;
     }
@@ -69,6 +69,20 @@
       grid-template-columns: 115px 110px;
       gap: 3px;
     }
+    :root {
+      --wire-y: 44px;
+      --wire-idle: #1e293b;
+      --wire-hot: #16a34a;
+      --pwr-bar: #22c55e;
+      --rail-idle: #1e3a5f;
+      --sym-bg: #4ade80;
+      --sym-border: #16a34a;
+      --sym-text: #052e16;
+      --comment-bg: #fef08a;
+      --comment-border: #d4c34a;
+      --accent-run: #15803d;
+      --accent-stop: #991b1b;
+    }
     .rs-box {
       background: #ffffff;
       border: 1px inset #808080;
@@ -76,18 +90,19 @@
       font-weight: bold;
       font-size: 11px;
       text-align: center;
+      color: #1f2937;
     }
     .rs-box.run-mode {
-      background: #00aa00;
+      background: #15803d;
       color: #ffffff;
     }
     .rs-box.prog-mode {
-      background: #008080;
+      background: #334155;
       color: #ffffff;
     }
     .rs-box.serial-ok {
-      background: #ffff80;
-      color: #000000;
+      background: #fef08a;
+      color: #1f2937;
     }
 
     /* Icône d'échelle animée RSLogix */
@@ -158,8 +173,43 @@
     }
     .win-btn.primary-action {
       font-family: "Tahoma", sans-serif;
-      background: #e4e0d8;
+      background: #dcd8d0;
     }
+    .win-btn:hover {
+      background: #e6e2da;
+    }
+    .win-btn.mode-btn {
+      font-family: "Tahoma", sans-serif;
+      background: #dcd8d0;
+      color: #1f2937;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex: 1;
+    }
+    .win-btn.mode-btn.active-run {
+      background: #e6f4ea;
+      color: #14532d;
+      border-top: 2px solid #404040;
+      border-left: 2px solid #404040;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+    }
+    .win-btn.mode-btn.active-stop {
+      background: #e2e8f0;
+      color: #0f172a;
+      border-top: 2px solid #404040;
+      border-left: 2px solid #404040;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+    }
+    .win-btn.scada-connected {
+      background: #e6f4ea;
+      color: #14532d;
+    }
+    .ico-run { color: var(--accent-run); font-size: 11px; }
+    .ico-stop { color: var(--accent-stop); font-size: 11px; }
 
     /* Zone Centrale : Arbre Projet à gauche + Fenêtre LAD 2 - MAIN à droite */
     .workspace-split {
@@ -218,9 +268,9 @@
       background: #f0f0f0;
     }
     .bit-badge.on {
-      background: #00ff00;
-      color: #000000;
-      border-color: #008000;
+      background: var(--sym-bg);
+      color: var(--sym-text);
+      border-color: var(--sym-border);
     }
 
     /* Fenêtre d'édition LAD 2 -- MAIN */
@@ -241,190 +291,340 @@
     /* Un Barreau d'Échelle (Rung) RSLogix 500 */
     .rung-container {
       display: flex;
-      border-bottom: 1px solid #d4d0c8;
-      margin-bottom: 6px;
+      border-bottom: 1px solid #cbd5e1;
+      margin-bottom: 4px;
       position: relative;
+      background: #ffffff;
     }
     .rung-container.selected .rung-number-gutter {
-      background: #ff0000;
+      background: #1e3a8a;
       color: #ffffff;
+      box-shadow: inset 0 0 0 2px #0f172a;
     }
 
     /* Gouttière gauche avec le numéro de barreau 0000, 0001... */
     .rung-number-gutter {
       width: 48px;
-      background: #d4d0c8;
-      border-right: 3px double #000080;
+      background: #e5e2dc;
+      border-right: 3px double var(--rail-idle);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
+      padding-top: 36px;
       font-family: "Courier New", monospace;
       font-weight: bold;
-      font-size: 13px;
-      color: #0000ff;
+      font-size: 12.5px;
+      color: #1e3a5f;
       cursor: pointer;
       flex-shrink: 0;
     }
     .rung-container.energized .rung-number-gutter {
-      border-right: 4px solid #00ff00;
+      border-right: 4px solid var(--wire-hot);
     }
 
     .rung-body {
       flex: 1;
       display: flex;
       flex-direction: column;
-      border-right: 3px solid #000080;
+      border-right: 3px solid var(--rail-idle);
+      min-width: 0;
     }
     .rung-container.energized .rung-body {
-      border-right: 4px solid #00ff00;
+      border-right: 4px solid var(--wire-hot);
     }
 
-    /* Commentaire de Rung sur fond jaune vif (comme dans RSLogix 500 !) */
+    /* Commentaire de Rung sur fond jaune RSLogix 500 */
     .rung-comment {
-      background: #ffff00;
-      color: #000000;
-      font-family: "Times New Roman", Georgia, serif;
-      font-size: 13.5px;
-      padding: 4px 8px;
-      border-bottom: 1px solid #cccc00;
-      width: 100%;
+      background: var(--comment-bg);
+      color: #1c1917;
+      font-family: "Tahoma", "Segoe UI", sans-serif;
+      font-size: 11.5px;
+      padding: 3px 8px;
       border: none;
+      border-bottom: 1px solid var(--comment-border);
+      width: 100%;
       outline: none;
     }
     .rung-title-banner {
-      background: #00ff00;
-      color: #000000;
-      font-family: "Times New Roman", serif;
+      background: #dcfce7;
+      color: #14532d;
+      border: 1px solid #86efac;
+      font-family: "Tahoma", "Segoe UI", sans-serif;
       font-weight: bold;
       text-align: center;
-      font-size: 13.5px;
-      padding: 2px;
+      font-size: 11.5px;
+      padding: 3px 8px;
+      margin-bottom: 4px;
     }
 
-    /* Zone schématique du fil électrique horizontal */
+    /* Zone schématique du fil électrique horizontal continu (baseline fixe --wire-y = 44px) */
     .rung-wire-area {
       position: relative;
-      min-height: 92px;
+      min-height: 82px;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      padding: 14px 12px;
+      padding: 0 10px 8px 10px;
     }
-    /* Le fil bleu (ou vert si sous tension) qui traverse le barreau */
+    /* Le fil continu de gauche à droite, interrompu uniquement dans les contacts/bobines */
     .rung-wire-line {
       position: absolute;
       left: 0;
       right: 0;
-      top: 50%;
+      top: var(--wire-y);
       height: 2px;
-      background: #0000ff;
+      background: var(--wire-idle);
       z-index: 1;
+      pointer-events: none;
     }
     .rung-container.energized .rung-wire-line {
-      background: #00dd00;
-      height: 3px;
+      background: var(--wire-hot);
     }
 
     .conditions-side {
       display: flex;
-      align-items: center;
-      gap: 18px;
+      align-items: flex-start;
+      gap: 12px;
       z-index: 2;
-      padding-left: 12px;
+      padding-left: 8px;
       flex-wrap: wrap;
     }
+    .empty-rung-hint {
+      margin-top: 33px;
+      padding: 2px 8px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      color: #64748b;
+      font-size: 11px;
+      font-style: italic;
+      border-radius: 2px;
+      z-index: 2;
+    }
 
+    /* Sorties (1 sortie directe sur le fil, ou 2+ sorties en branches parallèles RSLogix) */
     .outputs-side {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      align-items: flex-end;
       z-index: 2;
-      padding-right: 14px;
-      border-left: 2px solid #0000ff;
-      padding-left: 14px;
-      background: rgba(255,255,255,0.85);
+      padding-right: 6px;
+      flex-shrink: 0;
     }
-
-    /* Composant Ladder (Contact ] [ ou Bobine ( )) */
-    .ladder-elem {
+    .outputs-side.multi-out {
+      align-items: stretch;
       background: #ffffff;
-      padding: 2px 6px;
+    }
+    .output-leg {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding: 0 14px 6px 14px;
+      min-height: 76px;
+    }
+    .out-wire {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: var(--wire-y);
+      height: 2px;
+      background: var(--wire-idle);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .rung-container.energized .out-wire {
+      background: var(--wire-hot);
+    }
+    .out-rail {
+      position: absolute;
+      width: 2px;
+      background: var(--wire-idle);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .rung-container.energized .out-rail {
+      background: var(--wire-hot);
+    }
+    .out-rail.l { left: 0; }
+    .out-rail.r { right: 0; }
+    .output-leg > .ladder-elem { position: relative; z-index: 1; }
+
+    /* Composant Ladder (Contact ] [ ou Bobine ( )) — transparent sauf l'ouverture du contact */
+    .ladder-elem {
+      background: transparent;
+      padding: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       cursor: pointer;
       border: 1px solid transparent;
       position: relative;
+      border-radius: 2px;
     }
     .ladder-elem:hover {
-      border: 1px dashed #000080;
+      border: 1px dashed #1e3a8a;
+      background: rgba(239, 246, 255, 0.35);
     }
 
-    /* Étiquette Symbole sur fond Vert Fluo #00ff00 (exactement comme RSLogix 500) */
+    /* Étiquette Symbole sur fond Vert RSLogix 500 */
     .sym-tag {
-      background: #00ff00;
-      color: #000000;
-      font-family: "Times New Roman", serif;
-      font-size: 12px;
+      background: var(--sym-bg);
+      color: var(--sym-text);
+      border: 1px solid var(--sym-border);
+      font-family: "Tahoma", "Segoe UI", sans-serif;
+      font-size: 10.5px;
+      font-weight: bold;
+      line-height: 15px;
+      height: 17px;
       padding: 0 5px;
+      margin-top: 3px;
       margin-bottom: 2px;
       white-space: nowrap;
-      font-weight: normal;
+      border-radius: 1px;
     }
 
     /* Adresse Allen-Bradley au-dessus du symbole (ex: B3:0, I:1, O:0) */
     .ab-addr-top {
-      font-family: "Times New Roman", serif;
-      font-size: 12.5px;
-      color: #000000;
-      line-height: 1.1;
+      font-family: "Tahoma", "Segoe UI", sans-serif;
+      font-size: 11px;
+      color: #111827;
+      line-height: 13px;
+      height: 13px;
+      margin-bottom: 0;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 0 3px;
     }
 
-    /* Le symbole graphique ] [ ou (L) avec surbrillance Verte quand TRUE */
+    /* Symbole vectoriel SVG aligné exactement sur la ligne de fil (--wire-y = 44px) */
     .ab-graphic {
-      font-family: "Courier New", Consolas, monospace;
-      font-size: 15px;
-      font-weight: bold;
-      color: #0000ff;
-      padding: 1px 4px;
-      margin: 1px 0;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       position: relative;
+      z-index: 2;
     }
-    .ladder-elem.true-state .ab-graphic {
-      background: #00ff00;
-      color: #000000;
-      box-shadow: 0 0 0 2px #00cc00;
+    .ab-svg {
+      display: block;
+      overflow: visible;
+    }
+    .ab-svg .sym-stroke {
+      stroke: var(--wire-idle);
+      stroke-width: 2;
+      stroke-linecap: square;
+      fill: none;
+    }
+    .ab-svg .sym-txt {
+      font-family: "Courier New", Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: bold;
+      fill: var(--wire-idle);
+      text-anchor: middle;
+    }
+    .ab-svg .pwr-bar {
+      fill: var(--pwr-bar);
+      opacity: 0;
+    }
+    .ladder-elem.true-state .ab-svg .pwr-bar {
+      opacity: 1;
+    }
+    .ladder-elem.true-state .ab-svg .sym-stroke {
+      stroke: #0f172a;
+    }
+    .ladder-elem.true-state .ab-svg .sym-txt {
+      fill: #052e16;
     }
 
     /* Numéro de bit en dessous (ex: 0, 1, 4) */
     .ab-bit-bot {
-      font-family: "Times New Roman", serif;
-      font-size: 12px;
-      color: #000000;
-      line-height: 1.1;
+      font-family: "Tahoma", "Segoe UI", sans-serif;
+      font-size: 10.5px;
+      color: #334155;
+      line-height: 13px;
+      margin-top: 1px;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 0 3px;
     }
 
-    /* Boîte spéciale pour Timer TON / Compteur CTU / Comparateur CMP */
+    /* Boîte spéciale pour Timer TON / Compteur CTU / Comparateur CMP / MOV / CLR */
+    .ladder-elem.is-block {
+      background: transparent;
+    }
     .ab-block-box {
-      border: 1.5px solid #0000ff;
+      border: 1.5px solid var(--wire-idle);
       background: #ffffff;
       padding: 4px 10px;
-      font-family: "Times New Roman", serif;
-      font-size: 12px;
-      min-width: 155px;
+      margin-top: 5px;
+      font-family: "Tahoma", "Segoe UI", sans-serif;
+      font-size: 11px;
+      min-width: 158px;
+      position: relative;
+      z-index: 2;
+      box-shadow: 1px 1px 0 rgba(15, 23, 42, 0.08);
     }
     .ladder-elem.true-state .ab-block-box {
-      border-color: #00aa00;
-      box-shadow: 0 0 0 2px #00ff00;
+      border-color: var(--wire-hot);
+      box-shadow: 0 0 0 2px var(--pwr-bar);
     }
     .ab-block-title {
-      color: #0000ff;
+      color: #1e3a5f;
       font-weight: bold;
-      border-bottom: 1px solid #0000ff;
+      border-bottom: 1px solid #cbd5e1;
       margin-bottom: 3px;
+      padding-bottom: 2px;
       text-align: center;
     }
+    .ladder-elem.true-state .ab-block-title {
+      color: #14532d;
+      background: #dcfce7;
+      margin: -4px -10px 4px -10px;
+      padding: 3px 10px;
+      border-bottom-color: #86efac;
+    }
+
+    /* Panneau inférieur de vérification (Verify Project / Integrity Check) */
+    .verify-pane {
+      display: none;
+      flex-direction: column;
+      border-top: 2px groove #ffffff;
+      background: #f8fafc;
+      max-height: 148px;
+    }
+    .verify-pane.open {
+      display: flex;
+    }
+    .verify-header {
+      background: #e2e8f0;
+      border-bottom: 1px solid #94a3b8;
+      padding: 3px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: bold;
+      color: #0f172a;
+    }
+    .verify-list {
+      overflow-y: auto;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .verify-row {
+      padding: 2px 6px;
+      cursor: pointer;
+      border-radius: 2px;
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+    }
+    .verify-row:hover { background: #e2e8f0; }
+    .verify-row.sev-error { color: #991b1b; }
+    .verify-row.sev-warning { color: #92400e; }
+    .verify-row.sev-ok { color: #14532d; font-weight: bold; cursor: default; }
 
     /* Barre d'état inférieure RSLogix 500 */
     footer {
@@ -457,7 +657,7 @@
       border-left: 2px solid #ffffff;
       border-right: 2px solid #404040;
       border-bottom: 2px solid #404040;
-      width: 380px;
+      width: 410px;
       box-shadow: 4px 4px 12px rgba(0,0,0,0.4);
     }
     .dialog-body {
@@ -477,6 +677,282 @@
       font-family: inherit;
       font-size: 12px;
     }
+
+    /* Onglets de la palette d'instructions (User / Bit / Timer/Counter / Compare) */
+    .inst-palette { flex: 1; min-width: 0; }
+    .inst-buttons { flex-wrap: nowrap; align-items: center; }
+    .palette-tab-buttons {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .rung-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 4px;
+      padding-left: 8px;
+      flex-shrink: 0;
+    }
+    .palette-tabs {
+      display: flex;
+      gap: 0;
+      margin-top: 3px;
+      padding-left: 4px;
+      border-top: 1px solid #808080;
+    }
+    .palette-tab {
+      font-family: Tahoma, sans-serif;
+      font-size: 11px;
+      padding: 1px 12px 2px;
+      margin-top: -1px;
+      margin-right: -1px;
+      background: #c8c4bc;
+      border: 1px solid #808080;
+      border-top: none;
+      border-radius: 0 0 4px 4px;
+      cursor: pointer;
+      color: #000;
+    }
+    .palette-tab:hover { background: #e4e0d8; }
+    /* Réserve la largeur du libellé en gras : l'onglet ne change pas de taille quand il devient actif */
+    .palette-tab {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .palette-tab::after {
+      content: attr(data-text);
+      font-weight: bold;
+      height: 0;
+      visibility: hidden;
+      overflow: hidden;
+      user-select: none;
+      pointer-events: none;
+    }
+    .palette-tab.active {
+      background: #d4d0c8;
+      font-weight: bold;
+      border-top: 1px solid #d4d0c8;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Branches parallèles BST / NXB / BND (OU logique) alignées sur --wire-y */
+    .ladder-branch-wrap {
+      position: relative;
+      z-index: 2;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+    }
+    .ladder-branch { display: flex; flex-direction: column; }
+    .branch-leg {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 0 14px 6px 14px;
+      min-height: 76px;
+      cursor: pointer;
+    }
+    .branch-leg:hover { background: #f8fafc; }
+    .branch-leg.selected-leg { outline: 1.5px dashed #1e3a8a; outline-offset: -2px; }
+    .leg-wire {
+      position: absolute;
+      left: 0; right: 0; top: var(--wire-y);
+      height: 2px;
+      background: var(--wire-idle);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .branch-leg.leg-power > .leg-wire { background: var(--wire-hot); }
+    .leg-rail { position: absolute; width: 2px; background: var(--wire-idle); z-index: 0; pointer-events: none; }
+    .leg-rail.l { left: 0; }
+    .leg-rail.r { right: 0; }
+    .branch-leg > .ladder-elem,
+    .branch-leg > .ladder-branch-wrap { position: relative; z-index: 1; }
+    .branch-tools { display: flex; justify-content: center; gap: 4px; padding: 2px 0 4px 0; }
+    .branch-tools button {
+      font-family: Tahoma, sans-serif;
+      font-size: 10px;
+      padding: 0 5px;
+      cursor: pointer;
+      background: #d4d0c8;
+      border: 1px outset #ffffff;
+    }
+
+    /* Dossier Data File cliquable dans l'arbre Projet */
+    .tree-folder-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      margin-bottom: 3px;
+    }
+    .tree-folder-row .tree-folder { margin: 0; }
+    .tree-df-btn {
+      font-family: Tahoma, sans-serif;
+      font-size: 10px;
+      padding: 0 5px;
+      cursor: pointer;
+      background: #e2dfd7;
+      border: 1px outset #ffffff;
+      color: #1e3a5f;
+    }
+    .tree-df-btn:hover { background: #dbeafe; }
+
+    /* Badge Forces dans le panneau de statut (style RSLogix 500) */
+    .rs-box.forces-active {
+      background: #facc15;
+      color: #1c1917;
+      cursor: pointer;
+    }
+    .bit-badge.forced {
+      background: #fef08a;
+      color: #78350f;
+      border-color: #d97706;
+    }
+
+    /* Fenêtre flottante Data File RSLogix 500 */
+    .df-window {
+      position: fixed;
+      top: 115px;
+      right: 28px;
+      width: 560px;
+      max-width: calc(100vw - 32px);
+      background: #d4d0c8;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      box-shadow: 5px 5px 16px rgba(15, 23, 42, 0.35);
+      z-index: 9500;
+      display: none;
+      flex-direction: column;
+    }
+    .df-window.open { display: flex; }
+    .df-titlebar {
+      background: linear-gradient(90deg, #0a246a 0%, #3a6ea5 100%);
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 11.5px;
+      padding: 4px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: move;
+    }
+    .df-body {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .df-table-wrap {
+      background: #ffffff;
+      border: 2px inset #808080;
+      overflow-x: auto;
+    }
+    .df-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: "Courier New", Consolas, monospace;
+      font-size: 12px;
+    }
+    .df-table th {
+      background: #cbd5e1;
+      color: #0f172a;
+      border: 1px solid #94a3b8;
+      padding: 3px 5px;
+      text-align: center;
+      font-family: Tahoma, sans-serif;
+      font-size: 11px;
+    }
+    .df-table td {
+      border: 1px solid #e2e8f0;
+      padding: 4px 5px;
+      text-align: center;
+    }
+    .df-table td.df-offset {
+      background: #f1f5f9;
+      font-weight: bold;
+      text-align: left;
+      padding-left: 7px;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+    .df-bit-cell {
+      cursor: pointer;
+      font-weight: bold;
+      min-width: 28px;
+      user-select: none;
+    }
+    .df-bit-cell:hover { background: #e0f2fe; }
+    .df-bit-cell.bit-on { background: #dcfce7; color: #14532d; }
+    .df-bit-cell.bit-sel { outline: 2px solid #1d4ed8; outline-offset: -2px; }
+    .df-bit-cell.force-1 { background: #fef08a; color: #854d0e; }
+    .df-bit-cell.force-0 { background: #fed7aa; color: #9a3412; }
+    .df-subhdr {
+      font-family: Tahoma, sans-serif;
+      font-size: 9.5px;
+      color: #475569;
+      display: block;
+      font-weight: normal;
+    }
+    .df-motor-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .df-motor-card {
+      background: #f8fafc;
+      border: 1px solid #94a3b8;
+      padding: 4px 6px;
+      text-align: center;
+      font-size: 11px;
+    }
+    .df-motor-card.m-active { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .df-motor-card.m-brake { background: #fef08a; border-color: #ca8a04; color: #713f12; }
+    .df-push-bar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      background: #e5e2dc;
+      border: 1px inset #ffffff;
+      padding: 4px 6px;
+      font-size: 11px;
+      flex-wrap: wrap;
+    }
+    .df-push-bar input {
+      width: 110px;
+      padding: 2px 5px;
+      font-family: "Courier New", monospace;
+      font-size: 11.5px;
+    }
+    .df-inspector {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      align-items: center;
+      font-size: 11px;
+    }
+    .df-info-box {
+      background: #ffffff;
+      border: 1px inset #808080;
+      padding: 2px 6px;
+      font-family: Tahoma, sans-serif;
+      font-size: 11px;
+      color: #1e293b;
+    }
+    .df-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      border-top: 1px solid #94a3b8;
+      padding-top: 5px;
+      flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
@@ -489,19 +965,24 @@
 
   <!-- BARRE DE MENU -->
   <div class="win-menubar">
-    <span><u>F</u>ile</span>
-    <span><u>E</u>dit</span>
-    <span><u>V</u>iew</span>
-    <span><u>S</u>earch</span>
+    <span onclick="exportProjectFile()" title="Exporter le programme Ladder (.rss.json)">💾 Exporter (.rss.json)</span>
+    <span onclick="triggerImportProject()" title="Importer un programme Ladder (.rss.json)">📂 Importer</span>
+    <span onclick="openDataFileModal('O0')" title="Ouvrir la fenêtre Data File (bits, Radix, forçages, poussage de mots)">📊 Data Files</span>
+    <span onclick="runIntegrityCheck(true)" title="Vérifier l'intégrité du programme (Verify Project)">✔️ Vérifier</span>
     <span onclick="toggleSerialConnection()"><u>C</u>omms (RS-232)</span>
-    <span><u>T</u>ools</span>
+    <span onclick="toggleScadaBridge()">SCADA (WS)</span>
+    <input type="file" id="importFileInput" accept=".json,.rss" style="display:none;" onchange="handleImportProjectFile(event)">
     <div style="margin-left:auto; display:flex; align-items:center; gap:6px;">
       <b>Programme démo (.RSS) :</b>
       <select id="presetSelect" onchange="loadPreset(this.value)" style="font-size:11.5px; padding:2px;">
-        <option value="osr_toggle">1. TELE_OSR.RSS — Télérupteur avec Front Montant [OSR] &amp; Latch (L)/(U)</option>
+        <option value="blank">0. BLANK.RSS — Projet Vierge (Page blanche, départ de zéro)</option>
+        <option value="osr_toggle" selected>1. TELE_OSR.RSS — Télérupteur avec Front Montant [OSR] &amp; Latch (L)/(U)</option>
         <option value="seal_in">2. SEAL_IN.RSS — Démarrage Moteur Auto-Maintenu (Marche E1 / Arrêt E2)</option>
         <option value="vending">3. VENDING_SLC.RSS — Distributeur de Mouchoirs (Pièce E1, Timer T4:0 &amp; Poussoir)</option>
         <option value="barrier">4. BARRIER_AB.RSS — Barrière de Parking (Comparateur EX &amp; Fins de course)</option>
+        <option value="or_branch">5. OR_BRANCH.RSS — OU logique (Branches BST/NXB/BND) &amp; Auto-maintien</option>
+        <option value="timers_cmp">6. TIMERS_CMP.RSS — TOF/RTO, CTU/CTD/RES, Comparaisons, LIM, MOV/CLR</option>
+        <option value="word_push">7. WORD_OUT.RSS — Poussage de Mot Entier (MOV B3:0 / I:1 → O:0, Motifs &amp; CLR)</option>
       </select>
     </div>
   </div>
@@ -513,7 +994,7 @@
       <div class="status-grid">
         <div id="plcModeBox" class="rs-box run-mode">REMOTE RUN</div>
         <div id="serialBox" class="rs-box">SIMULATION</div>
-        <div class="rs-box">No Edits</div>
+        <div id="forcesBox" class="rs-box" style="cursor:pointer;" onclick="openDataFileModal('O0')" title="Cliquez pour ouvrir Data File O0 et gérer les forçages">No Forces</div>
         <div class="rs-box" style="font-size:10px;">Driver: FT30402</div>
       </div>
       <div id="ladderSpinner" class="ladder-spinner spinning" title="Balayage Automate (Scan Cycle) actif">
@@ -522,10 +1003,13 @@
         </div>
       </div>
       <div style="display:flex; flex-direction:column; gap:3px;">
-        <button id="btnConnect" class="win-btn primary-action" onclick="toggleSerialConnection()">🔌 Connecter COM</button>
         <div style="display:flex; gap:3px;">
-          <button class="win-btn" style="background:#b9f6ca;" onclick="setPlcRun(true)">▶ RUN</button>
-          <button class="win-btn" style="background:#ffcdd2;" onclick="setPlcRun(false)">⏹ PROG/STOP</button>
+          <button id="btnConnect" class="win-btn primary-action" onclick="toggleSerialConnection()">🔌 Connecter COM</button>
+          <button id="btnScadaBridge" class="win-btn primary-action" onclick="toggleScadaBridge()" title="Connecter au Serveur SCADA Python (ws://127.0.0.1:8402/ws)">🌐 Serveur SCADA</button>
+        </div>
+        <div style="display:flex; gap:3px;">
+          <button id="btnRun" class="win-btn mode-btn active-run" onclick="setPlcRun(true)"><span class="ico-run">▶</span> RUN</button>
+          <button id="btnStop" class="win-btn mode-btn" onclick="setPlcRun(false)"><span class="ico-stop">■</span> PROG/STOP</button>
         </div>
       </div>
     </div>
@@ -537,21 +1021,16 @@
         <span><i>(Cliquez sur un symbole du schéma pour modifier son adresse !)</i></span>
       </div>
       <div class="inst-buttons">
-        <button class="win-btn" onclick="addConditionToSelectedRung('XIC')" title="Examine If Closed (Contact Normalement Ouvert)">—] [— XIC</button>
-        <button class="win-btn" onclick="addConditionToSelectedRung('XIO')" title="Examine If Open (Contact Normalement Fermé)">—]/[— XIO</button>
-        <button class="win-btn" onclick="addConditionToSelectedRung('OSR')" title="One-Shot Rising (Impulsion sur Front Montant)">—[OSR]—</button>
-        <button class="win-btn" onclick="addConditionToSelectedRung('LES')" title="Comparateur Analogique EX < Seuil">—[LES EX&lt;]—</button>
-        <button class="win-btn" onclick="addConditionToSelectedRung('GRT')" title="Comparateur Analogique EX > Seuil">—[GRT EX&gt;]—</button>
-        <span style="border-left:2px groove #fff; margin:0 2px;"></span>
-        <button class="win-btn" onclick="addOutputToSelectedRung('OTE')" title="Output Energize (Bobine Normale)">—( )— OTE</button>
-        <button class="win-btn" onclick="addOutputToSelectedRung('OTL')" title="Output Latch (Bobine Set / Maintien)">—(L)— OTL</button>
-        <button class="win-btn" onclick="addOutputToSelectedRung('OTU')" title="Output Unlatch (Bobine Reset)">—(U)— OTU</button>
-        <button class="win-btn" onclick="addOutputToSelectedRung('TON')" title="Timer On-Delay (Temporisateur T4)">—[TON T4]—</button>
-        <button class="win-btn" onclick="addOutputToSelectedRung('CTU')" title="Count Up (Compteur C5)">—[CTU C5]—</button>
-        <span style="border-left:2px groove #fff; margin:0 2px;"></span>
-        <button class="win-btn primary-action" onclick="addNewRung()">➕ Nouveau Rung</button>
-        <button class="win-btn primary-action" onclick="deleteSelectedRung()">🗑️ Suppr. Rung</button>
+        <!-- Boutons de l'onglet actif (générés par renderPaletteTab) -->
+        <div id="paletteTabButtons" class="palette-tab-buttons"></div>
+        <div class="rung-actions">
+          <button class="win-btn primary-action" onclick="addNewRung()">➕ Nouveau Rung</button>
+          <button class="win-btn primary-action" onclick="deleteSelectedRung()">🗑️ Suppr. Rung</button>
+          <button class="win-btn primary-action" onclick="runIntegrityCheck(true)" title="Vérifier le projet Ladder (double bobines, RTO sans RES, etc.)">✔️ Vérifier</button>
+        </div>
       </div>
+      <!-- Onglets par famille, comme la barre d'instructions RSLogix 500 -->
+      <div id="paletteTabs" class="palette-tabs"></div>
     </div>
   </div>
 
@@ -564,22 +1043,40 @@
         <span>SLC 5/04</span>
       </div>
       <div class="tree-content">
-        <div class="tree-folder">🔌 I1 - INPUT (Capteurs E1–E8)</div>
+        <div class="tree-folder-row">
+          <div class="tree-folder">🔌 I1 - INPUT (Capteurs E1–E8)</div>
+          <button class="tree-df-btn" onclick="openDataFileModal('I1')" title="Ouvrir Data File I1 (binaire/déc/hex)">Table</button>
+        </div>
         <div style="font-size:10.5px; color:#555; padding-left:8px; margin-bottom:3px;">
           (Cliquez sur une entrée pour la forcer à 1 ou 0)
         </div>
         <div id="treeInputs"></div>
 
-        <div class="tree-folder">⚙️ O0 - OUTPUT (Moteurs M1–M4)</div>
+        <div class="tree-folder-row">
+          <div class="tree-folder">⚙️ O0 - OUTPUT (Moteurs M1–M4)</div>
+          <button class="tree-df-btn" onclick="openDataFileModal('O0')" title="Ouvrir Data File O0 (bits, forçages, poussage mot)">Table</button>
+        </div>
         <div id="treeOutputs"></div>
 
-        <div class="tree-folder">🟢 B3 - BINARY (Bits Internes)</div>
+        <div class="tree-folder-row">
+          <div class="tree-folder">🟢 B3 - BINARY (Bits Internes)</div>
+          <button class="tree-df-btn" onclick="openDataFileModal('B3')" title="Ouvrir Data File B3 (bits et mot B3:0)">Table</button>
+        </div>
         <div id="treeBinary"></div>
 
-        <div class="tree-folder">⏱️ T4 - TIMER &amp; C5 - COUNTER</div>
+        <div class="tree-folder-row">
+          <div class="tree-folder">⏱️ T4 - TIMER &amp; C5 - COUNTER</div>
+          <div style="display:flex; gap:2px;">
+            <button class="tree-df-btn" onclick="openDataFileModal('T4')">T4</button>
+            <button class="tree-df-btn" onclick="openDataFileModal('C5')">C5</button>
+          </div>
+        </div>
         <div id="treeTimers"></div>
 
-        <div class="tree-folder">🌡️ N7 - INTEGER (Analog EX / EY)</div>
+        <div class="tree-folder-row">
+          <div class="tree-folder">🌡️ N7 - INTEGER (Analog EX / EY)</div>
+          <button class="tree-df-btn" onclick="openDataFileModal('N7')" title="Ouvrir Data File N7 (entiers)">Table</button>
+        </div>
         <div style="padding:4px 8px;">
           <div style="display:flex; justify-content:space-between;">
             <b>N7:0 (EX) :</b> <span id="n7_0_val">500</span>
@@ -590,6 +1087,7 @@
           </div>
           <input type="range" id="eyRange" min="0" max="1000" value="500" style="width:100%;" oninput="analogN7[1]=Number(this.value)">
         </div>
+        <div id="treeIntegers"></div>
       </div>
     </div>
 
@@ -605,6 +1103,13 @@
         </div>
         <div id="rungsContainer"></div>
       </div>
+      <div id="verifyPane" class="verify-pane">
+        <div class="verify-header">
+          <span id="verifySummary">✔️ Vérification d'intégrité (Verify Project)</span>
+          <button class="win-btn" style="padding:0 6px; font-size:10px;" onclick="closeVerifyPane()">✕</button>
+        </div>
+        <div id="verifyList" class="verify-list"></div>
+      </div>
     </div>
   </div>
 
@@ -612,11 +1117,59 @@
   <footer>
     <div class="status-cell" id="footerMsg">Prêt — Cliquez sur les entrées I:1/0 (E1) à gauche ou connectez l'interface 30 402 en RS-232.</div>
     <div style="display:flex; gap:6px;">
-      <div class="status-cell" id="scanCounterCell">Scan: 40 ms</div>
-      <div class="status-cell">2:0000</div>
-      <div class="status-cell" id="runStateCell" style="background:#00ff00; font-weight:bold;">RUN</div>
+      <div class="status-cell" id="scanCounterCell">Scan: 45 ms</div>
+      <div class="status-cell">LAD 2</div>
+      <div class="status-cell" id="runStateCell" style="background:#15803d; color:#ffffff; font-weight:bold;">RUN</div>
     </div>
   </footer>
+
+  <!-- FENÊTRE FLOTTANTE DATA FILE RSLOGIX 500 (O0 / I1 / B3 / T4 / C5 / N7) -->
+  <div id="dataFileWindow" class="df-window">
+    <div id="dfTitlebar" class="df-titlebar">
+      <span id="dfTitleText">📊 Data File O0 (bin) -- OUTPUT</span>
+      <button onclick="closeDataFileModal()" style="background:#d4d0c8; border:1px outset #fff; font-weight:bold; cursor:pointer; padding:0 5px;">X</button>
+    </div>
+    <div class="df-body">
+      <div id="dfTableWrap" class="df-table-wrap"></div>
+      <div id="dfMotorStrip" class="df-motor-strip" style="display:none;"></div>
+      <div id="dfPushBar" class="df-push-bar" style="display:none;">
+        <b id="dfPushLabel">Pousser mot O:0 :</b>
+        <input type="text" id="dfPushInput" placeholder="ex: 5, 0x12, 0b1010">
+        <button class="win-btn primary-action" onclick="pushWordFromDataFile()">⚡ Pousser</button>
+        <button id="dfCopyB3ToO0Btn" class="win-btn primary-action" style="display:none;" onclick="pushB3WordToO0()">➡ Copier B3:0 → O:0</button>
+        <span id="dfSerialByteInfo" style="margin-left:auto; font-family:'Courier New',monospace; color:#334155;"></span>
+      </div>
+      <div class="df-inspector">
+        <div id="dfCellInfo" class="df-info-box">Cliquez sur un bit pour le basculer ou l'inspecter.</div>
+        <div style="display:flex; align-items:center; gap:4px;">
+          <b>Radix :</b>
+          <select id="dfRadixSelect" onchange="setDataFileRadix(this.value)" style="font-size:11px; padding:1px 3px;">
+            <option value="bin">Binary</option>
+            <option value="dec">Decimal</option>
+            <option value="hex">Hex/BCD</option>
+          </select>
+        </div>
+      </div>
+      <div class="df-footer">
+        <div style="display:flex; align-items:center; gap:5px;">
+          <b>Fichier :</b>
+          <select id="dfFileSelect" onchange="openDataFileModal(this.value)" style="font-size:11px; padding:1px 4px;">
+            <option value="O0">O0 - OUTPUT (M1–M4)</option>
+            <option value="I1">I1 - INPUT (E1–E8)</option>
+            <option value="B3">B3 - BINARY (B3:0)</option>
+            <option value="T4">T4 - TIMER (T4:0..3)</option>
+            <option value="C5">C5 - COUNTER (C5:0..3)</option>
+            <option value="N7">N7 - INTEGER (N7:0..5)</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:4px;">
+          <button id="dfToggleForcesBtn" class="win-btn primary-action" onclick="toggleForcesEnabled()">Forces: ON</button>
+          <button class="win-btn primary-action" onclick="clearAllOutputForces()">RAZ Forçages</button>
+          <button class="win-btn primary-action" onclick="closeDataFileModal()">Fermer</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- BOÎTE DE DIALOGUE D'ÉDITION D'UN ÉLÉMENT LADDER -->
   <div id="editModal" class="modal-backdrop">
@@ -635,12 +1188,31 @@
           <select id="editTypeSelect"></select>
         </div>
         <div class="dialog-row">
-          <label><b>Adresse Allen-Bradley :</b></label>
+          <label><b id="editAddrLabel">Adresse fischertechnik :</b></label>
           <select id="editAddrSelect"></select>
+        </div>
+        <div class="dialog-row" id="editSrcBRow">
+          <label><b id="editSrcBLabel">Source B :</b></label>
+          <select id="editSrcBSelect"></select>
         </div>
         <div class="dialog-row" id="editParamRow">
           <label><b id="editParamLabel">Preset / Seuil :</b></label>
-          <input type="number" id="editParamInput" value="2.0" step="0.5">
+          <input type="number" id="editParamInput" value="2.0" step="any">
+        </div>
+        <div class="dialog-row" id="editSrc2Row">
+          <label><b id="editSrc2Label">High (source) :</b></label>
+          <select id="editSrc2Select"></select>
+        </div>
+        <div class="dialog-row" id="editParam2Row">
+          <label><b id="editParam2Label">High :</b></label>
+          <input type="number" id="editParam2Input" value="800" step="any">
+        </div>
+        <div class="dialog-row" id="editBaseRow">
+          <label><b>Base de temps :</b></label>
+          <select id="editBaseSelect">
+            <option value="1">1.0 s</option>
+            <option value="0.01">0.01 s</option>
+          </select>
         </div>
         <div style="display:flex; justify-content:space-between; margin-top:8px;">
           <button class="win-btn" style="color:#b00000;" onclick="deleteCurrentElement()">🗑️ Supprimer</button>
@@ -663,32 +1235,58 @@
 
     // O:0/0 à O:0/7 -> Sorties physiques M1+, M1-, M2+, M2-, M3+, M3-, M4+, M4-
     const outputsO0 = [false, false, false, false, false, false, false, false];
+    // Forçages individuels des sorties O:0/0..7 (null = normal, true = forcé 1, false = forcé 0)
+    const forceOutputsO0 = [null, null, null, null, null, null, null, null];
+    let forcesEnabled = true;
+
+    function hasActiveOutputForces() {
+      return forceOutputsO0.some((v) => v !== null);
+    }
+
+    function getEffectiveOutputBit(idx) {
+      if (forcesEnabled && forceOutputsO0[idx] !== null) return Boolean(forceOutputsO0[idx]);
+      return Boolean(outputsO0[idx]);
+    }
+
+    function clearAllOutputForces() {
+      for (let i = 0; i < 8; i++) forceOutputsO0[i] = null;
+      updateForcesBadge();
+      renderDataFileModal();
+    }
+
     const OUTPUT_NAMES = [
       "M1 Droite/ON (O:0/0)", "M1 Gauche (O:0/1)",
       "M2 Droite/ON (O:0/2)", "M2 Gauche (O:0/3)",
       "M3 Droite/ON (O:0/4)", "M3 Gauche (O:0/5)",
       "M4 Droite/ON (O:0/6)", "M4 Gauche (O:0/7)"
     ];
+    const OUTPUT_SHORT = ["M1+", "M1-", "M2+", "M2-", "M3+", "M3-", "M4+", "M4-"];
 
     // B3:0/0 à B3:0/7 -> Bits internes
     const binaryB3 = [false, false, false, false, false, false, false, false];
     // Mémoire de l'état précédent pour les instructions [OSR] (One-Shot Rising)
     const osrMemory = {};
 
-    // T4:0 à T4:1 -> Temporisateurs TON (Preset en secondes, Accumulateur en secondes, bit DN)
+    // T4:0 à T4:3 -> Temporisateurs. PRE et ACC en "ticks" entiers (comme le SLC 500) ;
+    // base = durée d'un tick en secondes (1.0 ou 0.01). frac = temps réel pas encore converti en tick.
     const timersT4 = [
-      { pre: 2.0, acc: 0.0, dn: false, en: false },
-      { pre: 3.0, acc: 0.0, dn: false, en: false }
+      { pre: 2, acc: 0, base: 1.0, frac: 0, dn: false, en: false, tt: false },
+      { pre: 3, acc: 0, base: 1.0, frac: 0, dn: false, en: false, tt: false },
+      { pre: 5, acc: 0, base: 1.0, frac: 0, dn: false, en: false, tt: false },
+      { pre: 5, acc: 0, base: 1.0, frac: 0, dn: false, en: false, tt: false }
     ];
+    const TIME_BASES = [1.0, 0.01];
 
-    // C5:0 à C5:1 -> Compteurs CTU (Preset, Accumulateur, bit DN, mémoire front CU)
+    // C5:0 à C5:3 -> Compteurs (Preset, Accumulateur, bits CU / CD / DN ; CU et CD servent de mémoire de front)
     const countersC5 = [
-      { pre: 3, acc: 0, dn: false, prevCu: false },
-      { pre: 5, acc: 0, dn: false, prevCu: false }
+      { pre: 3, acc: 0, dn: false, cu: false, cd: false },
+      { pre: 5, acc: 0, dn: false, cu: false, cd: false },
+      { pre: 5, acc: 0, dn: false, cu: false, cd: false },
+      { pre: 5, acc: 0, dn: false, cu: false, cd: false }
     ];
 
-    // N7:0 (EX) et N7:1 (EY) -> Entiers analogiques 0..1000
-    const analogN7 = [500, 500];
+    // N7:0 (EX) et N7:1 (EY) -> Entiers analogiques 0..1000 ; N7:2 à N7:5 -> Entiers de travail (MOV / CLR)
+    const analogN7 = [500, 500, 0, 0, 0, 0];
 
     // Catalogue de toutes les adresses disponibles dans l'éditeur
     const ADDRESS_CATALOG = [
@@ -705,6 +1303,9 @@
       { addr: "B3:0/2", top: "B3:0", bot: "2", label: "Bit Interne B3:0/2" },
       { addr: "B3:0/3", top: "B3:0", bot: "3", label: "Bit Interne B3:0/3" },
       { addr: "B3:0/4", top: "B3:0", bot: "4", label: "Bit Interne B3:0/4" },
+      { addr: "B3:0/5", top: "B3:0", bot: "5", label: "Bit Interne B3:0/5" },
+      { addr: "B3:0/6", top: "B3:0", bot: "6", label: "Bit Interne B3:0/6" },
+      { addr: "B3:0/7", top: "B3:0", bot: "7", label: "Bit Interne B3:0/7" },
       { addr: "O:0/0", top: "O:0", bot: "0 (M1+)", label: "Sortie M1 Droite/ON (O:0/0)" },
       { addr: "O:0/1", top: "O:0", bot: "1 (M1-)", label: "Sortie M1 Gauche (O:0/1)" },
       { addr: "O:0/2", top: "O:0", bot: "2 (M2+)", label: "Sortie M2 Droite/LED (O:0/2)" },
@@ -712,15 +1313,45 @@
       { addr: "O:0/4", top: "O:0", bot: "4 (M3+)", label: "Sortie M3 Droite/ON (O:0/4)" },
       { addr: "O:0/5", top: "O:0", bot: "5 (M3-)", label: "Sortie M3 Gauche (O:0/5)" },
       { addr: "O:0/6", top: "O:0", bot: "6 (M4+)", label: "Sortie M4 Droite/ON (O:0/6)" },
-      { addr: "O:0/7", top: "O:0", bot: "7 (M4-)", label: "Sortie M4 Gauche (O:0/7)" },
-      { addr: "T4:0/DN", top: "T4:0", bot: "DN", label: "Bit Fin de Timer T4:0/DN" },
-      { addr: "T4:1/DN", top: "T4:1", bot: "DN", label: "Bit Fin de Timer T4:1/DN" },
-      { addr: "C5:0/DN", top: "C5:0", bot: "DN", label: "Bit Fin de Compteur C5:0/DN" },
-      { addr: "T4:0", top: "T4:0", bot: "TON", label: "Temporisateur T4:0" },
-      { addr: "T4:1", top: "T4:1", bot: "TON", label: "Temporisateur T4:1" },
-      { addr: "C5:0", top: "C5:0", bot: "CTU", label: "Compteur C5:0" },
-      { addr: "N7:0", top: "N7:0", bot: "EX", label: "Analogique EX (N7:0)" }
+      { addr: "O:0/7", top: "O:0", bot: "7 (M4-)", label: "Sortie M4 Gauche (O:0/7)" }
     ];
+    // Bits d'état, éléments et mots des timers / compteurs, entiers N7
+    timersT4.forEach((_, i) => {
+      [["EN", "Timer actif"], ["TT", "Timer en cours"], ["DN", "Fin de Timer"]].forEach(([b, txt]) =>
+        ADDRESS_CATALOG.push({ addr: `T4:${i}/${b}`, top: `T4:${i}`, bot: b, label: `Bit ${txt} T4:${i}/${b}` }));
+    });
+    countersC5.forEach((_, i) => {
+      [["CU", "Comptage"], ["CD", "Décomptage"], ["DN", "Fin de Compteur"]].forEach(([b, txt]) =>
+        ADDRESS_CATALOG.push({ addr: `C5:${i}/${b}`, top: `C5:${i}`, bot: b, label: `Bit ${txt} C5:${i}/${b}` }));
+    });
+    timersT4.forEach((_, i) => ADDRESS_CATALOG.push({ addr: `T4:${i}`, top: `T4:${i}`, bot: "TIMER", label: `Temporisateur T4:${i}` }));
+    countersC5.forEach((_, i) => ADDRESS_CATALOG.push({ addr: `C5:${i}`, top: `C5:${i}`, bot: "COUNTER", label: `Compteur C5:${i}` }));
+    ADDRESS_CATALOG.push({ addr: "I:1", top: "I:1", bot: "WORD", label: "Mot Entrées E1–E8 (I:1, 0..255)" });
+    ADDRESS_CATALOG.push({ addr: "O:0", top: "O:0", bot: "WORD", label: "Mot Sorties M1–M4 (O:0, 0..255)" });
+    ADDRESS_CATALOG.push({ addr: "B3:0", top: "B3:0", bot: "WORD", label: "Mot Binaire interne (B3:0, 0..255)" });
+    ADDRESS_CATALOG.push({ addr: "N7:0", top: "N7:0", bot: "EX", label: "Analogique EX (N7:0)" });
+    ADDRESS_CATALOG.push({ addr: "N7:1", top: "N7:1", bot: "EY", label: "Analogique EY (N7:1)" });
+    for (let i = 2; i < analogN7.length; i++) {
+      ADDRESS_CATALOG.push({ addr: `N7:${i}`, top: `N7:${i}`, bot: "INT", label: `Entier N7:${i}` });
+    }
+    timersT4.forEach((_, i) => ["PRE", "ACC"].forEach((w) =>
+      ADDRESS_CATALOG.push({ addr: `T4:${i}.${w}`, top: `T4:${i}`, bot: w, label: `Timer T4:${i}.${w} (ticks)` })));
+    countersC5.forEach((_, i) => ["PRE", "ACC"].forEach((w) =>
+      ADDRESS_CATALOG.push({ addr: `C5:${i}.${w}`, top: `C5:${i}`, bot: w, label: `Compteur C5:${i}.${w}` })));
+
+    // Nature d'une adresse : bit_rw, bit_ro, timer, counter, word_ro (I:1), word_rw (O:0, B3:0, N7:x, .PRE/.ACC)
+    function addrKind(addr) {
+      if (/^T4:\d+$/.test(addr)) return "timer";
+      if (/^C5:\d+$/.test(addr)) return "counter";
+      if (addr === "I:1") return "word_ro";
+      if (addr === "O:0" || addr === "B3:0" || /^N7:\d+$/.test(addr) || /\.(ACC|PRE)$/.test(addr)) return "word_rw";
+      if (/^(O:0|B3:0)\/\d+$/.test(addr)) return "bit_rw";
+      return "bit_ro";
+    }
+
+    function elemIdx(addr) {
+      return parseInt(String(addr).split(":")[1], 10) || 0;
+    }
 
     function getBitValue(addr) {
       if (addr.startsWith("I:1/")) {
@@ -735,23 +1366,126 @@
         const idx = parseInt(addr.split("/")[1], 10);
         return Boolean(binaryB3[idx]);
       }
-      if (addr === "T4:0/DN") return timersT4[0].dn;
-      if (addr === "T4:1/DN") return timersT4[1].dn;
-      if (addr === "C5:0/DN") return countersC5[0].dn;
+      let m = /^T4:(\d+)\/(EN|TT|DN)$/.exec(addr);
+      if (m) { const t = timersT4[+m[1]]; return t ? Boolean(t[m[2].toLowerCase()]) : false; }
+      m = /^C5:(\d+)\/(CU|CD|DN)$/.exec(addr);
+      if (m) { const c = countersC5[+m[1]]; return c ? Boolean(c[m[2].toLowerCase()]) : false; }
       return false;
     }
 
     function setBitValue(addr, val) {
       if (addr.startsWith("O:0/")) {
         const idx = parseInt(addr.split("/")[1], 10);
-        outputsO0[idx] = Boolean(val);
+        if (idx >= 0 && idx < outputsO0.length) outputsO0[idx] = Boolean(val);
       } else if (addr.startsWith("B3:0/")) {
         const idx = parseInt(addr.split("/")[1], 10);
-        binaryB3[idx] = Boolean(val);
+        if (idx >= 0 && idx < binaryB3.length) binaryB3[idx] = Boolean(val);
       } else if (addr === "C5:0" && !val) {
         countersC5[0].acc = 0;
         countersC5[0].dn = false;
       }
+    }
+
+    // Lecture / écriture des mots : I:1, O:0, B3:0 (8 bits 0..255), N7:x, T4:x.PRE/.ACC, C5:x.PRE/.ACC
+    function packBits8(getter) {
+      let w = 0;
+      for (let i = 0; i < 8; i++) {
+        if (getter(i)) w |= (1 << i);
+      }
+      return w;
+    }
+
+    function getWordValue(addr) {
+      if (addr === "I:1") return packBits8((i) => Boolean(hwInputsI1[i] || forceInputsI1[i]));
+      if (addr === "O:0") return packBits8((i) => Boolean(outputsO0[i]));
+      if (addr === "B3:0") return packBits8((i) => Boolean(binaryB3[i]));
+      let m = /^N7:(\d+)$/.exec(addr);
+      if (m) return Number(analogN7[+m[1]] || 0);
+      m = /^T4:(\d+)\.(ACC|PRE)$/.exec(addr);
+      if (m) { const t = timersT4[+m[1]]; return t ? (m[2] === "ACC" ? t.acc : t.pre) : 0; }
+      m = /^C5:(\d+)\.(ACC|PRE)$/.exec(addr);
+      if (m) { const c = countersC5[+m[1]]; return c ? (m[2] === "ACC" ? c.acc : c.pre) : 0; }
+      return 0;
+    }
+
+    function setWordValue(addr, val) {
+      const v = Number(val) || 0;
+      if (addr === "O:0") {
+        const mask = Math.round(v) & 0xFF;
+        for (let i = 0; i < 8; i++) outputsO0[i] = Boolean(mask & (1 << i));
+        return;
+      }
+      if (addr === "B3:0") {
+        const mask = Math.round(v) & 0xFF;
+        for (let i = 0; i < 8; i++) binaryB3[i] = Boolean(mask & (1 << i));
+        return;
+      }
+      let m = /^N7:(\d+)$/.exec(addr);
+      if (m) {
+        const n = +m[1];
+        if (n >= 0 && n < analogN7.length) analogN7[n] = v;
+        if (n === 0 || n === 1) {
+          const el = document.getElementById(n === 0 ? "exRange" : "eyRange");
+          if (el) el.value = v;
+        }
+        return;
+      }
+      m = /^T4:(\d+)\.(ACC|PRE)$/.exec(addr);
+      if (m) {
+        const t = timersT4[+m[1]];
+        if (t) {
+          const clamped = Math.max(0, Math.round(v));
+          if (m[2] === "ACC") { t.acc = clamped; t.frac = 0; }
+          else t.pre = clamped;
+        }
+        return;
+      }
+      m = /^C5:(\d+)\.(ACC|PRE)$/.exec(addr);
+      if (m) {
+        const c = countersC5[+m[1]];
+        if (c) { if (m[2] === "ACC") c.acc = Math.round(v); else c.pre = Math.round(v); c.dn = c.acc >= c.pre; }
+      }
+    }
+
+    // Valeur de la Source B (comparaisons) ou de la Source (MOV) : adresse ou constante
+    function operandB(item) {
+      return item.srcB ? getWordValue(item.srcB) : Number(item.param ?? 0);
+    }
+
+    function limLow(item) { return item.lowSrc ? getWordValue(item.lowSrc) : Number(item.param ?? 0); }
+    function limHigh(item) { return item.highSrc ? getWordValue(item.highSrc) : Number(item.param2 ?? 0); }
+
+    function formatWord(v) {
+      return Number.isInteger(v) ? String(v) : Number(v).toFixed(1);
+    }
+
+    // Familles d'instructions
+    const BIT_TYPES = ["XIC", "XIO", "OTE", "OTL", "OTU", "ONS", "OSR", "OSF"];
+    const TIMER_TYPES = ["TON", "TOF", "RTO"];
+    const COUNTER_TYPES = ["CTU", "CTD"];
+    const CMP_TYPES = ["EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ"];
+    const BLOCK_TYPES = [...TIMER_TYPES, ...COUNTER_TYPES, ...CMP_TYPES, "LIM", "MOV", "CLR"];
+    const CMP_OPS = {
+      EQU: (a, b) => a === b, NEQ: (a, b) => a !== b,
+      GRT: (a, b) => a > b,   GEQ: (a, b) => a >= b,
+      LES: (a, b) => a < b,   LEQ: (a, b) => a <= b
+    };
+    const CMP_SYM = { EQU: "=", NEQ: "≠", GRT: ">", GEQ: "≥", LES: "<", LEQ: "≤" };
+    const CMP_NAME = { EQU: "Equal", NEQ: "Not Equal", GRT: "Greater Than", GEQ: "Greater Than or Equal", LES: "Less Than", LEQ: "Less Than or Equal" };
+
+    // Comme sur le SLC 500, PRE et la base de temps n'existent que dans le fichier de données T4 / C5.
+    // Les valeurs du programme démo y sont copiées uniquement au chargement (= téléchargement des données) ;
+    // ensuite seuls la fenêtre d'édition et MOV les modifient.
+    function syncPresetsFromProgram() {
+      ladderRungs.forEach((rung) => rung.outputs.forEach((o) => {
+        if (TIMER_TYPES.includes(o.type)) {
+          const t = timersT4[elemIdx(o.addr)];
+          if (t) { t.pre = Math.round(Number(o.param ?? 2)); t.base = Number(o.base ?? 1.0); }
+        } else if (COUNTER_TYPES.includes(o.type)) {
+          const c = countersC5[elemIdx(o.addr)];
+          if (c) { c.pre = Math.round(Number(o.param ?? 3)); c.dn = c.acc >= c.pre; }
+        }
+      }));
     }
 
     // =========================================================================
@@ -759,9 +1493,19 @@
     // =========================================================================
     let plcRunMode = true;
     let selectedRungIdx = 0;
+    let currentPresetName = "osr_toggle";
     let ladderRungs = [];
 
     const PRESET_PROGRAMS = {
+      // 0. Projet vierge (page blanche — départ de zéro)
+      blank: [
+        {
+          comment: "Rung 0000 : Projet vierge — ajoutez vos contacts (XIC, XIO, BST…) et bobines (OTE, OTL, TON…) depuis la palette ci-dessus.",
+          conditions: [],
+          outputs: []
+        }
+      ],
+
       // 1. Télérupteur avec [OSR] (comme sur la capture d'écran de l'utilisateur !)
       osr_toggle: [
         {
@@ -937,7 +1681,7 @@
           ],
           outputs: [
             { type: "OTU", addr: "B3:0/0", sym: "FIN_MONTEE" },
-            { type: "TON", addr: "T4:0", sym: "TEMPO_OUVERT", param: 3.0 }
+            { type: "TON", addr: "T4:0", sym: "TEMPO_OUVERT", param: 3, base: 1.0 }
           ]
         },
         {
@@ -970,13 +1714,271 @@
             { type: "OTU", addr: "O:0/2", sym: "ETEINDRE_FEU" }
           ]
         }
+      ],
+
+      // 5. OU logique avec branches parallèles BST / NXB / BND
+      or_branch: [
+        {
+          comment: "Rung 0000 : OU logique — M1 (O:0/0) tourne si E1 (I:1/0) OU E2 (I:1/1) est actif (branche parallèle BST/NXB/BND).",
+          conditions: [
+            { type: "BRANCH", branches: [
+              [{ type: "XIC", addr: "I:1/0", sym: "INTER_E1" }],
+              [{ type: "XIC", addr: "I:1/1", sym: "INTER_E2" }]
+            ] }
+          ],
+          outputs: [
+            { type: "OTE", addr: "O:0/0", sym: "MOTEUR_M1" }
+          ]
+        },
+        {
+          comment: "Rung 0001 : Auto-maintien classique — (Marche E3 (I:1/2) OU maintien M3 (O:0/4)) ET PAS Arrêt E4 (I:1/3) -> M3 (O:0/4).",
+          conditions: [
+            { type: "BRANCH", branches: [
+              [{ type: "XIC", addr: "I:1/2", sym: "MARCHE_E3" }],
+              [{ type: "XIC", addr: "O:0/4", sym: "MAINTIEN_M3" }]
+            ] },
+            { type: "XIO", addr: "I:1/3", sym: "ARRET_E4" }
+          ],
+          outputs: [
+            { type: "OTE", addr: "O:0/4", sym: "MOTEUR_M3" }
+          ]
+        },
+        {
+          comment: "Rung 0002 : (E5 ET E6) OU E7 -> voyant M2 (O:0/2). Une jambe de branche peut contenir plusieurs contacts en série.",
+          conditions: [
+            { type: "BRANCH", branches: [
+              [{ type: "XIC", addr: "I:1/4", sym: "E5" }, { type: "XIC", addr: "I:1/5", sym: "E6" }],
+              [{ type: "XIC", addr: "I:1/6", sym: "E7" }]
+            ] }
+          ],
+          outputs: [
+            { type: "OTE", addr: "O:0/2", sym: "VOYANT_M2" }
+          ]
+        }
+      ],
+
+      // 6. Timers TOF/RTO, compteurs CTU/CTD/RES, comparaisons et MOV/CLR
+      timers_cmp: [
+        {
+          comment: "Rung 0000 : TOF — Tant que E1 (I:1/0) est actif, T4:1/DN = 1. Au relâchement, DN retombe après 3 s (temporisation à la coupure).",
+          conditions: [{ type: "XIC", addr: "I:1/0", sym: "BTN_E1" }],
+          outputs: [{ type: "TOF", addr: "T4:1", sym: "TEMPO_COUPURE", param: 3, base: 1.0 }]
+        },
+        {
+          comment: "Rung 0001 : Le voyant M2 (O:0/2) suit T4:1/DN : il reste allumé 3 s après le relâchement de E1.",
+          conditions: [{ type: "XIC", addr: "T4:1/DN", sym: "TOF_DN" }],
+          outputs: [{ type: "OTE", addr: "O:0/2", sym: "VOYANT_M2" }]
+        },
+        {
+          comment: "Rung 0002 : RTO — E2 (I:1/1) fait avancer T4:2 (base 0.01 s, PRE 500 = 5 s). L'accumulateur est conservé quand E2 est relâché.",
+          conditions: [{ type: "XIC", addr: "I:1/1", sym: "BTN_E2" }],
+          outputs: [{ type: "RTO", addr: "T4:2", sym: "TEMPS_CUMULE", param: 500, base: 0.01 }]
+        },
+        {
+          comment: "Rung 0003 : Quand T4:2/DN = 1 (5 s cumulées) -> moteur M3 (O:0/4).",
+          conditions: [{ type: "XIC", addr: "T4:2/DN", sym: "RTO_DN" }],
+          outputs: [{ type: "OTE", addr: "O:0/4", sym: "MOTEUR_M3" }]
+        },
+        {
+          comment: "Rung 0004 : RES — E3 (I:1/2) remet à zéro le timer rémanent T4:2.",
+          conditions: [{ type: "XIC", addr: "I:1/2", sym: "RAZ_E3" }],
+          outputs: [{ type: "RES", addr: "T4:2", sym: "RAZ_RTO" }]
+        },
+        {
+          comment: "Rung 0005 : CTU — Chaque appui sur E4 (I:1/3) ajoute une pièce en stock (C5:1, preset 3).",
+          conditions: [{ type: "XIC", addr: "I:1/3", sym: "ENTREE_PIECE_E4" }],
+          outputs: [{ type: "CTU", addr: "C5:1", sym: "STOCK_PLUS", param: 3 }]
+        },
+        {
+          comment: "Rung 0006 : CTD — Chaque appui sur E5 (I:1/4) retire une pièce du même compteur C5:1.",
+          conditions: [{ type: "XIC", addr: "I:1/4", sym: "SORTIE_PIECE_E5" }],
+          outputs: [{ type: "CTD", addr: "C5:1", sym: "STOCK_MOINS", param: 3 }]
+        },
+        {
+          comment: "Rung 0007 : GEQ — Stock plein si C5:1.ACC ≥ C5:1.PRE (Source B = adresse) -> moteur M4 (O:0/6).",
+          conditions: [{ type: "GEQ", addr: "C5:1.ACC", srcB: "C5:1.PRE", sym: "STOCK_PLEIN", param: 3 }],
+          outputs: [{ type: "OTE", addr: "O:0/6", sym: "MOTEUR_M4" }]
+        },
+        {
+          comment: "Rung 0008 : LIM — M1 (O:0/0) tourne si 300 ≤ EX (N7:0) ≤ EY (N7:1). Borne Low constante, borne High variable (curseur EY à gauche).",
+          conditions: [{ type: "LIM", addr: "N7:0", sym: "EX_DANS_PLAGE", param: 300, lowSrc: "", param2: 700, highSrc: "N7:1" }],
+          outputs: [{ type: "OTE", addr: "O:0/0", sym: "MOTEUR_M1" }]
+        },
+        {
+          comment: "Rung 0009 : MOV — E6 (I:1/5) passe le preset du TOF T4:1 à 10 (base 1.0 s = 10 s) : changement de consigne / recette.",
+          conditions: [{ type: "XIC", addr: "I:1/5", sym: "RECETTE_E6" }],
+          outputs: [{ type: "MOV", addr: "T4:1.PRE", sym: "PRESET_10S", param: 10 }]
+        },
+        {
+          comment: "Rung 0010 : MOV — E7 (I:1/6) copie la valeur analogique EX (N7:0) dans N7:2.",
+          conditions: [{ type: "XIC", addr: "I:1/6", sym: "MEMO_E7" }],
+          outputs: [{ type: "MOV", addr: "N7:2", srcB: "N7:0", sym: "MEMO_EX", param: 0 }]
+        },
+        {
+          comment: "Rung 0011 : CLR + RES — E8 (I:1/7) remet N7:2 à 0 et vide le stock C5:1.",
+          conditions: [{ type: "XIC", addr: "I:1/7", sym: "RAZ_E8" }],
+          outputs: [
+            { type: "CLR", addr: "N7:2", sym: "RAZ_MEMO" },
+            { type: "RES", addr: "C5:1", sym: "RAZ_STOCK" }
+          ]
+        }
+      ],
+
+      // 7. Poussage d'un mot entier (8 bits) vers les 4 sorties moteurs O:0 (M1..M4)
+      word_push: [
+        {
+          comment: "Rung 0000 : Appui E1 (I:1/0) -> charge le motif 5 (0b00000101 = M1+ et M2+/LED) dans le mot binaire B3:0.",
+          conditions: [{ type: "XIC", addr: "I:1/0", sym: "MOTIF_1_E1" }],
+          outputs: [{ type: "MOV", addr: "B3:0", sym: "MOTIF_M1_M2", param: 5 }]
+        },
+        {
+          comment: "Rung 0001 : Appui E2 (I:1/1) -> charge le motif 18 (0b00010010 = M1 Gauche et M3 Droite) dans B3:0.",
+          conditions: [{ type: "XIC", addr: "I:1/1", sym: "MOTIF_2_E2" }],
+          outputs: [{ type: "MOV", addr: "B3:0", sym: "MOTIF_M1G_M3", param: 18 }]
+        },
+        {
+          comment: "Rung 0002 : Appui E3 (I:1/2) -> charge le motif 85 (0b01010101 = M1+, M2+, M3+, M4+ tous en Droite) dans B3:0.",
+          conditions: [{ type: "XIC", addr: "I:1/2", sym: "MOTIF_ALL_E3" }],
+          outputs: [{ type: "MOV", addr: "B3:0", sym: "TOUS_DROITE", param: 85 }]
+        },
+        {
+          comment: "Rung 0003 : Appui E4 (I:1/3) -> pousse le mot complet B3:0 (8 bits) d'un seul coup vers les sorties O:0 (M1..M4) !",
+          conditions: [{ type: "XIC", addr: "I:1/3", sym: "POUSSER_E4" }],
+          outputs: [{ type: "MOV", addr: "O:0", srcB: "B3:0", sym: "PUSH_B3_TO_O0", param: 0 }]
+        },
+        {
+          comment: "Rung 0004 : Appui E5 (I:1/4) -> mode miroir direct : recopie l'octet complet des entrées I:1 (E1..E8) vers O:0 !",
+          conditions: [{ type: "XIC", addr: "I:1/4", sym: "MIROIR_E5" }],
+          outputs: [{ type: "MOV", addr: "O:0", srcB: "I:1", sym: "MIROIR_I1_O0", param: 0 }]
+        },
+        {
+          comment: "Rung 0005 : Appui E6 (I:1/5) -> arrêt général : remet à zéro les 8 bits de B3:0 et coupe les 4 moteurs O:0.",
+          conditions: [{ type: "XIC", addr: "I:1/5", sym: "STOP_ALL_E6" }],
+          outputs: [
+            { type: "CLR", addr: "B3:0", sym: "RAZ_B3" },
+            { type: "CLR", addr: "O:0", sym: "STOP_O0" }
+          ]
+        },
+        {
+          comment: "Rung 0006 : Tant que le mot O:0 ≠ 0 -> recopie le motif actif dans N7:2 (visible dans Data File & SCADA).",
+          conditions: [{ type: "NEQ", addr: "O:0", sym: "SORTIES_ACTIVES", param: 0 }],
+          outputs: [{ type: "MOV", addr: "N7:2", srcB: "O:0", sym: "DIAG_MOTIF", param: 0 }]
+        }
       ]
     };
 
     // =========================================================================
+    // 2b. CHEMINS DANS L'ARBRE DE CONDITIONS (branches imbriquées)
+    // Chemin d'un élément : "i" au niveau du barreau, "i.j.k" dans une branche
+    // (i = index de la branche, j = index de la jambe, k = index dans la jambe).
+    // Chemin d'une jambe : nombre pair d'indices ("i.j").
+    // =========================================================================
+    let selectedLegPath = "";
+
+    function parsePath(p) {
+      return (p === "" || p === null || p === undefined) ? [] : String(p).split(".").map(Number);
+    }
+
+    function resolveList(rung, steps) {
+      let list = rung.conditions;
+      for (let i = 0; i < steps.length; i += 2) {
+        const b = list[steps[i]];
+        if (!b || b.type !== "BRANCH") return null;
+        list = b.branches[steps[i + 1]];
+        if (!list) return null;
+      }
+      return list;
+    }
+
+    function resolveItem(rung, path) {
+      const steps = parsePath(path);
+      const list = resolveList(rung, steps.slice(0, -1));
+      return list ? list[steps[steps.length - 1]] : null;
+    }
+
+    function walkConditions(list, prefix, cb) {
+      list.forEach((c, i) => {
+        const path = prefix ? `${prefix}.${i}` : String(i);
+        cb(c, path);
+        if (c.type === "BRANCH") {
+          c.branches.forEach((leg, li) => walkConditions(leg, `${path}.${li}`, cb));
+        }
+      });
+    }
+
+    // Supprime une jambe ; une branche réduite à 1 jambe est remplacée par son contenu (série)
+    function removeLeg(rung, legSteps) {
+      const branchSteps = legSteps.slice(0, -1);
+      const parentSteps = branchSteps.slice(0, -1);
+      const parent = resolveList(rung, parentSteps);
+      const bi = branchSteps[branchSteps.length - 1];
+      const branch = parent[bi];
+      branch.branches.splice(legSteps[legSteps.length - 1], 1);
+      if (branch.branches.length === 1) {
+        parent.splice(bi, 1, ...branch.branches[0]);
+      } else if (branch.branches.length === 0) {
+        parent.splice(bi, 1);
+        afterRemoval(rung, parentSteps);
+      }
+    }
+
+    function afterRemoval(rung, listSteps) {
+      const list = resolveList(rung, listSteps);
+      if (!list || list.length > 0) return;
+      if (listSteps.length === 0) {
+        list.push({ type: "XIC", addr: "I:1/0", sym: "BTN_E1" });
+      } else {
+        removeLeg(rung, listSteps);
+      }
+    }
+
+    function setFooter(msg) {
+      document.getElementById("footerMsg").textContent = msg;
+    }
+
+    // =========================================================================
     // 3. MOTEUR D'EXÉCUTION DU SCAN LADDER (PLC SCAN CYCLE)
     // =========================================================================
+    // Évalue une liste de conditions en série (ET), en partant de powerIn
+    function evaluateConditionList(list, rungIndex, prefix, powerIn) {
+      let p = powerIn;
+      list.forEach((c, i) => {
+        const path = prefix ? `${prefix}.${i}` : String(i);
+        p = evaluateCondition(c, rungIndex, path, p);
+      });
+      return p;
+    }
+
     function evaluateCondition(cond, rungIndex, condIndex, rungConductingSoFar) {
+      if (cond.type === "BRANCH") {
+        // Toutes les jambes reçoivent la même puissance d'entrée ; sortie = OU des jambes.
+        // Pas de court-circuit : chaque jambe est scannée (mémoires OSR/ONS à jour).
+        let any = false;
+        cond._legPower = cond.branches.map((leg, li) => {
+          const r = evaluateConditionList(leg, rungIndex, `${condIndex}.${li}`, rungConductingSoFar);
+          if (r) any = true;
+          return r;
+        });
+        cond._energized = any;
+        return any;
+      }
+      if (cond.type === "ONS") {
+        // Bit adressé = mémoire de l'état d'entrée (sémantique ONS)
+        const stored = getBitValue(cond.addr);
+        const fired = rungConductingSoFar && !stored;
+        setBitValue(cond.addr, rungConductingSoFar);
+        cond._energized = fired;
+        return fired;
+      }
+      if (cond.type === "OSF") {
+        const key = `${rungIndex}_${condIndex}_${cond.addr}_F`;
+        const prev = Boolean(osrMemory[key]);
+        const fired = !rungConductingSoFar && prev;
+        osrMemory[key] = rungConductingSoFar;
+        cond._energized = fired;
+        setBitValue(cond.addr, fired);
+        return fired;
+      }
       if (cond.type === "XIC") {
         const state = getBitValue(cond.addr);
         cond._energized = state;
@@ -996,19 +1998,74 @@
         setBitValue(cond.addr, fired);
         return fired;
       }
-      if (cond.type === "LES") {
-        const val = analogN7[0];
-        const state = val < Number(cond.param || 500);
+      if (CMP_TYPES.includes(cond.type)) {
+        // Comparaison Source A (adresse mot) / Source B (adresse mot ou constante)
+        const state = CMP_OPS[cond.type](getWordValue(cond.addr), operandB(cond));
         cond._energized = state;
         return rungConductingSoFar && state;
       }
-      if (cond.type === "GRT") {
-        const val = analogN7[0];
-        const state = val > Number(cond.param || 500);
+      if (cond.type === "LIM") {
+        // Low / High : constante (param / param2) ou adresse mot (lowSrc / highSrc).
+        // Si Low > High : vrai hors de la plage ]High, Low[ (comportement SLC 500)
+        const low = limLow(cond);
+        const high = limHigh(cond);
+        const test = getWordValue(cond.addr);
+        const state = low <= high ? (test >= low && test <= high) : (test >= low || test <= high);
         cond._energized = state;
         return rungConductingSoFar && state;
       }
       return rungConductingSoFar;
+    }
+
+    // Ajoute le temps écoulé à ACC par ticks entiers de la base de temps (ACC plafonné à PRE)
+    function addTicks(timer, dtSec) {
+      const base = timer.base || 1.0;
+      timer.frac += dtSec;
+      const ticks = Math.floor(timer.frac / base + 1e-9);
+      if (ticks > 0) {
+        timer.frac -= ticks * base;
+        timer.acc = Math.min(timer.pre, timer.acc + ticks);
+      }
+    }
+
+    function clearTimerAcc(timer) {
+      timer.acc = 0;
+      timer.frac = 0;
+    }
+
+    function runTimer(type, timer, rungTrue, dtSec) {
+      if (type === "TON") {
+        timer.en = rungTrue;
+        if (rungTrue) {
+          if (timer.acc < timer.pre) addTicks(timer, dtSec);
+          timer.dn = timer.acc >= timer.pre;
+        } else {
+          clearTimerAcc(timer);
+          timer.dn = false;
+        }
+        timer.tt = timer.en && !timer.dn;
+      } else if (type === "TOF") {
+        if (rungTrue) {
+          timer.en = true;
+          timer.dn = true;
+          timer.tt = false;
+          clearTimerAcc(timer);
+        } else {
+          timer.en = false;
+          if (timer.dn) {
+            addTicks(timer, dtSec);
+            if (timer.acc >= timer.pre) timer.dn = false;
+          }
+          timer.tt = timer.dn;
+        }
+      } else if (type === "RTO") {
+        // Accumulateur conservé quand le barreau devient faux : remise à zéro par RES
+        timer.en = rungTrue;
+        if (rungTrue && timer.acc < timer.pre) addTicks(timer, dtSec);
+        else if (!rungTrue) timer.frac = 0;
+        timer.dn = timer.acc >= timer.pre;
+        timer.tt = rungTrue && !timer.dn;
+      }
     }
 
     function executeOutputInstruction(out, rungTrue, dtSec) {
@@ -1019,56 +2076,74 @@
         if (rungTrue) setBitValue(out.addr, true);
       } else if (out.type === "OTU") {
         if (rungTrue) setBitValue(out.addr, false);
-      } else if (out.type === "TON") {
-        const tIdx = out.addr === "T4:1" ? 1 : 0;
-        const timer = timersT4[tIdx];
-        timer.pre = Number(out.param || 2.0);
-        timer.en = rungTrue;
-        if (rungTrue) {
-          timer.acc = Math.min(timer.pre, timer.acc + dtSec);
-          timer.dn = timer.acc >= timer.pre;
-        } else {
-          timer.acc = 0.0;
-          timer.dn = false;
-        }
+      } else if (TIMER_TYPES.includes(out.type)) {
+        const timer = timersT4[elemIdx(out.addr)];
+        if (!timer) return;
+        runTimer(out.type, timer, rungTrue, dtSec);
         out._energized = timer.dn;
-      } else if (out.type === "CTU") {
-        const cIdx = out.addr === "C5:1" ? 1 : 0;
-        const cnt = countersC5[cIdx];
-        cnt.pre = Number(out.param || 3);
-        if (rungTrue && !cnt.prevCu) {
-          cnt.acc += 1;
-          if (cnt.acc >= cnt.pre) cnt.dn = true;
+      } else if (COUNTER_TYPES.includes(out.type)) {
+        const cnt = countersC5[elemIdx(out.addr)];
+        if (!cnt) return;
+        // Comptage sur front montant du barreau ; CU / CD mémorisent l'état précédent
+        if (out.type === "CTU") {
+          if (rungTrue && !cnt.cu) cnt.acc += 1;
+          cnt.cu = rungTrue;
+        } else {
+          if (rungTrue && !cnt.cd) cnt.acc -= 1;
+          cnt.cd = rungTrue;
         }
-        cnt.prevCu = rungTrue;
+        cnt.dn = cnt.acc >= cnt.pre;
         out._energized = cnt.dn;
+      } else if (out.type === "RES") {
+        if (rungTrue) {
+          if (out.addr.startsWith("T4:")) {
+            const t = timersT4[elemIdx(out.addr)];
+            if (t) { clearTimerAcc(t); t.dn = false; t.tt = false; t.en = false; }
+          } else if (out.addr.startsWith("C5:")) {
+            // Comme le SLC 500 : ACC, DN, CU et CD remis à zéro.
+            // Si le barreau du CTU/CTD est encore vrai, il recompte 1 au scan suivant.
+            const c = countersC5[elemIdx(out.addr)];
+            if (c) { c.acc = 0; c.dn = false; c.cu = false; c.cd = false; }
+          }
+        }
+      } else if (out.type === "MOV") {
+        if (rungTrue) setWordValue(out.addr, operandB(out));
+      } else if (out.type === "CLR") {
+        if (rungTrue) setWordValue(out.addr, 0);
+      }
+    }
+
+    function stepLadderScan(dtSec) {
+      const safeDt = Math.max(0, Number(dtSec) || 0);
+      if (plcRunMode) {
+        ladderRungs.forEach((rung, rIdx) => {
+          if (rung.conditions.length === 0 && rung.outputs.length === 0) {
+            rung._energized = false;
+            return;
+          }
+          const power = evaluateConditionList(rung.conditions, rIdx, "", true);
+          rung._energized = power;
+          rung.outputs.forEach((out) => {
+            executeOutputInstruction(out, power, safeDt);
+          });
+        });
+      } else {
+        // En mode PROG/STOP, on coupe les sorties physiques O:0 et la mise sous tension des barreaux
+        for (let i = 0; i < 8; i++) outputsO0[i] = false;
+        ladderRungs.forEach((rung) => { rung._energized = false; });
       }
     }
 
     let lastScanTime = performance.now();
     setInterval(() => {
       const now = performance.now();
-      const dtSec = (now - lastScanTime) / 1000;
+      const dtSec = Math.max(0, (now - lastScanTime) / 1000);
       lastScanTime = now;
 
-      if (plcRunMode) {
-        ladderRungs.forEach((rung, rIdx) => {
-          let power = true;
-          rung.conditions.forEach((cond, cIdx) => {
-            power = evaluateCondition(cond, rIdx, cIdx, power);
-          });
-          rung._energized = power;
-          rung.outputs.forEach((out) => {
-            executeOutputInstruction(out, power, dtSec);
-          });
-        });
-      } else {
-        // En mode PROG/STOP, on coupe les sorties physiques O:0
-        for (let i = 0; i < 8; i++) outputsO0[i] = false;
-      }
-
+      stepLadderScan(dtSec);
       updateLiveHighlights();
       updateDataTreeUI();
+      if (dataFileOpen) renderDataFileModal();
     }, 45);
 
     // =========================================================================
@@ -1099,11 +2174,7 @@
         const gutter = document.createElement("div");
         gutter.className = "rung-number-gutter";
         gutter.textContent = String(rIdx).padStart(4, "0");
-        gutter.onclick = () => {
-          selectedRungIdx = rIdx;
-          document.getElementById("selectedRungLabel").textContent = `Rung ${String(rIdx).padStart(4, "0")}`;
-          renderLadderRungs();
-        };
+        gutter.onclick = () => selectTarget(rIdx, "");
 
         const body = document.createElement("div");
         body.className = "rung-body";
@@ -1119,6 +2190,7 @@
         // Zone du fil et des instructions
         const wireArea = document.createElement("div");
         wireArea.className = "rung-wire-area";
+        wireArea.onclick = () => selectTarget(rIdx, "");
 
         const wireLine = document.createElement("div");
         wireLine.className = "rung-wire-line";
@@ -1128,19 +2200,51 @@
         const condSide = document.createElement("div");
         condSide.className = "conditions-side";
 
-        rung.conditions.forEach((cond, cIdx) => {
-          const el = createLadderElemDOM(cond, "cond", rIdx, cIdx);
-          condSide.appendChild(el);
-        });
+        if (rung.conditions.length === 0 && rung.outputs.length === 0) {
+          const hint = document.createElement("div");
+          hint.className = "empty-rung-hint";
+          hint.textContent = "Barreau vide — ajoutez un contact (XIC, BST…) ou une bobine (OTE, TON…) depuis la palette";
+          condSide.appendChild(hint);
+        } else {
+          renderConditionList(rung.conditions, condSide, rIdx, "");
+        }
 
-        // Côté droit : Bobines / Timers / Compteurs en parallèle
+        // Côté droit : Bobines / Timers / Compteurs (1 sortie directe sur le fil, ou 2+ en branches parallèles RSLogix)
         const outSide = document.createElement("div");
-        outSide.className = "outputs-side";
+        const multiOut = rung.outputs.length > 1;
+        outSide.className = "outputs-side" + (multiOut ? " multi-out" : "");
 
-        rung.outputs.forEach((out, oIdx) => {
-          const el = createLadderElemDOM(out, "out", rIdx, oIdx);
-          outSide.appendChild(el);
-        });
+        if (multiOut) {
+          const nOut = rung.outputs.length;
+          rung.outputs.forEach((out, oIdx) => {
+            const legDiv = document.createElement("div");
+            legDiv.className = "output-leg";
+            ["l", "r"].forEach((side) => {
+              const rail = document.createElement("div");
+              rail.className = `out-rail ${side}`;
+              if (oIdx === 0) {
+                rail.style.top = "var(--wire-y)";
+                rail.style.bottom = "0";
+              } else if (oIdx === nOut - 1) {
+                rail.style.top = "0";
+                rail.style.height = "calc(var(--wire-y) + 2px)";
+              } else {
+                rail.style.top = "0";
+                rail.style.bottom = "0";
+              }
+              legDiv.appendChild(rail);
+            });
+            const ow = document.createElement("div");
+            ow.className = "out-wire";
+            legDiv.appendChild(ow);
+            legDiv.appendChild(createLadderElemDOM(out, "out", rIdx, oIdx));
+            outSide.appendChild(legDiv);
+          });
+        } else {
+          rung.outputs.forEach((out, oIdx) => {
+            outSide.appendChild(createLadderElemDOM(out, "out", rIdx, oIdx));
+          });
+        }
 
         wireArea.appendChild(condSide);
         wireArea.appendChild(outSide);
@@ -1152,9 +2256,177 @@
       });
     }
 
+    function renderConditionList(list, container, rIdx, prefix) {
+      list.forEach((cond, i) => {
+        const path = prefix ? `${prefix}.${i}` : String(i);
+        container.appendChild(cond.type === "BRANCH"
+          ? createBranchDOM(cond, rIdx, path)
+          : createLadderElemDOM(cond, "cond", rIdx, path));
+      });
+    }
+
+    function createBranchDOM(branch, rIdx, path) {
+      const wrap = document.createElement("div");
+      wrap.className = "ladder-branch-wrap";
+      const br = document.createElement("div");
+      br.className = "ladder-branch";
+      const n = branch.branches.length;
+
+      branch.branches.forEach((leg, li) => {
+        const legPath = `${path}.${li}`;
+        const legDiv = document.createElement("div");
+        legDiv.className = "branch-leg" +
+          (rIdx === selectedRungIdx && legPath === selectedLegPath ? " selected-leg" : "");
+        legDiv.id = `leg_${rIdx}_${legPath}`;
+        legDiv.title = "Cliquez pour sélectionner cette jambe : la palette y ajoutera les contacts";
+        legDiv.onclick = (e) => { e.stopPropagation(); selectTarget(rIdx, legPath); };
+
+        // Rails verticaux : du fil (44px) de la 1re jambe au fil (44px) de la dernière
+        ["l", "r"].forEach((side) => {
+          const rail = document.createElement("div");
+          rail.className = `leg-rail ${side}`;
+          if (li === 0) {
+            rail.style.top = "var(--wire-y)";
+            rail.style.bottom = "0";
+          } else if (li === n - 1) {
+            rail.style.top = "0";
+            rail.style.height = "calc(var(--wire-y) + 2px)";
+          } else {
+            rail.style.top = "0";
+            rail.style.bottom = "0";
+          }
+          legDiv.appendChild(rail);
+        });
+        const wire = document.createElement("div");
+        wire.className = "leg-wire";
+        legDiv.appendChild(wire);
+
+        renderConditionList(leg, legDiv, rIdx, legPath);
+        br.appendChild(legDiv);
+      });
+
+      const tools = document.createElement("div");
+      tools.className = "branch-tools";
+      const btnAdd = document.createElement("button");
+      btnAdd.textContent = "+ Jambe (NXB)";
+      btnAdd.onclick = (e) => { e.stopPropagation(); addLegToBranch(rIdx, path); };
+      const btnDel = document.createElement("button");
+      btnDel.textContent = "✕ Branche";
+      btnDel.style.color = "#b00000";
+      btnDel.onclick = (e) => { e.stopPropagation(); deleteBranch(rIdx, path); };
+      tools.appendChild(btnAdd);
+      tools.appendChild(btnDel);
+
+      wrap.appendChild(br);
+      wrap.appendChild(tools);
+      return wrap;
+    }
+
+    // Titre + ligne fixe des instructions en boîte
+    function blockStaticInfo(item) {
+      const t = item.type;
+      const srcB = item.srcB ? item.srcB : String(item.param ?? 0);
+      if (TIMER_TYPES.includes(t)) {
+        const names = { TON: "Timer On Delay", TOF: "Timer Off Delay", RTO: "Retentive Timer On" };
+        return { title: `${t} — ${names[t]}`, detail: `Timer: ${item.addr}` };
+      }
+      if (t === "CTU") return { title: "CTU — Count Up", detail: `Counter: ${item.addr}` };
+      if (t === "CTD") return { title: "CTD — Count Down", detail: `Counter: ${item.addr}` };
+      if (CMP_TYPES.includes(t)) {
+        return { title: `${t} — ${CMP_NAME[t]} (${CMP_SYM[t]})`, detail: `A: ${item.addr} ${CMP_SYM[t]} B: ${srcB}` };
+      }
+      if (t === "LIM") {
+        const lo = item.lowSrc || String(item.param ?? 0);
+        const hi = item.highSrc || String(item.param2 ?? 0);
+        return { title: "LIM — Limit Test", detail: `${lo} ≤ ${item.addr} ≤ ${hi}` };
+      }
+      if (t === "MOV") return { title: "MOV — Move", detail: `Source: ${srcB} → Dest: ${item.addr}` };
+      if (t === "CLR") return { title: "CLR — Clear", detail: `Dest: ${item.addr}` };
+      return { title: t, detail: item.addr };
+    }
+
+    function timerSeconds(tm, ticks) {
+      return (ticks * tm.base).toFixed(tm.base < 1 ? 2 : 0);
+    }
+
+    // Ligne dynamique (valeurs temps réel) des instructions en boîte
+    function blockDynText(item) {
+      const t = item.type;
+      if (TIMER_TYPES.includes(t)) {
+        const tm = timersT4[elemIdx(item.addr)];
+        if (!tm) return "";
+        return `Base: ${tm.base === 1 ? "1.0" : tm.base} s<br>Pre: ${tm.pre} | Acc: ${tm.acc} (${timerSeconds(tm, tm.acc)}/${timerSeconds(tm, tm.pre)} s)<br>EN:${+tm.en} TT:${+tm.tt} DN:${+tm.dn}`;
+      }
+      if (COUNTER_TYPES.includes(t)) {
+        const c = countersC5[elemIdx(item.addr)];
+        if (!c) return "";
+        return `Pre: ${c.pre} | Acc: ${c.acc}<br>CU:${+c.cu} CD:${+c.cd} DN:${+c.dn}`;
+      }
+      if (CMP_TYPES.includes(t)) {
+        return `A = ${formatWord(getWordValue(item.addr))} | B = ${formatWord(operandB(item))}`;
+      }
+      if (t === "LIM") return `Low = ${formatWord(limLow(item))} | Test = ${formatWord(getWordValue(item.addr))} | High = ${formatWord(limHigh(item))}`;
+      if (t === "MOV" || t === "CLR") return `Dest = ${formatWord(getWordValue(item.addr))}`;
+      return "";
+    }
+
+    // Symbole vectoriel SVG RSLogix 500 : fil continu interrompu uniquement entre les lames du contact / bobine
+    function buildContactOrCoilSVG(type) {
+      if (type === "XIC" || type === "XIO") {
+        const slash = type === "XIO" ? `<line class="sym-stroke" x1="40" y1="2" x2="28" y2="16"/>` : "";
+        return `<svg class="ab-svg" width="68" height="18" viewBox="0 0 68 18" aria-label="${type}">
+          <rect x="27" y="1" width="14" height="16" fill="#ffffff"/>
+          <rect class="pwr-bar" x="1" y="5" width="24" height="8" rx="1"/>
+          <rect class="pwr-bar" x="43" y="5" width="24" height="8" rx="1"/>
+          <line class="sym-stroke" x1="0" y1="9" x2="26" y2="9"/>
+          <path class="sym-stroke" d="M 22 2 L 26 2 L 26 16 L 22 16"/>
+          <path class="sym-stroke" d="M 46 2 L 42 2 L 42 16 L 46 16"/>
+          ${slash}
+          <line class="sym-stroke" x1="42" y1="9" x2="68" y2="9"/>
+        </svg>`;
+      }
+      if (type === "ONS" || type === "OSR" || type === "OSF") {
+        return `<svg class="ab-svg" width="76" height="18" viewBox="0 0 76 18" aria-label="${type}">
+          <rect x="19" y="1" width="38" height="16" fill="#ffffff"/>
+          <rect class="pwr-bar" x="1" y="5" width="17" height="8" rx="1"/>
+          <rect class="pwr-bar" x="58" y="5" width="17" height="8" rx="1"/>
+          <line class="sym-stroke" x1="0" y1="9" x2="18" y2="9"/>
+          <path class="sym-stroke" d="M 23 2 L 18 2 L 18 16 L 23 16"/>
+          <text class="sym-txt" x="38" y="13">${type}</text>
+          <path class="sym-stroke" d="M 53 2 L 58 2 L 58 16 L 53 16"/>
+          <line class="sym-stroke" x1="58" y1="9" x2="76" y2="9"/>
+        </svg>`;
+      }
+      if (type === "RES") {
+        return `<svg class="ab-svg" width="80" height="18" viewBox="0 0 80 18" aria-label="RES">
+          <rect x="21" y="1" width="38" height="16" fill="#ffffff"/>
+          <rect class="pwr-bar" x="1" y="5" width="19" height="8" rx="1"/>
+          <rect class="pwr-bar" x="60" y="5" width="19" height="8" rx="1"/>
+          <line class="sym-stroke" x1="0" y1="9" x2="21" y2="9"/>
+          <path class="sym-stroke" d="M 25 2 A 10 10 0 0 0 25 16"/>
+          <text class="sym-txt" x="40" y="13">RES</text>
+          <path class="sym-stroke" d="M 55 2 A 10 10 0 0 1 55 16"/>
+          <line class="sym-stroke" x1="59" y1="9" x2="80" y2="9"/>
+        </svg>`;
+      }
+      // Bobines OTE ( ), OTL (L), OTU (U)
+      const inner = type === "OTL" ? "L" : type === "OTU" ? "U" : "";
+      return `<svg class="ab-svg" width="68" height="18" viewBox="0 0 68 18" aria-label="${type}">
+        <rect x="23" y="1" width="22" height="16" fill="#ffffff"/>
+        <rect class="pwr-bar" x="1" y="5" width="21" height="8" rx="1"/>
+        <rect class="pwr-bar" x="46" y="5" width="21" height="8" rx="1"/>
+        <line class="sym-stroke" x1="0" y1="9" x2="22" y2="9"/>
+        <path class="sym-stroke" d="M 27 2 A 10 10 0 0 0 27 16"/>
+        ${inner ? `<text class="sym-txt" x="34" y="13">${inner}</text>` : ""}
+        <path class="sym-stroke" d="M 41 2 A 10 10 0 0 1 41 16"/>
+        <line class="sym-stroke" x1="46" y1="9" x2="68" y2="9"/>
+      </svg>`;
+    }
+
     function createLadderElemDOM(item, side, rIdx, eIdx) {
       const elem = document.createElement("div");
-      elem.className = "ladder-elem" + (item._energized ? " true-state" : "");
+      const isBlock = BLOCK_TYPES.includes(item.type);
+      elem.className = "ladder-elem" + (isBlock ? " is-block" : "") + (item._energized ? " true-state" : "");
       elem.id = `elem_${side}_${rIdx}_${eIdx}`;
       elem.onclick = (e) => {
         e.stopPropagation();
@@ -1163,48 +2435,28 @@
 
       const parts = formatAddrParts(item.addr);
 
-      if (item.type === "TON" || item.type === "CTU" || item.type === "LES" || item.type === "GRT") {
-        let title = item.type;
-        let detail1 = `Source: ${item.addr}`;
-        let detail2 = `Preset: ${item.param || 2.0}`;
-        if (item.type === "TON") {
-          title = "TON — Timer On Delay";
-          detail1 = `Timer: ${item.addr}`;
-          detail2 = `Preset: ${item.param || 2.0} s`;
-        } else if (item.type === "CTU") {
-          title = "CTU — Count Up";
-          detail1 = `Counter: ${item.addr}`;
-          detail2 = `Preset: ${item.param || 3}`;
-        } else if (item.type === "LES") {
-          title = "LES — Less Than (<)";
-          detail1 = `EX (N7:0) < ${item.param || 600}`;
-          detail2 = `Actuel: ${analogN7[0]}`;
-        } else if (item.type === "GRT") {
-          title = "GRT — Greater Than (>)";
-          detail1 = `EX (N7:0) > ${item.param || 500}`;
-          detail2 = `Actuel: ${analogN7[0]}`;
-        }
-
+      if (isBlock) {
+        const info = blockStaticInfo(item);
         elem.innerHTML = `
           <div class="sym-tag">${item.sym || item.type}</div>
           <div class="ab-block-box">
-            <div class="ab-block-title">${title}</div>
-            <div>${detail1}</div>
-            <div id="dynDetail_${side}_${rIdx}_${eIdx}">${detail2}</div>
+            <div class="ab-block-title">${info.title}</div>
+            <div>${info.detail}</div>
+            <div id="dynDetail_${side}_${rIdx}_${eIdx}">${blockDynText(item)}</div>
           </div>
         `;
+      } else if (item.type === "RES") {
+        elem.innerHTML = `
+          <div class="sym-tag">${item.sym || item.addr}</div>
+          <div class="ab-addr-top">${item.addr}</div>
+          <div class="ab-graphic">${buildContactOrCoilSVG("RES")}</div>
+          <div class="ab-bit-bot">Reset</div>
+        `;
       } else {
-        let graphic = "—] [—";
-        if (item.type === "XIO") graphic = "—]/[—";
-        else if (item.type === "OSR") graphic = "[ OSR ]";
-        else if (item.type === "OTE") graphic = "—( )—";
-        else if (item.type === "OTL") graphic = "—(L)—";
-        else if (item.type === "OTU") graphic = "—(U)—";
-
         elem.innerHTML = `
           <div class="sym-tag">${item.sym || item.addr}</div>
           <div class="ab-addr-top">${parts.top}</div>
-          <div class="ab-graphic">${graphic}</div>
+          <div class="ab-graphic">${buildContactOrCoilSVG(item.type)}</div>
           <div class="ab-bit-bot">${parts.bot}</div>
         `;
       }
@@ -1219,12 +2471,23 @@
             (rIdx === selectedRungIdx ? " selected" : "") +
             (rung._energized ? " energized" : "");
         }
-        rung.conditions.forEach((c, cIdx) => {
+        walkConditions(rung.conditions, "", (c, cIdx) => {
+          if (c.type === "BRANCH") {
+            c.branches.forEach((_, li) => {
+              const legEl = document.getElementById(`leg_${rIdx}_${cIdx}.${li}`);
+              if (legEl) legEl.classList.toggle("leg-power", Boolean(c._legPower && c._legPower[li]));
+            });
+            return;
+          }
           const el = document.getElementById(`elem_cond_${rIdx}_${cIdx}`);
           if (el) {
             const visualActive = c.type === "XIC" ? getBitValue(c.addr) :
                                  c.type === "XIO" ? !getBitValue(c.addr) : Boolean(c._energized);
-            el.className = "ladder-elem" + (visualActive ? " true-state" : "");
+            el.classList.toggle("true-state", visualActive);
+          }
+          if (BLOCK_TYPES.includes(c.type)) {
+            const dEl = document.getElementById(`dynDetail_cond_${rIdx}_${cIdx}`);
+            if (dEl) dEl.innerHTML = blockDynText(c);
           }
         });
         rung.outputs.forEach((o, oIdx) => {
@@ -1233,16 +2496,11 @@
             const bitActive = (o.type === "OTE" || o.type === "OTL" || o.type === "OTU")
               ? getBitValue(o.addr)
               : Boolean(o._energized);
-            el.className = "ladder-elem" + (bitActive ? " true-state" : "");
+            el.classList.toggle("true-state", bitActive);
           }
-          if (o.type === "TON") {
+          if (BLOCK_TYPES.includes(o.type)) {
             const dEl = document.getElementById(`dynDetail_out_${rIdx}_${oIdx}`);
-            const t = timersT4[o.addr === "T4:1" ? 1 : 0];
-            if (dEl && t) dEl.textContent = `Pre: ${t.pre}s | Acc: ${t.acc.toFixed(1)}s`;
-          } else if (o.type === "CTU") {
-            const dEl = document.getElementById(`dynDetail_out_${rIdx}_${oIdx}`);
-            const c = countersC5[o.addr === "C5:1" ? 1 : 0];
-            if (dEl && c) dEl.textContent = `Pre: ${c.pre} | Acc: ${c.acc}`;
+            if (dEl) dEl.innerHTML = blockDynText(o);
           }
         });
       });
@@ -1280,7 +2538,7 @@
 
       const bDiv = document.getElementById("treeBinary");
       bDiv.innerHTML = "";
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < binaryB3.length; i++) {
         const row = document.createElement("div");
         row.className = "tree-item";
         row.onclick = () => { binaryB3[i] = !binaryB3[i]; };
@@ -1292,16 +2550,31 @@
       }
 
       const tDiv = document.getElementById("treeTimers");
-      tDiv.innerHTML = `
-        <div class="tree-item" onclick="timersT4[0].acc=0;timersT4[0].dn=false;">
-          <span>Timer <b>T4:0</b> (Clic=Reset)</span>
-          <span class="bit-badge" id="badge_T4_0">0.0s</span>
-        </div>
-        <div class="tree-item" onclick="countersC5[0].acc=0;countersC5[0].dn=false;">
-          <span>Counter <b>C5:0</b> (Clic=Reset)</span>
-          <span class="bit-badge" id="badge_C5_0">0</span>
-        </div>
-      `;
+      tDiv.innerHTML = "";
+      timersT4.forEach((t, i) => {
+        const row = document.createElement("div");
+        row.className = "tree-item";
+        row.onclick = () => { clearTimerAcc(t); t.dn = false; t.tt = false; t.en = false; };
+        row.innerHTML = `<span>Timer <b>T4:${i}</b> (Clic=Reset)</span><span class="bit-badge" id="badge_T4_${i}">0.0s</span>`;
+        tDiv.appendChild(row);
+      });
+      countersC5.forEach((c, i) => {
+        const row = document.createElement("div");
+        row.className = "tree-item";
+        row.onclick = () => { c.acc = 0; c.dn = false; c.cu = false; c.cd = false; };
+        row.innerHTML = `<span>Counter <b>C5:${i}</b> (Clic=Reset)</span><span class="bit-badge" id="badge_C5_${i}">0</span>`;
+        tDiv.appendChild(row);
+      });
+
+      const nDiv = document.getElementById("treeIntegers");
+      nDiv.innerHTML = "";
+      for (let i = 2; i < analogN7.length; i++) {
+        const row = document.createElement("div");
+        row.className = "tree-item";
+        row.onclick = () => { analogN7[i] = 0; };
+        row.innerHTML = `<span>Entier <b>N7:${i}</b> (Clic=0)</span><span class="bit-badge" id="badge_N7_${i}">0</span>`;
+        nDiv.appendChild(row);
+      }
     }
 
     function updateDataTreeUI() {
@@ -1310,24 +2583,36 @@
         const bIn = document.getElementById(`badge_I_${i}`);
         if (bIn) { bIn.textContent = vIn ? "1" : "0"; bIn.className = "bit-badge" + (vIn ? " on" : ""); }
 
-        const vOut = outputsO0[i];
+        const vOut = getEffectiveOutputBit(i);
+        const forcedOut = forcesEnabled && forceOutputsO0[i] !== null;
         const bOut = document.getElementById(`badge_O_${i}`);
-        if (bOut) { bOut.textContent = vOut ? "1" : "0"; bOut.className = "bit-badge" + (vOut ? " on" : ""); }
+        if (bOut) {
+          bOut.textContent = (vOut ? "1" : "0") + (forcedOut ? "F" : "");
+          bOut.className = "bit-badge" + (forcedOut ? " forced" : (vOut ? " on" : ""));
+        }
       }
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < binaryB3.length; i++) {
         const vB = binaryB3[i];
         const bB = document.getElementById(`badge_B_${i}`);
         if (bB) { bB.textContent = vB ? "1" : "0"; bB.className = "bit-badge" + (vB ? " on" : ""); }
       }
-      const bT = document.getElementById("badge_T4_0");
-      if (bT) {
-        bT.textContent = `${timersT4[0].acc.toFixed(1)}s`;
-        bT.className = "bit-badge" + (timersT4[0].dn ? " on" : "");
-      }
-      const bC = document.getElementById("badge_C5_0");
-      if (bC) {
-        bC.textContent = `${countersC5[0].acc}/${countersC5[0].pre}`;
-        bC.className = "bit-badge" + (countersC5[0].dn ? " on" : "");
+      timersT4.forEach((t, i) => {
+        const bT = document.getElementById(`badge_T4_${i}`);
+        if (bT) {
+          bT.textContent = `${timerSeconds(t, t.acc)}/${timerSeconds(t, t.pre)}s`;
+          bT.className = "bit-badge" + (t.dn ? " on" : "");
+        }
+      });
+      countersC5.forEach((c, i) => {
+        const bC = document.getElementById(`badge_C5_${i}`);
+        if (bC) {
+          bC.textContent = `${c.acc}/${c.pre}`;
+          bC.className = "bit-badge" + (c.dn ? " on" : "");
+        }
+      });
+      for (let i = 2; i < analogN7.length; i++) {
+        const bN = document.getElementById(`badge_N7_${i}`);
+        if (bN) bN.textContent = formatWord(analogN7[i]);
       }
       document.getElementById("n7_0_val").textContent = analogN7[0];
       document.getElementById("n7_1_val").textContent = analogN7[1];
@@ -1338,45 +2623,177 @@
       const modeBox = document.getElementById("plcModeBox");
       const spinner = document.getElementById("ladderSpinner");
       const runCell = document.getElementById("runStateCell");
+      const btnRun = document.getElementById("btnRun");
+      const btnStop = document.getElementById("btnStop");
       if (run) {
         modeBox.textContent = "REMOTE RUN";
         modeBox.className = "rs-box run-mode";
         spinner.className = "ladder-spinner spinning";
         runCell.textContent = "RUN";
-        runCell.style.background = "#00ff00";
+        runCell.style.background = "#15803d";
+        runCell.style.color = "#ffffff";
+        if (btnRun) btnRun.classList.add("active-run");
+        if (btnStop) btnStop.classList.remove("active-stop");
       } else {
         modeBox.textContent = "REMOTE PROG";
         modeBox.className = "rs-box prog-mode";
         spinner.className = "ladder-spinner";
         runCell.textContent = "PROG";
-        runCell.style.background = "#00ffff";
+        runCell.style.background = "#334155";
+        runCell.style.color = "#ffffff";
+        if (btnRun) btnRun.classList.remove("active-run");
+        if (btnStop) btnStop.classList.add("active-stop");
       }
     }
 
     function loadPreset(name) {
-      const template = PRESET_PROGRAMS[name] || PRESET_PROGRAMS.osr_toggle;
+      const key = PRESET_PROGRAMS[name] ? name : "osr_toggle";
+      currentPresetName = key;
+      const presetSel = document.getElementById("presetSelect");
+      if (presetSel && presetSel.value !== key) presetSel.value = key;
+      const template = PRESET_PROGRAMS[key];
       ladderRungs = JSON.parse(JSON.stringify(template));
       selectedRungIdx = 0;
-      for (let i = 0; i < 8; i++) { outputsO0[i] = false; binaryB3[i] = false; }
-      timersT4[0].acc = 0; timersT4[0].dn = false;
-      countersC5[0].acc = 0; countersC5[0].dn = false;
+      selectedLegPath = "";
+      updateSelectionLabel();
+      for (let i = 0; i < 8; i++) { outputsO0[i] = false; forceOutputsO0[i] = null; binaryB3[i] = false; }
+      for (const k in osrMemory) delete osrMemory[k];
+      timersT4.forEach((t) => { clearTimerAcc(t); t.dn = false; t.tt = false; t.en = false; });
+      countersC5.forEach((c) => { c.acc = 0; c.dn = false; c.cu = false; c.cd = false; });
+      for (let i = 2; i < analogN7.length; i++) analogN7[i] = 0;
+      syncPresetsFromProgram();
+      updateForcesBadge();
+      closeVerifyPane();
+      renderLadderRungs();
+      if (dataFileOpen) renderDataFileModal();
+    }
+
+    function selectTarget(rIdx, legPath) {
+      selectedRungIdx = rIdx;
+      selectedLegPath = legPath || "";
+      updateSelectionLabel();
       renderLadderRungs();
     }
 
+    function updateSelectionLabel() {
+      let txt = `Rung ${String(selectedRungIdx).padStart(4, "0")}`;
+      if (selectedLegPath) {
+        const steps = parsePath(selectedLegPath);
+        txt += ` › Branche, jambe ${steps[steps.length - 1] + 1}`;
+      }
+      document.getElementById("selectedRungLabel").textContent = txt;
+    }
+
+    // Liste cible des ajouts : jambe sélectionnée, sinon le barreau lui-même
+    function getTargetConditionList() {
+      const rung = ladderRungs[selectedRungIdx];
+      if (!rung) return null;
+      const list = selectedLegPath ? resolveList(rung, parsePath(selectedLegPath)) : null;
+      if (list) return list;
+      selectedLegPath = "";
+      return rung.conditions;
+    }
+
     function addConditionToSelectedRung(type) {
+      const list = getTargetConditionList();
+      if (!list) return;
+      const isWord = CMP_TYPES.includes(type) || type === "LIM";
+      const defaultAddr = isWord ? "N7:0"
+        : type === "OSR" ? "B3:0/4"
+        : (type === "ONS" || type === "OSF") ? "B3:0/3"
+        : "I:1/0";
+      const item = { type, addr: defaultAddr, sym: type + "_NEW", param: type === "LIM" ? 300 : 500 };
+      if (CMP_TYPES.includes(type)) item.srcB = "";
+      if (type === "LIM") item.param2 = 700;
+      list.push(item);
+      renderLadderRungs();
+    }
+
+    function addBranchToSelectedTarget() {
+      const list = getTargetConditionList();
+      if (!list) return;
+      list.push({ type: "BRANCH", branches: [
+        [{ type: "XIC", addr: "I:1/0", sym: "BTN_E1" }],
+        [{ type: "XIC", addr: "I:1/1", sym: "BTN_E2" }]
+      ] });
+      updateSelectionLabel();
+      renderLadderRungs();
+      setFooter("Branche BST ajoutée — cliquez dans une jambe (cadre rouge) pour y ajouter des contacts depuis la palette, ou sur un contact pour changer son adresse.");
+    }
+
+    function addLegToBranch(rIdx, branchPath) {
+      const rung = ladderRungs[rIdx];
+      const branch = rung && resolveItem(rung, branchPath);
+      if (!branch || branch.type !== "BRANCH") return;
+      branch.branches.push([{ type: "XIC", addr: "I:1/2", sym: "BTN_E3" }]);
+      selectTarget(rIdx, `${branchPath}.${branch.branches.length - 1}`);
+    }
+
+    function addLegFromPalette() {
       const rung = ladderRungs[selectedRungIdx];
       if (!rung) return;
-      const defaultAddr = (type === "LES" || type === "GRT") ? "N7:0" : (type === "OSR" ? "B3:0/4" : "I:1/0");
-      rung.conditions.push({ type, addr: defaultAddr, sym: type + "_NEW", param: 500 });
-      renderLadderRungs();
+      if (selectedLegPath && resolveList(rung, parsePath(selectedLegPath))) {
+        addLegToBranch(selectedRungIdx, parsePath(selectedLegPath).slice(0, -1).join("."));
+        return;
+      }
+      let lastIdx = -1;
+      rung.conditions.forEach((c, i) => { if (c.type === "BRANCH") lastIdx = i; });
+      if (lastIdx < 0) {
+        setFooter("Aucune branche dans ce barreau : ajoutez d'abord une branche avec BST.");
+        return;
+      }
+      addLegToBranch(selectedRungIdx, String(lastIdx));
+    }
+
+    function deleteBranch(rIdx, branchPath) {
+      const rung = ladderRungs[rIdx];
+      const steps = parsePath(branchPath);
+      const parentSteps = steps.slice(0, -1);
+      const parent = resolveList(rung, parentSteps);
+      if (!parent) return;
+      parent.splice(steps[steps.length - 1], 1);
+      afterRemoval(rung, parentSteps);
+      selectTarget(rIdx, "");
     }
 
     function addOutputToSelectedRung(type) {
       const rung = ladderRungs[selectedRungIdx];
       if (!rung) return;
-      const defaultAddr = type === "TON" ? "T4:0" : type === "CTU" ? "C5:0" : "O:0/0";
-      rung.outputs.push({ type, addr: defaultAddr, sym: type + "_OUT", param: 2.0 });
+      let item;
+      if (TIMER_TYPES.includes(type)) {
+        // Timer libre : on y inscrit un preset par défaut (2 × 1.0 s)
+        item = { type, addr: firstFreeElement("T4", timersT4.length), param: 2, base: 1.0 };
+        const t = timersT4[elemIdx(item.addr)];
+        t.pre = 2; t.base = 1.0;
+      } else if (type === "CTU") {
+        item = { type, addr: firstFreeElement("C5", countersC5.length), param: 3 };
+        const c = countersC5[elemIdx(item.addr)];
+        c.pre = 3; c.dn = c.acc >= c.pre;
+      } else if (type === "CTD") {
+        // CTD partage en général le compteur d'un CTU : on garde son preset
+        item = { type, addr: "C5:0", param: countersC5[0].pre };
+      } else if (type === "RES") {
+        item = { type, addr: "T4:0" };
+      } else if (type === "MOV") {
+        item = { type, addr: "N7:2", srcB: "", param: 5 };
+      } else if (type === "CLR") {
+        item = { type, addr: "N7:2" };
+      } else {
+        item = { type, addr: "O:0/0", param: 2.0 };
+      }
+      item.sym = type + "_OUT";
+      rung.outputs.push(item);
       renderLadderRungs();
+    }
+
+    // Premier timer / compteur non utilisé par une instruction du programme
+    function firstFreeElement(prefix, count) {
+      const used = new Set();
+      ladderRungs.forEach((r) => r.outputs.forEach((o) => used.add(o.addr)));
+      for (let i = 0; i < count; i++) {
+        if (!used.has(`${prefix}:${i}`)) return `${prefix}:${i}`;
+      }
+      return `${prefix}:0`;
     }
 
     function addNewRung() {
@@ -1386,6 +2803,8 @@
         outputs: [{ type: "OTE", addr: "O:0/0", sym: "MOTEUR_M1" }]
       });
       selectedRungIdx = ladderRungs.length - 1;
+      selectedLegPath = "";
+      updateSelectionLabel();
       renderLadderRungs();
     }
 
@@ -1393,6 +2812,8 @@
       if (ladderRungs.length <= 1) return;
       ladderRungs.splice(selectedRungIdx, 1);
       if (selectedRungIdx >= ladderRungs.length) selectedRungIdx = ladderRungs.length - 1;
+      selectedLegPath = "";
+      updateSelectionLabel();
       renderLadderRungs();
     }
 
@@ -1400,43 +2821,137 @@
     let editingTarget = null;
     function openEditModal(side, rIdx, eIdx) {
       const rung = ladderRungs[rIdx];
-      const item = side === "cond" ? rung.conditions[eIdx] : rung.outputs[eIdx];
+      const item = side === "cond" ? resolveItem(rung, eIdx) : rung.outputs[eIdx];
+      if (!item || item.type === "BRANCH") return;
       editingTarget = { side, rIdx, eIdx, item };
 
       document.getElementById("editSymInput").value = item.sym || "";
 
       const typeSel = document.getElementById("editTypeSelect");
-      if (side === "cond") {
-        typeSel.innerHTML = `
+      typeSel.innerHTML = side === "cond" ? `
           <option value="XIC">—] [— XIC (Contact Normalement Ouvert)</option>
           <option value="XIO">—]/[— XIO (Contact Normalement Fermé)</option>
+          <option value="ONS">—[ONS]— One Shot (Front Montant, bit = mémoire)</option>
           <option value="OSR">—[OSR]— One-Shot Rising (Front Montant)</option>
-          <option value="LES">—[LES]— Comparateur Analogique EX &lt; Seuil</option>
-          <option value="GRT">—[GRT]— Comparateur Analogique EX &gt; Seuil</option>
-        `;
-      } else {
-        typeSel.innerHTML = `
+          <option value="OSF">—[OSF]— One-Shot Falling (Front Descendant)</option>
+          <option value="EQU">[EQU] Equal (A = B)</option>
+          <option value="NEQ">[NEQ] Not Equal (A ≠ B)</option>
+          <option value="GRT">[GRT] Greater Than (A &gt; B)</option>
+          <option value="GEQ">[GEQ] Greater Than or Equal (A ≥ B)</option>
+          <option value="LES">[LES] Less Than (A &lt; B)</option>
+          <option value="LEQ">[LEQ] Less Than or Equal (A ≤ B)</option>
+          <option value="LIM">[LIM] Limit Test (Low ≤ Test ≤ High)</option>
+        ` : `
           <option value="OTE">—( )— OTE (Bobine Normale)</option>
           <option value="OTL">—(L)— OTL (Bobine Latch / Maintien Set)</option>
           <option value="OTU">—(U)— OTU (Bobine Unlatch / Reset)</option>
-          <option value="TON">—[TON]— Temporisateur On-Delay (T4:0)</option>
-          <option value="CTU">—[CTU]— Compteur Count-Up (C5:0)</option>
+          <option value="TON">[TON] Timer On-Delay</option>
+          <option value="TOF">[TOF] Timer Off-Delay</option>
+          <option value="RTO">[RTO] Retentive Timer On</option>
+          <option value="CTU">[CTU] Count Up</option>
+          <option value="CTD">[CTD] Count Down</option>
+          <option value="RES">—(RES)— Reset Timer / Compteur</option>
+          <option value="MOV">[MOV] Move (Source → Dest)</option>
+          <option value="CLR">[CLR] Clear (Dest = 0)</option>
         `;
-      }
       typeSel.value = item.type;
+      typeSel.onchange = () => configureModalForType(typeSel.value, document.getElementById("editAddrSelect").value);
 
+      // Source B / Source / Low et High : constante ou adresse mot (lecture seule ou R/W)
+      const fillWordSources = (sel) => {
+        sel.innerHTML = '<option value="">Constante (valeur ci-dessous)</option>';
+        ADDRESS_CATALOG.filter((a) => {
+          const k = addrKind(a.addr);
+          return k === "word_rw" || k === "word_ro";
+        }).forEach((a) => {
+          const opt = document.createElement("option");
+          opt.value = a.addr;
+          opt.textContent = a.label;
+          sel.appendChild(opt);
+        });
+        sel.onchange = () => configureModalForType(typeSel.value, document.getElementById("editAddrSelect").value);
+      };
+      const srcSel = document.getElementById("editSrcBSelect");
+      const src2Sel = document.getElementById("editSrc2Select");
+      fillWordSources(srcSel);
+      fillWordSources(src2Sel);
+      srcSel.value = (item.type === "LIM" ? item.lowSrc : item.srcB) || "";
+      src2Sel.value = item.highSrc || "";
+
+      document.getElementById("editParamInput").value = item.param !== undefined ? item.param : 2;
+      document.getElementById("editParam2Input").value = item.param2 !== undefined ? item.param2 : 700;
+      document.getElementById("editAddrSelect").onchange = () => loadElementPresetIntoModal(typeSel.value);
+      configureModalForType(item.type, item.addr);
+      loadElementPresetIntoModal(item.type);
+      document.getElementById("editModal").style.display = "flex";
+    }
+
+    // Timer / compteur : PRE et base de temps sont lus dans le fichier de données (source unique)
+    function loadElementPresetIntoModal(type) {
+      const addr = document.getElementById("editAddrSelect").value;
+      if (TIMER_TYPES.includes(type)) {
+        const t = timersT4[elemIdx(addr)];
+        if (t) {
+          document.getElementById("editParamInput").value = t.pre;
+          document.getElementById("editBaseSelect").value = String(t.base);
+        }
+      } else if (COUNTER_TYPES.includes(type)) {
+        const c = countersC5[elemIdx(addr)];
+        if (c) document.getElementById("editParamInput").value = c.pre;
+      }
+    }
+
+    // Adresses et champs proposés selon la famille d'instruction
+    function allowedKinds(type) {
+      if (TIMER_TYPES.includes(type)) return ["timer"];
+      if (COUNTER_TYPES.includes(type)) return ["counter"];
+      if (type === "RES") return ["timer", "counter"];
+      if (CMP_TYPES.includes(type) || type === "LIM") return ["word_ro", "word_rw"];
+      if (type === "MOV" || type === "CLR") return ["word_rw"];
+      if (["OTE", "OTL", "OTU", "ONS", "OSR", "OSF"].includes(type)) return ["bit_rw"];
+      return ["bit_ro", "bit_rw"];
+    }
+
+    function configureModalForType(type, currentAddr) {
+      const kinds = allowedKinds(type);
       const addrSel = document.getElementById("editAddrSelect");
       addrSel.innerHTML = "";
-      ADDRESS_CATALOG.forEach((a) => {
+      const list = ADDRESS_CATALOG.filter((a) => kinds.includes(addrKind(a.addr)));
+      list.forEach((a) => {
         const opt = document.createElement("option");
         opt.value = a.addr;
         opt.textContent = a.label;
-        if (a.addr === item.addr) opt.selected = true;
         addrSel.appendChild(opt);
       });
+      const prevAddr = addrSel.dataset.prev;
+      const prevType = addrSel.dataset.prevType;
+      addrSel.value = list.some((a) => a.addr === currentAddr) ? currentAddr : (list[0] ? list[0].addr : "");
+      if (prevAddr !== addrSel.value || prevType !== type) loadElementPresetIntoModal(type);
+      addrSel.dataset.prev = addrSel.value;
+      addrSel.dataset.prevType = type;
 
-      document.getElementById("editParamInput").value = item.param !== undefined ? item.param : 2.0;
-      document.getElementById("editModal").style.display = "flex";
+      const isCmp = CMP_TYPES.includes(type);
+      const isLim = type === "LIM";
+      const usesSrcB = isCmp || type === "MOV" || isLim;
+      const srcIsConst = document.getElementById("editSrcBSelect").value === "";
+      const src2IsConst = document.getElementById("editSrc2Select").value === "";
+      const show = (id, on) => { document.getElementById(id).style.display = on ? "flex" : "none"; };
+      const setText = (id, txt) => { document.getElementById(id).textContent = txt; };
+
+      setText("editAddrLabel",
+        isCmp ? "Source A :" : type === "LIM" ? "Test :" : (type === "MOV" || type === "CLR") ? "Destination :"
+          : TIMER_TYPES.includes(type) ? "Timer :" : COUNTER_TYPES.includes(type) ? "Compteur :" : "Adresse fischertechnik :");
+      show("editSrcBRow", usesSrcB);
+      setText("editSrcBLabel", isCmp ? "Source B :" : isLim ? "Low (source) :" : "Source :");
+
+      const showParam = TIMER_TYPES.includes(type) || COUNTER_TYPES.includes(type) || (usesSrcB && srcIsConst);
+      show("editParamRow", showParam);
+      setText("editParamLabel",
+        TIMER_TYPES.includes(type) ? "Preset (ticks) :" : COUNTER_TYPES.includes(type) ? "Preset :"
+          : isLim ? "Low :" : isCmp ? "Constante B :" : "Constante source :");
+      show("editSrc2Row", isLim);
+      show("editParam2Row", isLim && src2IsConst);
+      show("editBaseRow", TIMER_TYPES.includes(type));
     }
 
     function closeModal() {
@@ -1451,6 +2966,32 @@
       item.type = document.getElementById("editTypeSelect").value;
       item.addr = document.getElementById("editAddrSelect").value;
       item.param = Number(document.getElementById("editParamInput").value);
+      if (CMP_TYPES.includes(item.type) || item.type === "MOV") {
+        item.srcB = document.getElementById("editSrcBSelect").value;
+      } else {
+        delete item.srcB;
+      }
+      if (item.type === "LIM") {
+        item.lowSrc = document.getElementById("editSrcBSelect").value;
+        item.highSrc = document.getElementById("editSrc2Select").value;
+        item.param2 = Number(document.getElementById("editParam2Input").value);
+      } else {
+        delete item.lowSrc;
+        delete item.highSrc;
+      }
+      // Timer / compteur : écriture directe dans le fichier de données (PRE, base de temps)
+      if (TIMER_TYPES.includes(item.type)) {
+        const t = timersT4[elemIdx(item.addr)];
+        item.param = Math.max(0, Math.round(item.param));
+        item.base = Number(document.getElementById("editBaseSelect").value);
+        if (t) { t.pre = item.param; t.base = item.base; t.frac = 0; }
+      } else if (COUNTER_TYPES.includes(item.type)) {
+        const c = countersC5[elemIdx(item.addr)];
+        item.param = Math.round(item.param);
+        if (c) { c.pre = item.param; c.dn = c.acc >= c.pre; }
+      } else {
+        delete item.base;
+      }
       closeModal();
       renderLadderRungs();
     }
@@ -1458,8 +2999,23 @@
     function deleteCurrentElement() {
       if (!editingTarget) return;
       const { side, rIdx, eIdx } = editingTarget;
-      const list = side === "cond" ? ladderRungs[rIdx].conditions : ladderRungs[rIdx].outputs;
-      if (list.length > 1) {
+      const rung = ladderRungs[rIdx];
+      if (side === "cond") {
+        const steps = parsePath(eIdx);
+        const listSteps = steps.slice(0, -1);
+        const list = resolveList(rung, listSteps);
+        const idx = steps[steps.length - 1];
+        if (listSteps.length === 0) {
+          list.splice(idx, 1);
+        } else {
+          // Dans une jambe : la jambe vide disparaît, une branche à 1 jambe redevient série
+          list.splice(idx, 1);
+          afterRemoval(rung, listSteps);
+          selectedLegPath = "";
+          updateSelectionLabel();
+        }
+      } else {
+        const list = rung.outputs;
         list.splice(eIdx, 1);
       }
       closeModal();
@@ -1477,11 +3033,11 @@
     let isSerialConnected = false, isPolling = false, toggleAnalog = false;
 
     function buildMotorByteFromO0() {
-      // Pour chaque moteur M1..M4 : O:0/(2m) = Droite (2), O:0/(2m+1) = Gauche (1)
+      // Pour chaque moteur M1..M4 : O:0/(2m) = Droite (2), O:0/(2m+1) = Gauche (1), les deux = Frein (3)
       let byte = 0;
       for (let m = 0; m < 4; m++) {
-        const right = outputsO0[m * 2];
-        const left = outputsO0[m * 2 + 1];
+        const right = getEffectiveOutputBit(m * 2);
+        const left = getEffectiveOutputBit(m * 2 + 1);
         let code = 0;
         if (right && !left) code = 2;
         else if (left && !right) code = 1;
@@ -1497,6 +3053,7 @@
     }
 
     async function connectSerial() {
+      if (scadaWs) disconnectScadaBridge();
       if (!("serial" in navigator)) {
         alert("Utilisez Google Chrome ou Microsoft Edge pour connecter le câble USB-Série en Web Serial.");
         return;
@@ -1575,7 +3132,1037 @@
       }
     }
 
+    // =========================================================================
+    // 7. PALETTE D'INSTRUCTIONS PAR ONGLETS (familles RSLogix 500)
+    // =========================================================================
+    const C = (t) => () => addConditionToSelectedRung(t);
+    const O = (t) => () => addOutputToSelectedRung(t);
+    const PALETTE_INSTR = {
+      BST: { label: "—⊐ BST", title: "Branch Start : insère une branche parallèle (OU logique) à 2 jambes", run: () => addBranchToSelectedTarget() },
+      NXB: { label: "⊐ NXB", title: "Next Branch : ajoute une jambe à la branche sélectionnée", run: () => addLegFromPalette() },
+      XIC: { label: "—] [— XIC", title: "Examine If Closed : vrai si le bit est à 1 (contact NO)", run: C("XIC") },
+      XIO: { label: "—]/[— XIO", title: "Examine If Open : vrai si le bit est à 0 (contact NF)", run: C("XIO") },
+      ONS: { label: "—[ONS]—", title: "One Shot : laisse passer un seul scan sur front montant (le bit adressé sert de mémoire)", run: C("ONS") },
+      OSR: { label: "—[OSR]—", title: "One-Shot Rising : impulsion sur front montant", run: C("OSR") },
+      OSF: { label: "—[OSF]—", title: "One-Shot Falling : impulsion sur front descendant", run: C("OSF") },
+      OTE: { label: "—( )— OTE", title: "Output Energize : bit à 1 tant que le barreau est vrai", run: O("OTE") },
+      OTL: { label: "—(L)— OTL", title: "Output Latch : verrouille le bit à 1", run: O("OTL") },
+      OTU: { label: "—(U)— OTU", title: "Output Unlatch : remet le bit à 0", run: O("OTU") },
+      TON: { label: "—[TON]—", title: "Timer On-Delay : DN = 1 après PRE secondes de barreau vrai ; RAZ quand le barreau est faux", run: O("TON") },
+      TOF: { label: "—[TOF]—", title: "Timer Off-Delay : DN = 1 dès que le barreau est vrai, retombe PRE secondes après qu'il devient faux", run: O("TOF") },
+      RTO: { label: "—[RTO]—", title: "Retentive Timer On : ACC conservé quand le barreau est faux ; RAZ par RES", run: O("RTO") },
+      CTU: { label: "—[CTU]—", title: "Count Up : +1 à chaque front montant ; DN si ACC ≥ PRE", run: O("CTU") },
+      CTD: { label: "—[CTD]—", title: "Count Down : −1 à chaque front montant (même adresse C5 que le CTU associé)", run: O("CTD") },
+      RES: { label: "—(RES)—", title: "Reset : remet à zéro ACC et les bits d'un timer ou d'un compteur", run: O("RES") },
+      EQU: { label: "—[EQU =]—", title: "Equal : vrai si A = B", run: C("EQU") },
+      NEQ: { label: "—[NEQ ≠]—", title: "Not Equal : vrai si A ≠ B", run: C("NEQ") },
+      GRT: { label: "—[GRT >]—", title: "Greater Than : vrai si A > B", run: C("GRT") },
+      GEQ: { label: "—[GEQ ≥]—", title: "Greater Than or Equal : vrai si A ≥ B", run: C("GEQ") },
+      LES: { label: "—[LES <]—", title: "Less Than : vrai si A < B", run: C("LES") },
+      LEQ: { label: "—[LEQ ≤]—", title: "Less Than or Equal : vrai si A ≤ B", run: C("LEQ") },
+      LIM: { label: "—[LIM]—", title: "Limit Test : vrai si Low ≤ Test ≤ High", run: C("LIM") },
+      MOV: { label: "—[MOV]—", title: "Move : copie la Source (constante ou adresse) dans la Destination", run: O("MOV") },
+      CLR: { label: "—[CLR]—", title: "Clear : met la Destination à 0", run: O("CLR") }
+    };
+
+    // "|" = séparateur visuel
+    const PALETTE_TABS = [
+      { name: "User",          items: ["BST", "NXB", "|", "XIC", "XIO", "|", "OTE", "OTL", "OTU"] },
+      { name: "Bit",           items: ["XIC", "XIO", "|", "OTE", "OTL", "OTU", "|", "ONS", "OSR", "OSF"] },
+      { name: "Branch",        items: ["BST", "NXB"] },
+      { name: "Timer/Counter", items: ["TON", "TOF", "RTO", "|", "CTU", "CTD", "|", "RES"] },
+      { name: "Compare",       items: ["EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ", "|", "LIM"] },
+      { name: "Move/Logical",  items: ["MOV", "CLR"] }
+    ];
+    let activePaletteTab = "User";
+
+    function renderPaletteTab() {
+      const btnZone = document.getElementById("paletteTabButtons");
+      btnZone.innerHTML = "";
+      const tab = PALETTE_TABS.find((t) => t.name === activePaletteTab) || PALETTE_TABS[0];
+      tab.items.forEach((key) => {
+        if (key === "|") {
+          const sep = document.createElement("span");
+          sep.style.cssText = "border-left:2px groove #fff; margin:0 2px;";
+          btnZone.appendChild(sep);
+          return;
+        }
+        const def = PALETTE_INSTR[key];
+        const btn = document.createElement("button");
+        btn.className = "win-btn";
+        btn.textContent = def.label;
+        btn.title = def.title;
+        btn.onclick = def.run;
+        btnZone.appendChild(btn);
+      });
+
+      const tabZone = document.getElementById("paletteTabs");
+      tabZone.innerHTML = "";
+      PALETTE_TABS.forEach((t) => {
+        const tabEl = document.createElement("div");
+        tabEl.className = "palette-tab" + (t.name === tab.name ? " active" : "");
+        tabEl.textContent = t.name;
+        tabEl.dataset.text = t.name;
+        tabEl.onclick = () => { activePaletteTab = t.name; renderPaletteTab(); };
+        tabZone.appendChild(tabEl);
+      });
+    }
+
+    // =========================================================================
+    // 8. PASSERELLE SERVEUR SCADA PYTHON (WEBSOCKET BUS TEMPS RÉEL)
+    // =========================================================================
+    let scadaWs = null;
+    let scadaSyncTimer = null;
+
+    function toggleScadaBridge() {
+      if (scadaWs) disconnectScadaBridge();
+      else connectScadaBridge();
+    }
+
+    function collectReferencedIndices() {
+      const tIdx = new Set([0]);
+      const cIdx = new Set([0]);
+      const nIdx = new Set([2]);
+      const scanAddr = (addr) => {
+        if (!addr) return;
+        let m = /^T4:(\d+)/.exec(addr);
+        if (m) tIdx.add(+m[1]);
+        m = /^C5:(\d+)/.exec(addr);
+        if (m) cIdx.add(+m[1]);
+        m = /^N7:(\d+)/.exec(addr);
+        if (m && +m[1] >= 2 && +m[1] < analogN7.length) nIdx.add(+m[1]);
+      };
+      ladderRungs.forEach((rung) => {
+        walkConditions(rung.conditions, "", (c) => {
+          scanAddr(c.addr);
+          scanAddr(c.srcB);
+          scanAddr(c.lowSrc);
+          scanAddr(c.highSrc);
+        });
+        rung.outputs.forEach((o) => {
+          scanAddr(o.addr);
+          scanAddr(o.srcB);
+        });
+      });
+      timersT4.forEach((t, i) => { if (t.acc !== 0 || t.dn || t.en) tIdx.add(i); });
+      countersC5.forEach((c, i) => { if (c.acc !== 0 || c.dn) cIdx.add(i); });
+      for (let i = 2; i < analogN7.length; i++) {
+        if (analogN7[i] !== 0) nIdx.add(i);
+      }
+      return { tIdx, cIdx, nIdx };
+    }
+
+    function buildScadaTagsPayload() {
+      const { tIdx, cIdx, nIdx } = collectReferencedIndices();
+      const tags = {
+        "LADDER.Running": Boolean(plcRunMode),
+        "LADDER.Preset": currentPresetName,
+        "LADDER.Rungs": ladderRungs.length,
+        "LADDER.O0_WORD": packBits8((i) => getEffectiveOutputBit(i)),
+        "LADDER.B3_WORD": getWordValue("B3:0")
+      };
+      tIdx.forEach((i) => {
+        const t = timersT4[i];
+        if (!t) return;
+        tags[`LADDER.T4_${i}_ACC`] = t.acc;
+        tags[`LADDER.T4_${i}_PRE`] = t.pre;
+        tags[`LADDER.T4_${i}_DN`] = Boolean(t.dn);
+      });
+      cIdx.forEach((i) => {
+        const c = countersC5[i];
+        if (!c) return;
+        tags[`LADDER.C5_${i}_ACC`] = c.acc;
+        tags[`LADDER.C5_${i}_PRE`] = c.pre;
+        tags[`LADDER.C5_${i}_DN`] = Boolean(c.dn);
+      });
+      nIdx.forEach((i) => {
+        tags[`LADDER.N7_${i}`] = analogN7[i];
+      });
+      return tags;
+    }
+
+    function toBoolTag(v) {
+      if (typeof v === "boolean") return v;
+      if (typeof v === "number") return v !== 0;
+      const s = String(v).trim().toLowerCase();
+      return s === "true" || s === "1" || s === "on";
+    }
+
+    function applyScadaTagWrite(key, value) {
+      const k = String(key || "").trim();
+      if (k === "LADDER.Running") {
+        setPlcRun(toBoolTag(value));
+        return true;
+      }
+      if (k === "LADDER.Preset") {
+        const name = String(value || "").trim();
+        if (PRESET_PROGRAMS[name]) {
+          loadPreset(name);
+          return true;
+        }
+        return false;
+      }
+      if (k === "LADDER.O0_WORD" || k === "O:0") {
+        setWordValue("O:0", Number(value));
+        return true;
+      }
+      if (k === "LADDER.B3_WORD" || k === "B3:0") {
+        setWordValue("B3:0", Number(value));
+        return true;
+      }
+      let m = /^(?:LADDER\.N7_|N7:)(\d+)$/.exec(k);
+      if (m) {
+        const idx = +m[1];
+        if (idx >= 2 && idx < analogN7.length) {
+          setWordValue(`N7:${idx}`, Number(value));
+          return true;
+        }
+        return false;
+      }
+      m = /^(?:LADDER\.T4_(\d+)_(PRE|ACC)|T4:(\d+)\.(PRE|ACC))$/.exec(k);
+      if (m) {
+        const idx = Number(m[1] ?? m[3]);
+        const field = m[2] ?? m[4];
+        if (idx >= 0 && idx < timersT4.length) {
+          setWordValue(`T4:${idx}.${field}`, Number(value));
+          return true;
+        }
+        return false;
+      }
+      m = /^(?:LADDER\.C5_(\d+)_(PRE|ACC)|C5:(\d+)\.(PRE|ACC))$/.exec(k);
+      if (m) {
+        const idx = Number(m[1] ?? m[3]);
+        const field = m[2] ?? m[4];
+        if (idx >= 0 && idx < countersC5.length) {
+          setWordValue(`C5:${idx}.${field}`, Number(value));
+          return true;
+        }
+        return false;
+      }
+      m = /^(?:LADDER\.B3_0_|B3:0\/)(\d+)$/.exec(k);
+      if (m) {
+        const idx = +m[1];
+        if (idx >= 0 && idx < binaryB3.length) {
+          setBitValue(`B3:0/${idx}`, toBoolTag(value));
+          return true;
+        }
+        return false;
+      }
+      return false;
+    }
+
+    function connectScadaBridge() {
+      if (isSerialConnected) disconnectSerial();
+      const url = location.protocol.startsWith("http")
+        ? `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/ws`
+        : "ws://127.0.0.1:8402/ws";
+      const btn = document.getElementById("btnScadaBridge");
+      const box = document.getElementById("serialBox");
+      const sock = new WebSocket(url);
+      scadaWs = sock;
+
+      sock.onopen = () => {
+        sock.send(JSON.stringify({ type: "hello", name: "Ladder Studio (RSLogix)", role: "plc" }));
+        if (btn) { btn.textContent = "🟢 SCADA OK"; btn.classList.add("scada-connected"); }
+        if (box) { box.textContent = "SCADA BRIDGE"; box.className = "rs-box serial-ok"; }
+        setFooter(`Connecté au Serveur SCADA (${url}) — Bus temps réel & Tag Broker bidirectionnel actifs.`);
+        scadaSyncTimer = setInterval(() => {
+          if (scadaWs && scadaWs.readyState === WebSocket.OPEN) {
+            const mByte = (plcRunMode || (forcesEnabled && hasActiveOutputForces())) ? buildMotorByteFromO0() : 0;
+            const mArr = [mByte & 3, (mByte >> 2) & 3, (mByte >> 4) & 3, (mByte >> 6) & 3];
+            scadaWs.send(JSON.stringify({
+              type: "plc_sync",
+              motors: mArr,
+              tags: buildScadaTagsPayload()
+            }));
+          }
+        }, 60);
+      };
+
+      sock.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if ((msg.type === "state" || msg.type === "hello") && msg.data) {
+            const d = msg.data;
+            if (d.inputs) {
+              for (let i = 0; i < 8; i++) hwInputsI1[i] = Boolean(d.inputs[`E${i + 1}`]);
+            }
+            if (d.analog) {
+              analogN7[0] = Number(d.analog.EX || 0);
+              analogN7[1] = Number(d.analog.EY || 0);
+              const exR = document.getElementById("exRange");
+              const eyR = document.getElementById("eyRange");
+              if (exR) exR.value = analogN7[0];
+              if (eyR) eyR.value = analogN7[1];
+            }
+            if (d.estop || d.gemma === "D1") {
+              clearAllOutputForces();
+              setPlcRun(false);
+            }
+            if (d.pending_plc_writes && typeof d.pending_plc_writes === "object") {
+              const ackKeys = [];
+              for (const [k, v] of Object.entries(d.pending_plc_writes)) {
+                if (applyScadaTagWrite(k, v)) ackKeys.push(k);
+              }
+              if (ackKeys.length && scadaWs && scadaWs.readyState === WebSocket.OPEN) {
+                scadaWs.send(JSON.stringify({
+                  type: "plc_sync",
+                  tags: buildScadaTagsPayload(),
+                  ack_writes: ackKeys
+                }));
+                updateDataTreeUI();
+                updateLiveHighlights();
+              }
+            }
+          }
+        } catch (_) {}
+      };
+
+      sock.onerror = () => {
+        alert(`Serveur SCADA injoignable (${url}). Lancez 'python -m scada_server.server'.`);
+      };
+
+      sock.onclose = () => {
+        if (scadaWs === sock) disconnectScadaBridge();
+      };
+    }
+
+    function disconnectScadaBridge() {
+      if (scadaSyncTimer) { clearInterval(scadaSyncTimer); scadaSyncTimer = null; }
+      if (scadaWs) {
+        try { scadaWs.send(JSON.stringify({ type: "plc_sync", motors: [0, 0, 0, 0], tags: { "LADDER.Running": false } })); } catch (_) {}
+        try { scadaWs.close(); } catch (_) {}
+        scadaWs = null;
+      }
+      for (let i = 0; i < 8; i++) hwInputsI1[i] = false;
+      const btn = document.getElementById("btnScadaBridge");
+      const box = document.getElementById("serialBox");
+      if (btn) { btn.textContent = "🌐 Serveur SCADA"; btn.classList.remove("scada-connected"); }
+      if (box) { box.textContent = "SIMULATION"; box.className = "rs-box"; }
+    }
+
+    // =========================================================================
+    // 9. EXPORT / IMPORT DE DESIGN (.rss.json) & VÉRIFICATEUR D'INTÉGRITÉ
+    // =========================================================================
+    function cleanRungsForExport(rungs) {
+      const stripCond = (c) => {
+        if (c.type === "BRANCH") {
+          return { type: "BRANCH", branches: c.branches.map((leg) => leg.map(stripCond)) };
+        }
+        const out = {};
+        for (const [k, v] of Object.entries(c)) {
+          if (!k.startsWith("_")) out[k] = v;
+        }
+        return out;
+      };
+      return rungs.map((r) => ({
+        comment: r.comment || "",
+        conditions: (r.conditions || []).map(stripCond),
+        outputs: (r.outputs || []).map((o) => {
+          const out = {};
+          for (const [k, v] of Object.entries(o)) {
+            if (!k.startsWith("_")) out[k] = v;
+          }
+          return out;
+        })
+      }));
+    }
+
+    function exportProjectJSON() {
+      return {
+        format: "ft30402-ladder-rss",
+        version: 1,
+        name: currentPresetName || "custom",
+        savedAt: new Date().toISOString(),
+        rungs: cleanRungsForExport(ladderRungs),
+        timers: timersT4.map((t) => ({ pre: t.pre, base: t.base })),
+        counters: countersC5.map((c) => ({ pre: c.pre }))
+      };
+    }
+
+    function exportProjectFile() {
+      const data = exportProjectJSON();
+      const jsonStr = JSON.stringify(data, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeName = String(currentPresetName || "programme").replace(/[^a-z0-9_-]/gi, "_");
+      a.href = url;
+      a.download = `ft30402_${safeName}.rss.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setFooter(`Projet exporté : ft30402_${safeName}.rss.json (${ladderRungs.length} barreaux).`);
+    }
+
+    function triggerImportProject() {
+      const inp = document.getElementById("importFileInput");
+      if (inp) { inp.value = ""; inp.click(); }
+    }
+
+    function importProjectJSON(data) {
+      if (!data || typeof data !== "object" || !Array.isArray(data.rungs) || data.rungs.length === 0) {
+        return { ok: false, error: "Fichier invalide : tableau 'rungs' manquant ou vide." };
+      }
+      ladderRungs = JSON.parse(JSON.stringify(data.rungs));
+      currentPresetName = String(data.name || "imported");
+      selectedRungIdx = 0;
+      selectedLegPath = "";
+      for (let i = 0; i < 8; i++) { outputsO0[i] = false; forceOutputsO0[i] = null; binaryB3[i] = false; }
+      for (const k in osrMemory) delete osrMemory[k];
+      timersT4.forEach((t) => { clearTimerAcc(t); t.dn = false; t.tt = false; t.en = false; });
+      countersC5.forEach((c) => { c.acc = 0; c.dn = false; c.cu = false; c.cd = false; });
+      for (let i = 2; i < analogN7.length; i++) analogN7[i] = 0;
+      syncPresetsFromProgram();
+      updateForcesBadge();
+      if (Array.isArray(data.timers)) {
+        timersT4.forEach((t, i) => {
+          if (data.timers[i]) {
+            t.pre = Math.max(0, Math.round(Number(data.timers[i].pre ?? t.pre)));
+            t.base = TIME_BASES.includes(Number(data.timers[i].base)) ? Number(data.timers[i].base) : t.base;
+          }
+        });
+      }
+      if (Array.isArray(data.counters)) {
+        countersC5.forEach((c, i) => {
+          if (data.counters[i]) {
+            c.pre = Math.round(Number(data.counters[i].pre ?? c.pre));
+            c.dn = c.acc >= c.pre;
+          }
+        });
+      }
+      updateSelectionLabel();
+      renderLadderRungs();
+      const check = runIntegrityCheck(false);
+      setFooter(`Projet importé (${ladderRungs.length} barreaux) — ${check.errors.length} erreur(s), ${check.warnings.length} avertissement(s).`);
+      return { ok: true, rungCount: ladderRungs.length, verify: check };
+    }
+
+    function handleImportProjectFile(event) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          const res = importProjectJSON(parsed);
+          if (!res.ok) alert("Import impossible : " + res.error);
+          else if (res.verify && (res.verify.errors.length || res.verify.warnings.length)) runIntegrityCheck(true);
+        } catch (err) {
+          alert("Fichier JSON invalide : " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Vérificateur d'intégrité RSLogix 500 (Verify Project)
+    function verifyProgram(rungsToCheck = ladderRungs) {
+      const errors = [];
+      const warnings = [];
+      const validAddrs = new Set(ADDRESS_CATALOG.map((a) => a.addr));
+      const validCond = new Set(["XIC", "XIO", "ONS", "OSR", "OSF", ...CMP_TYPES, "LIM", "BRANCH"]);
+      const validOut = new Set(["OTE", "OTL", "OTU", ...TIMER_TYPES, ...COUNTER_TYPES, "RES", "MOV", "CLR"]);
+
+      const oteMap = new Map();     // addr -> [rungIdx]
+      const otlSet = new Map();     // addr -> rungIdx
+      const otuSet = new Map();     // addr -> rungIdx
+      const oneshotMap = new Map(); // addr -> [rungIdx]
+      const rtoTimers = new Map();  // T4:x -> rungIdx
+      const definedTimers = new Set();
+      const definedCounters = new Set();
+      const resetTargets = new Set();
+      const statusRefs = [];        // { kind: "T4"|"C5", addr, baseAddr, rungIdx }
+
+      const checkCond = (c, rIdx, loc) => {
+        if (!c || !validCond.has(c.type)) {
+          errors.push({ rung: rIdx, code: "INVALID_COND", message: `Rung ${String(rIdx).padStart(4, "0")} : instruction condition inconnue (${c && c.type}).` });
+          return;
+        }
+        if (c.type === "BRANCH") {
+          if (!Array.isArray(c.branches) || c.branches.length < 2) {
+            errors.push({ rung: rIdx, code: "BAD_BRANCH", message: `Rung ${String(rIdx).padStart(4, "0")} : branche BST avec moins de 2 jambes.` });
+            return;
+          }
+          c.branches.forEach((leg, li) => {
+            if (!Array.isArray(leg) || leg.length === 0) {
+              errors.push({ rung: rIdx, code: "EMPTY_LEG", message: `Rung ${String(rIdx).padStart(4, "0")} : jambe ${li + 1} vide dans une branche BST.` });
+            } else {
+              leg.forEach((sub, si) => checkCond(sub, rIdx, `${loc}.${li}.${si}`));
+            }
+          });
+          return;
+        }
+        if (!validAddrs.has(c.addr)) {
+          errors.push({ rung: rIdx, code: "UNKNOWN_ADDR", message: `Rung ${String(rIdx).padStart(4, "0")} (${c.type}) : adresse inconnue '${c.addr}'.` });
+        } else if (!allowedKinds(c.type).includes(addrKind(c.addr))) {
+          errors.push({ rung: rIdx, code: "BAD_ADDR_KIND", message: `Rung ${String(rIdx).padStart(4, "0")} (${c.type}) : adresse '${c.addr}' incompatible (lecture seule ou mauvais type).` });
+        }
+        if (c.type === "ONS" || c.type === "OSR" || c.type === "OSF") {
+          if (!oneshotMap.has(c.addr)) oneshotMap.set(c.addr, []);
+          oneshotMap.get(c.addr).push(rIdx);
+        }
+        let m = /^(T4:\d+)\/(EN|TT|DN)$/.exec(c.addr || "");
+        if (m) statusRefs.push({ kind: "T4", addr: c.addr, baseAddr: m[1], rung: rIdx });
+        m = /^(C5:\d+)\/(CU|CD|DN)$/.exec(c.addr || "");
+        if (m) statusRefs.push({ kind: "C5", addr: c.addr, baseAddr: m[1], rung: rIdx });
+      };
+
+      rungsToCheck.forEach((rung, rIdx) => {
+        const conds = rung.conditions || [];
+        const outs = rung.outputs || [];
+        if (outs.length === 0) {
+          warnings.push({ rung: rIdx, code: "EMPTY_RUNG", message: `Rung ${String(rIdx).padStart(4, "0")} : aucune instruction de sortie (barreau sans effet).` });
+        }
+        conds.forEach((c, ci) => checkCond(c, rIdx, String(ci)));
+
+        const rungMotorBits = new Set();
+        outs.forEach((o) => {
+          if (!o || !validOut.has(o.type)) {
+            errors.push({ rung: rIdx, code: "INVALID_OUT", message: `Rung ${String(rIdx).padStart(4, "0")} : instruction sortie inconnue (${o && o.type}).` });
+            return;
+          }
+          if (!validAddrs.has(o.addr)) {
+            errors.push({ rung: rIdx, code: "UNKNOWN_ADDR", message: `Rung ${String(rIdx).padStart(4, "0")} (${o.type}) : adresse inconnue '${o.addr}'.` });
+          } else if (!allowedKinds(o.type).includes(addrKind(o.addr))) {
+            errors.push({ rung: rIdx, code: "BAD_ADDR_KIND", message: `Rung ${String(rIdx).padStart(4, "0")} (${o.type}) : adresse '${o.addr}' non inscriptible ou incompatible.` });
+          }
+          if (o.type === "OTE") {
+            if (!oteMap.has(o.addr)) oteMap.set(o.addr, []);
+            oteMap.get(o.addr).push(rIdx);
+          } else if (o.type === "OTL") {
+            if (!otlSet.has(o.addr)) otlSet.set(o.addr, rIdx);
+          } else if (o.type === "OTU") {
+            if (!otuSet.has(o.addr)) otuSet.set(o.addr, rIdx);
+          } else if (TIMER_TYPES.includes(o.type)) {
+            definedTimers.add(o.addr);
+            if (o.type === "RTO") rtoTimers.set(o.addr, rIdx);
+            const t = timersT4[elemIdx(o.addr)];
+            const pre = t ? t.pre : Number(o.param ?? 0);
+            if (pre <= 0) {
+              warnings.push({ rung: rIdx, code: "ZERO_PRESET", message: `Rung ${String(rIdx).padStart(4, "0")} (${o.type} ${o.addr}) : Preset nul ou négatif (${pre}).` });
+            }
+          } else if (COUNTER_TYPES.includes(o.type)) {
+            definedCounters.add(o.addr);
+          } else if (o.type === "RES") {
+            resetTargets.add(o.addr);
+          }
+          if ((o.type === "OTE" || o.type === "OTL") && /^O:0\/(\d)$/.test(o.addr || "")) {
+            rungMotorBits.add(Number(o.addr.split("/")[1]));
+          }
+        });
+
+        // Conflit moteur sur le même barreau (ex: M1+ et M1- commandés ensemble -> FREIN)
+        for (let m = 0; m < 4; m++) {
+          if (rungMotorBits.has(m * 2) && rungMotorBits.has(m * 2 + 1)) {
+            warnings.push({
+              rung: rIdx,
+              code: "MOTOR_CONFLICT",
+              message: `Rung ${String(rIdx).padStart(4, "0")} : sorties O:0/${m * 2} (M${m + 1}+) et O:0/${m * 2 + 1} (M${m + 1}-) activées ensemble (mode FREIN).`
+            });
+          }
+        }
+      });
+
+      // Double bobine OTE (piège classique en Ladder !)
+      for (const [addr, rungsList] of oteMap.entries()) {
+        if (rungsList.length > 1) {
+          const listStr = rungsList.map((r) => String(r).padStart(4, "0")).join(", ");
+          warnings.push({
+            rung: rungsList[1],
+            code: "DUPLICATE_OTE",
+            message: `Double bobine OTE sur ${addr} (Rungs ${listStr}) : le dernier barreau écrase le précédent.`
+          });
+        }
+      }
+      // OTL sans OTU
+      for (const [addr, rIdx] of otlSet.entries()) {
+        if (!otuSet.has(addr)) {
+          warnings.push({
+            rung: rIdx,
+            code: "OTL_WITHOUT_OTU",
+            message: `Latch (OTL) sur ${addr} au Rung ${String(rIdx).padStart(4, "0")} sans Unlatch (OTU) correspondant dans le programme.`
+          });
+        }
+      }
+      // RTO sans RES
+      for (const [addr, rIdx] of rtoTimers.entries()) {
+        if (!resetTargets.has(addr)) {
+          warnings.push({
+            rung: rIdx,
+            code: "RTO_WITHOUT_RES",
+            message: `Timer rémanent RTO ${addr} au Rung ${String(rIdx).padStart(4, "0")} sans instruction RES correspondante.`
+          });
+        }
+      }
+      // Bit mémoire ONS/OSR/OSF partagé entre plusieurs fronts
+      for (const [addr, rungsList] of oneshotMap.entries()) {
+        if (rungsList.length > 1) {
+          const listStr = rungsList.map((r) => String(r).padStart(4, "0")).join(", ");
+          warnings.push({
+            rung: rungsList[1],
+            code: "SHARED_ONESHOT_BIT",
+            message: `Bit mémoire de front ${addr} réutilisé plusieurs fois (Rungs ${listStr}) : risque de fronts manqués.`
+          });
+        }
+      }
+      // Bit d'état T4/C5 lu sans instruction Timer/Compteur correspondante
+      statusRefs.forEach((ref) => {
+        const set = ref.kind === "T4" ? definedTimers : definedCounters;
+        if (!set.has(ref.baseAddr)) {
+          warnings.push({
+            rung: ref.rung,
+            code: "ORPHAN_STATUS_BIT",
+            message: `Rung ${String(ref.rung).padStart(4, "0")} : contact ${ref.addr} utilisé sans bobine ${ref.baseAddr} dans le programme.`
+          });
+        }
+      });
+
+      return { ok: errors.length === 0, errors, warnings };
+    }
+
+    function runIntegrityCheck(openPane = true) {
+      const res = verifyProgram(ladderRungs);
+      const pane = document.getElementById("verifyPane");
+      const summary = document.getElementById("verifySummary");
+      const list = document.getElementById("verifyList");
+      if (summary) {
+        summary.textContent = `✔️ Verify Project — ${res.errors.length} erreur(s), ${res.warnings.length} avertissement(s)`;
+      }
+      if (list) {
+        list.innerHTML = "";
+        if (res.errors.length === 0 && res.warnings.length === 0) {
+          const okRow = document.createElement("div");
+          okRow.className = "verify-row sev-ok";
+          okRow.textContent = "✅ Vérification réussie : aucune erreur ni avertissement détecté.";
+          list.appendChild(okRow);
+        } else {
+          res.errors.forEach((e) => {
+            const row = document.createElement("div");
+            row.className = "verify-row sev-error";
+            row.textContent = `❌ [ERREUR] ${e.message}`;
+            row.onclick = () => {
+              selectTarget(e.rung, "");
+              const el = document.getElementById(`rung_${e.rung}`);
+              if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
+            };
+            list.appendChild(row);
+          });
+          res.warnings.forEach((w) => {
+            const row = document.createElement("div");
+            row.className = "verify-row sev-warning";
+            row.textContent = `⚠️ [AVERTISSEMENT] ${w.message}`;
+            row.onclick = () => {
+              selectTarget(w.rung, "");
+              const el = document.getElementById(`rung_${w.rung}`);
+              if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
+            };
+            list.appendChild(row);
+          });
+        }
+      }
+      if (pane && openPane) pane.classList.add("open");
+      setFooter(`Vérification terminée : ${res.errors.length} erreur(s), ${res.warnings.length} avertissement(s).`);
+      return res;
+    }
+
+    function closeVerifyPane() {
+      const pane = document.getElementById("verifyPane");
+      if (pane) pane.classList.remove("open");
+    }
+
+    // =========================================================================
+    // 10. FENÊTRE FLOTTANTE DATA FILE RSLOGIX 500 (O0 / I1 / B3 / T4 / C5 / N7)
+    // =========================================================================
+    let dataFileOpen = false;
+    let activeDataFile = "O0";
+    let dataFileRadix = "bin";
+    let selectedDfCell = { file: "O0", idx: 0 };
+
+    const DF_TITLES = {
+      O0: "OUTPUT (Moteurs M1–M4)",
+      I1: "INPUT (Capteurs E1–E8)",
+      B3: "BINARY (Bits Internes)",
+      T4: "TIMER (Temporisateurs)",
+      C5: "COUNTER (Compteurs)",
+      N7: "INTEGER (Analog & Travail)"
+    };
+
+    function formatRadix(val, radix, widthBits = 8) {
+      const n = Math.round(Number(val) || 0);
+      if (radix === "hex") return "0x" + ((n & 0xFFFF) >>> 0).toString(16).toUpperCase().padStart(widthBits <= 8 ? 2 : 4, "0");
+      if (radix === "bin") return "0b" + ((n & ((1 << widthBits) - 1)) >>> 0).toString(2).padStart(widthBits, "0");
+      return String(n);
+    }
+
+    function parseWordInput(raw) {
+      const s = String(raw || "").trim().replace(/\s+/g, "");
+      if (!s) return NaN;
+      if (/^0b[01]+$/i.test(s)) return parseInt(s.slice(2), 2);
+      if (/^[01]{8}$/.test(s) && dataFileRadix === "bin") return parseInt(s, 2);
+      if (/^0x[0-9a-f]+$/i.test(s)) return parseInt(s.slice(2), 16);
+      if (/^[0-9a-f]+$/i.test(s) && dataFileRadix === "hex") return parseInt(s, 16);
+      return Number(s);
+    }
+
+    function updateForcesBadge() {
+      const box = document.getElementById("forcesBox");
+      const btn = document.getElementById("dfToggleForcesBtn");
+      const active = hasActiveOutputForces();
+      if (box) {
+        if (active && forcesEnabled) {
+          box.textContent = "Forces Enabled";
+          box.className = "rs-box forces-active";
+        } else if (active && !forcesEnabled) {
+          box.textContent = "Forces Disabled";
+          box.className = "rs-box";
+        } else {
+          box.textContent = "No Forces";
+          box.className = "rs-box";
+        }
+      }
+      if (btn) {
+        btn.textContent = forcesEnabled ? "Forces: ON" : "Forces: OFF";
+      }
+    }
+
+    function toggleForcesEnabled() {
+      forcesEnabled = !forcesEnabled;
+      updateForcesBadge();
+      renderDataFileModal();
+    }
+
+    function cycleOutputForce(bitIdx) {
+      const cur = forceOutputsO0[bitIdx];
+      forceOutputsO0[bitIdx] = cur === null ? true : (cur === true ? false : null);
+      selectedDfCell = { file: "O0", idx: bitIdx };
+      updateForcesBadge();
+      renderDataFileModal();
+    }
+
+    function toggleDataFileBit(file, bitIdx) {
+      selectedDfCell = { file, idx: bitIdx };
+      if (file === "O0") outputsO0[bitIdx] = !outputsO0[bitIdx];
+      else if (file === "I1") forceInputsI1[bitIdx] = !forceInputsI1[bitIdx];
+      else if (file === "B3") binaryB3[bitIdx] = !binaryB3[bitIdx];
+      renderDataFileModal();
+    }
+
+    function openDataFileModal(fileName = activeDataFile) {
+      activeDataFile = DF_TITLES[fileName] ? fileName : "O0";
+      dataFileOpen = true;
+      const win = document.getElementById("dataFileWindow");
+      const sel = document.getElementById("dfFileSelect");
+      const rad = document.getElementById("dfRadixSelect");
+      if (sel) sel.value = activeDataFile;
+      if (rad) rad.value = dataFileRadix;
+      if (win) win.classList.add("open");
+      updateForcesBadge();
+      renderDataFileModal();
+    }
+
+    function closeDataFileModal() {
+      dataFileOpen = false;
+      const win = document.getElementById("dataFileWindow");
+      if (win) win.classList.remove("open");
+    }
+
+    function setDataFileRadix(radix) {
+      dataFileRadix = radix;
+      renderDataFileModal();
+    }
+
+    function pushWordFromDataFile() {
+      const inp = document.getElementById("dfPushInput");
+      if (!inp) return;
+      const val = parseWordInput(inp.value);
+      if (Number.isNaN(val)) {
+        setFooter("Valeur invalide : utilisez décimal (ex: 5), hex (0x12) ou binaire (0b00000101).");
+        return;
+      }
+      const target = activeDataFile === "B3" ? "B3:0" : "O:0";
+      setWordValue(target, val);
+      setFooter(`Mot ${target} écrit : ${val & 0xFF} (${formatRadix(val & 0xFF, "bin", 8)} / ${formatRadix(val & 0xFF, "hex", 8)}).`);
+      renderDataFileModal();
+    }
+
+    function pushB3WordToO0() {
+      const w = getWordValue("B3:0");
+      setWordValue("O:0", w);
+      setFooter(`Mot B3:0 (${w} / ${formatRadix(w, "bin", 8)}) poussé directement vers les sorties O:0 !`);
+      renderDataFileModal();
+    }
+
+    function editDataFileScalar(kind, idx, field, rawVal) {
+      const v = parseWordInput(rawVal);
+      if (Number.isNaN(v)) return;
+      if (kind === "T4") setWordValue(`T4:${idx}.${field}`, v);
+      else if (kind === "C5") setWordValue(`C5:${idx}.${field}`, v);
+      else if (kind === "N7") setWordValue(`N7:${idx}`, v);
+      renderDataFileModal();
+    }
+
+    function renderDataFileModal() {
+      if (!dataFileOpen) return;
+      const titleEl = document.getElementById("dfTitleText");
+      const wrap = document.getElementById("dfTableWrap");
+      const motorStrip = document.getElementById("dfMotorStrip");
+      const pushBar = document.getElementById("dfPushBar");
+      const pushLabel = document.getElementById("dfPushLabel");
+      const copyBtn = document.getElementById("dfCopyB3ToO0Btn");
+      const serialInfo = document.getElementById("dfSerialByteInfo");
+      const cellInfo = document.getElementById("dfCellInfo");
+      if (!wrap) return;
+
+      if (titleEl) {
+        titleEl.textContent = `📊 Data File ${activeDataFile} (${dataFileRadix}) -- ${DF_TITLES[activeDataFile] || activeDataFile}`;
+      }
+
+      // Ne pas écraser un champ texte actif pendant la saisie utilisateur
+      const activeTag = document.activeElement && document.activeElement.tagName;
+      const editingInsideTable = activeTag === "INPUT" && wrap.contains(document.activeElement);
+
+      if (activeDataFile === "O0" || activeDataFile === "I1" || activeDataFile === "B3") {
+        const subLabels = activeDataFile === "O0"
+          ? OUTPUT_SHORT
+          : activeDataFile === "I1"
+            ? ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8"]
+            : ["b0", "b1", "b2", "b3", "b4", "b5", "b6", "b7"];
+
+        const headerCols = [7, 6, 5, 4, 3, 2, 1, 0].map((b) =>
+          `<th>${b}<span class="df-subhdr">${subLabels[b]}</span></th>`
+        ).join("");
+
+        const wordVal = activeDataFile === "O0"
+          ? packBits8((i) => getEffectiveOutputBit(i))
+          : activeDataFile === "I1"
+            ? getWordValue("I:1")
+            : getWordValue("B3:0");
+
+        const bitCells = [7, 6, 5, 4, 3, 2, 1, 0].map((b) => {
+          const on = activeDataFile === "O0"
+            ? getEffectiveOutputBit(b)
+            : activeDataFile === "I1"
+              ? getBitValue(`I:1/${b}`)
+              : Boolean(binaryB3[b]);
+          const sel = selectedDfCell.file === activeDataFile && selectedDfCell.idx === b;
+          const forced = activeDataFile === "O0" && forcesEnabled && forceOutputsO0[b] !== null;
+          const cls = "df-bit-cell" + (forced ? (on ? " force-1" : " force-0") : (on ? " bit-on" : "")) + (sel ? " bit-sel" : "");
+          return `<td class="${cls}" onclick="toggleDataFileBit('${activeDataFile}', ${b})" title="Clic : basculer le bit ${b}">${on ? "1" : "0"}</td>`;
+        }).join("");
+
+        let forceRowHtml = "";
+        if (activeDataFile === "O0") {
+          const forceCells = [7, 6, 5, 4, 3, 2, 1, 0].map((b) => {
+            const f = forceOutputsO0[b];
+            const txt = f === null ? "·" : (f ? "F1" : "F0");
+            const cls = "df-bit-cell" + (f === true ? " force-1" : (f === false ? " force-0" : ""));
+            return `<td class="${cls}" onclick="cycleOutputForce(${b})" title="Forçage O:0/${b} (clic cyclique : libre → F1 → F0 → libre)">${txt}</td>`;
+          }).join("");
+          forceRowHtml = `<tr><td class="df-offset">Force</td>${forceCells}<td style="font-size:10.5px; color:#64748b;">${hasActiveOutputForces() ? (forcesEnabled ? "ACTIF" : "INHIBE") : "Libre"}</td></tr>`;
+        }
+
+        const offsetName = activeDataFile === "O0" ? "O:0" : (activeDataFile === "I1" ? "I:1" : "B3:0");
+        wrap.innerHTML = `
+          <table class="df-table">
+            <thead><tr><th>Offset</th>${headerCols}<th>Mot (${dataFileRadix})</th></tr></thead>
+            <tbody>
+              <tr><td class="df-offset">${offsetName}</td>${bitCells}<td style="font-weight:bold;">${formatRadix(wordVal, dataFileRadix, 8)}</td></tr>
+              ${forceRowHtml}
+            </tbody>
+          </table>`;
+
+        if (motorStrip) {
+          if (activeDataFile === "O0") {
+            motorStrip.style.display = "grid";
+            const mByte = buildMotorByteFromO0();
+            const labels = ["STOP ■", "GAUCHE ◀", "DROITE ▶", "FREIN ⛔"];
+            let html = "";
+            for (let m = 0; m < 4; m++) {
+              const code = (mByte >> (m * 2)) & 3;
+              const cls = code === 3 ? "df-motor-card m-brake" : (code ? "df-motor-card m-active" : "df-motor-card");
+              html += `<div class="${cls}"><b>M${m + 1}</b> : ${labels[code]}</div>`;
+            }
+            motorStrip.innerHTML = html;
+            if (serialInfo) serialInfo.textContent = `Trame 30 402 : 0x${mByte.toString(16).toUpperCase().padStart(2, "0")}`;
+          } else {
+            motorStrip.style.display = "none";
+            if (serialInfo) serialInfo.textContent = `Dec: ${wordVal} | Hex: ${formatRadix(wordVal, "hex", 8)}`;
+          }
+        }
+
+        if (pushBar) {
+          if (activeDataFile === "O0" || activeDataFile === "B3") {
+            pushBar.style.display = "flex";
+            if (pushLabel) pushLabel.textContent = activeDataFile === "B3" ? "Écrire mot B3:0 :" : "Pousser mot O:0 :";
+            if (copyBtn) copyBtn.style.display = activeDataFile === "B3" ? "inline-block" : "none";
+          } else {
+            pushBar.style.display = "none";
+          }
+        }
+
+        if (cellInfo) {
+          const b = selectedDfCell.file === activeDataFile ? selectedDfCell.idx : 0;
+          if (activeDataFile === "O0") {
+            const f = forceOutputsO0[b];
+            cellInfo.textContent = `O:0/${b} — ${OUTPUT_NAMES[b]} | Programme=${outputsO0[b] ? 1 : 0}${f !== null ? ` | Forçage=${f ? "F1" : "F0"}` : ""}`;
+          } else if (activeDataFile === "I1") {
+            cellInfo.textContent = `I:1/${b} — Entrée fischertechnik E${b + 1} | État=${getBitValue(`I:1/${b}`) ? 1 : 0} (Mot I:1 = ${wordVal})`;
+          } else {
+            cellInfo.textContent = `B3:0/${b} — Bit interne ${b} | État=${binaryB3[b] ? 1 : 0} (Mot B3:0 = ${wordVal})`;
+          }
+        }
+      } else {
+        if (motorStrip) motorStrip.style.display = "none";
+        if (pushBar) pushBar.style.display = "none";
+        if (!editingInsideTable) {
+          if (activeDataFile === "T4") {
+            const rows = timersT4.map((t, i) => `
+              <tr>
+                <td class="df-offset">T4:${i}</td>
+                <td>${t.base === 1 ? "1.0 s" : t.base + " s"}</td>
+                <td><input type="number" value="${t.pre}" style="width:62px; text-align:right;" onchange="editDataFileScalar('T4',${i},'PRE',this.value)"></td>
+                <td>${formatRadix(t.acc, dataFileRadix, 16)}</td>
+                <td>${+t.en}</td><td>${+t.tt}</td><td class="${t.dn ? "df-bit-cell bit-on" : ""}">${+t.dn}</td>
+              </tr>`).join("");
+            wrap.innerHTML = `<table class="df-table"><thead><tr><th>Timer</th><th>Base</th><th>PRE</th><th>ACC</th><th>EN</th><th>TT</th><th>DN</th></tr></thead><tbody>${rows}</tbody></table>`;
+            if (cellInfo) cellInfo.textContent = "Fichier T4 — Temporisateurs SLC 500 (PRE éditable en direct).";
+          } else if (activeDataFile === "C5") {
+            const rows = countersC5.map((c, i) => `
+              <tr>
+                <td class="df-offset">C5:${i}</td>
+                <td><input type="number" value="${c.pre}" style="width:62px; text-align:right;" onchange="editDataFileScalar('C5',${i},'PRE',this.value)"></td>
+                <td>${formatRadix(c.acc, dataFileRadix, 16)}</td>
+                <td>${+c.cu}</td><td>${+c.cd}</td><td class="${c.dn ? "df-bit-cell bit-on" : ""}">${+c.dn}</td>
+              </tr>`).join("");
+            wrap.innerHTML = `<table class="df-table"><thead><tr><th>Compteur</th><th>PRE</th><th>ACC</th><th>CU</th><th>CD</th><th>DN</th></tr></thead><tbody>${rows}</tbody></table>`;
+            if (cellInfo) cellInfo.textContent = "Fichier C5 — Compteurs CTU/CTD (PRE éditable en direct).";
+          } else if (activeDataFile === "N7") {
+            const rows = analogN7.map((v, i) => `
+              <tr>
+                <td class="df-offset">N7:${i}</td>
+                <td style="text-align:left; font-family:Tahoma,sans-serif; font-size:11px;">${i === 0 ? "Analogique EX (0..1000)" : i === 1 ? "Analogique EY (0..1000)" : "Entier de travail"}</td>
+                <td>${formatRadix(v, dataFileRadix, 16)}</td>
+                <td><input type="number" value="${v}" style="width:72px; text-align:right;" onchange="editDataFileScalar('N7',${i},'',this.value)"></td>
+              </tr>`).join("");
+            wrap.innerHTML = `<table class="df-table"><thead><tr><th>Offset</th><th>Rôle fischertechnik</th><th>Valeur (${dataFileRadix})</th><th>Éditer</th></tr></thead><tbody>${rows}</tbody></table>`;
+            if (cellInfo) cellInfo.textContent = "Fichier N7 — Entiers analogiques EX/EY et registres de travail N7:2..N7:5.";
+          }
+        }
+      }
+    }
+
+    // Déplacement de la fenêtre Data File à la souris
+    (function initDataFileDrag() {
+      const win = document.getElementById("dataFileWindow");
+      const bar = document.getElementById("dfTitlebar");
+      if (!win || !bar || typeof window.addEventListener !== "function") return;
+      let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+      bar.addEventListener("mousedown", (e) => {
+        if (e.target && e.target.tagName === "BUTTON") return;
+        dragging = true;
+        const rect = win.getBoundingClientRect();
+        origLeft = rect.left;
+        origTop = rect.top;
+        startX = e.clientX;
+        startY = e.clientY;
+        win.style.right = "auto";
+        win.style.left = `${origLeft}px`;
+        win.style.top = `${origTop}px`;
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!dragging) return;
+        win.style.left = `${Math.max(0, origLeft + (e.clientX - startX))}px`;
+        win.style.top = `${Math.max(0, origTop + (e.clientY - startY))}px`;
+      });
+      window.addEventListener("mouseup", () => { dragging = false; });
+    })();
+
+    // API exposée pour tests automatisés et passerelle MCP (Node.js)
+    window.__LADDER_API__ = {
+      ADDRESS_CATALOG,
+      PRESET_PROGRAMS,
+      PALETTE_INSTR,
+      PALETTE_TABS,
+      BIT_TYPES,
+      TIMER_TYPES,
+      COUNTER_TYPES,
+      CMP_TYPES,
+      BLOCK_TYPES,
+      getState: () => ({
+        plcRunMode,
+        currentPresetName,
+        hwInputsI1: hwInputsI1.slice(),
+        forceInputsI1: forceInputsI1.slice(),
+        outputsO0: outputsO0.slice(),
+        forceOutputsO0: forceOutputsO0.slice(),
+        forcesEnabled,
+        binaryB3: binaryB3.slice(),
+        wordI1: getWordValue("I:1"),
+        wordO0: packBits8((i) => getEffectiveOutputBit(i)),
+        wordB3: getWordValue("B3:0"),
+        timersT4: timersT4.map((t) => ({ ...t })),
+        countersC5: countersC5.map((c) => ({ ...c })),
+        analogN7: analogN7.slice(),
+        motors: (() => {
+          const b = (plcRunMode || (forcesEnabled && hasActiveOutputForces())) ? buildMotorByteFromO0() : 0;
+          return [b & 3, (b >> 2) & 3, (b >> 4) & 3, (b >> 6) & 3];
+        })(),
+        rungs: ladderRungs,
+        tags: buildScadaTagsPayload()
+      }),
+      setInputs: (inp) => {
+        for (let i = 0; i < 8; i++) {
+          const k = `E${i + 1}`;
+          if (inp && inp[k] !== undefined) hwInputsI1[i] = Boolean(inp[k]);
+        }
+      },
+      setAnalog: (ana) => {
+        if (ana && ana.EX !== undefined) analogN7[0] = Number(ana.EX);
+        if (ana && ana.EY !== undefined) analogN7[1] = Number(ana.EY);
+      },
+      setRungs: (rungs) => {
+        ladderRungs = JSON.parse(JSON.stringify(rungs));
+        selectedRungIdx = 0;
+        selectedLegPath = "";
+        for (let i = 0; i < 8; i++) { outputsO0[i] = false; binaryB3[i] = false; }
+        for (const k in osrMemory) delete osrMemory[k];
+        timersT4.forEach((t) => { clearTimerAcc(t); t.dn = false; t.tt = false; t.en = false; });
+        countersC5.forEach((c) => { c.acc = 0; c.dn = false; c.cu = false; c.cd = false; });
+        for (let i = 2; i < analogN7.length; i++) analogN7[i] = 0;
+        syncPresetsFromProgram();
+      },
+      loadPreset,
+      setPlcRun,
+      stepLadderScan,
+      buildMotorByteFromO0,
+      buildScadaTagsPayload,
+      applyScadaTagWrite,
+      allowedKinds,
+      addrKind,
+      getBitValue,
+      setBitValue,
+      getWordValue,
+      setWordValue,
+      addBranchToSelectedTarget,
+      addLegToBranch,
+      deleteBranch,
+      removeLeg,
+      walkConditions,
+      verifyProgram,
+      runIntegrityCheck,
+      exportProjectJSON,
+      importProjectJSON,
+      cycleOutputForce,
+      clearAllOutputForces,
+      toggleForcesEnabled,
+      parseWordInput,
+      pushB3WordToO0,
+      getEffectiveOutputBit
+    };
+
     // Initialisation au démarrage
+    renderPaletteTab();
     initDataTreeUI();
     loadPreset("osr_toggle");
   </script>

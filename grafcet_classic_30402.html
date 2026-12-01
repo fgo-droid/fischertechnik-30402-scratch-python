@@ -1,0 +1,2376 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GRAFCET &amp; LLWin Studio v2.3 — SFC CEI 61131-3 [fischertechnik 30 402]</title>
+  <style>
+/* ============================================================================
+ * GRAFCET & LLWin Studio v2.3 — Look Rétro Windows Classic / CODESYS v2 / RSLogix
+ * ============================================================================ */
+* { box-sizing: border-box; }
+
+:root {
+  --win-face: #d4d0c8;
+  --win-light: #ffffff;
+  --win-hi: #f4f1ea;
+  --win-shadow: #808080;
+  --win-dark: #404040;
+  --win-title-l: #0a246a;
+  --win-title-r: #a6caf0;
+  --win-sel-bg: #0a246a;
+  --win-sel-fg: #ffffff;
+  --sfc-blue: #000080;
+  --sfc-green: #00aa00;
+  --sfc-neon: #00ff00;
+  --mono: "Consolas", "Courier New", monospace;
+}
+
+body {
+  margin: 0;
+  font-family: "Tahoma", "MS Sans Serif", "Segoe UI", sans-serif;
+  font-size: 12px;
+  background: var(--win-face);
+  color: #000000;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* --- Barre de titre Windows 2000 --- */
+.win-titlebar {
+  background: linear-gradient(90deg, var(--win-title-l) 0%, var(--win-title-r) 100%);
+  color: #ffffff;
+  font-weight: bold;
+  padding: 4px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  user-select: none;
+  flex-shrink: 0;
+}
+.win-titlebar-left { display: flex; align-items: center; gap: 7px; }
+.win-titlebar-right { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: normal; }
+
+/* --- Barre de menus rétro --- */
+.win-menubar {
+  background: var(--win-face);
+  border-bottom: 1px solid var(--win-shadow);
+  padding: 2px 6px;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  user-select: none;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.menu-item {
+  padding: 2px 7px;
+  cursor: pointer;
+}
+.menu-item:hover {
+  background: var(--win-sel-bg);
+  color: var(--win-sel-fg);
+}
+
+/* --- Barre d'outils 3D Windows Classic --- */
+.win-toolbar {
+  background: var(--win-face);
+  border-top: 1px solid var(--win-light);
+  border-bottom: 2px groove var(--win-light);
+  padding: 4px 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.tb-sep {
+  width: 2px;
+  height: 22px;
+  border-left: 1px solid var(--win-shadow);
+  border-right: 1px solid var(--win-light);
+  margin: 0 2px;
+}
+
+.win-btn, .win-btn-sm, select.win-select {
+  font-family: inherit;
+  font-size: 11.5px;
+  background: var(--win-face);
+  color: #000000;
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-dark);
+  border-bottom: 2px solid var(--win-dark);
+  padding: 3px 8px;
+  cursor: pointer;
+  user-select: none;
+}
+.win-btn-sm { padding: 2px 6px; font-size: 11px; }
+.win-btn:active, .win-btn-sm:active, .win-btn.active {
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  background: #c6c1b8;
+}
+select.win-select {
+  background: #ffffff;
+  border: 2px inset var(--win-light);
+  padding: 2px 5px;
+  font-weight: normal;
+}
+
+.btn-run-active { background: #15803d !important; color: #ffffff !important; font-weight: bold; }
+.btn-stop-hl { color: #991b1b; font-weight: bold; }
+.btn-serial-on { background: #0f766e !important; color: #ffffff !important; font-weight: bold; }
+.btn-danger-win { background: #c62828; color: #ffffff; font-weight: bold; }
+
+/* Mini voyants d'état style RSLogix / CODESYS dans la barre d'outils */
+.tb-status-cluster {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.rs-box {
+  background: #ffffff;
+  border: 2px inset var(--win-light);
+  padding: 2px 7px;
+  font-weight: bold;
+  font-size: 11px;
+  text-align: center;
+  white-space: nowrap;
+}
+.rs-box.run-mode { background: #00aa00; color: #ffffff; }
+.rs-box.stop-mode { background: #008080; color: #ffffff; }
+.rs-box.serial-ok { background: #ffff80; color: #000000; }
+
+/* --- Cadre MDI Workspace (3 colonnes façon CODESYS v2) --- */
+.mdi-workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 235px 1fr 355px;
+  gap: 5px;
+  padding: 5px;
+  background: #808080;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* --- Sous-fenêtres MDI --- */
+.mdi-win {
+  background: var(--win-face);
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-dark);
+  border-bottom: 2px solid var(--win-dark);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+.mdi-title {
+  background: linear-gradient(90deg, #0a246a 0%, #5b89c8 100%);
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 11.5px;
+  padding: 3px 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  user-select: none;
+  flex-shrink: 0;
+}
+.mdi-title > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.mdi-title-btns { display: flex; gap: 3px; align-items: center; }
+.mdi-mini-btn {
+  background: var(--win-face);
+  color: #000000;
+  border: 1px outset #ffffff;
+  font-size: 10px;
+  padding: 0 5px;
+  line-height: 15px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.mdi-mini-btn:active { border-style: inset; }
+
+/* --- Colonne Gauche : Organisateur SFC & Data Files --- */
+.pou-toolbar {
+  padding: 4px;
+  border-bottom: 1px solid var(--win-shadow);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.pou-tree {
+  flex: 1;
+  background: #ffffff;
+  border: 2px inset var(--win-light);
+  margin: 4px;
+  padding: 4px;
+  overflow-y: auto;
+  user-select: none;
+}
+.tree-group {
+  font-weight: bold;
+  color: #000080;
+  margin-top: 6px;
+  margin-bottom: 2px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tree-group:first-child { margin-top: 1px; }
+.tree-item {
+  padding: 2px 5px 2px 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  border-bottom: 1px dotted #e2e8f0;
+  font-size: 11px;
+}
+.tree-item:hover { background: #e8f0fe; }
+.tree-item.selected {
+  background: var(--win-sel-bg);
+  color: var(--win-sel-fg);
+}
+.tree-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.bit-badge {
+  font-family: var(--mono);
+  font-weight: bold;
+  font-size: 10px;
+  padding: 0 4px;
+  border: 1px solid #808080;
+  background: #f0f0f0;
+  color: #000000;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.bit-badge.on {
+  background: #00ff00;
+  color: #000000;
+  border-color: #008000;
+}
+.bit-badge.m-right { background: #bbf7d0; border-color: #15803d; color: #14532d; }
+.bit-badge.m-left  { background: #bfdbfe; border-color: #1d4ed8; color: #1e3a8a; }
+.bit-badge.m-brake { background: #fde68a; border-color: #b45309; color: #78350f; }
+
+.level-hint-box {
+  margin: 0 4px 4px 4px;
+  padding: 5px 6px;
+  background: #ffffe1;
+  border: 1px solid #808080;
+  font-size: 10.5px;
+  line-height: 1.35;
+  flex-shrink: 0;
+}
+
+/* --- Colonne Centrale : Éditeur SFC/GRAFCET + Journal/Espion --- */
+.center-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 0;
+  overflow: hidden;
+}
+.editor-win { flex: 1; min-height: 0; }
+.bottom-win { height: 148px; flex-shrink: 0; }
+
+/* Afficheur digital Opérateur LCD rétro (façon Meldung / Annonce LLWin) */
+.operator-lcd {
+  margin: 4px 4px 0 4px;
+  background: #0f172a;
+  color: #4ade80;
+  border: 2px inset var(--win-light);
+  padding: 5px 9px;
+  font-family: var(--mono);
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.operator-lcd.fault {
+  background: #450a0a;
+  color: #fca5a5;
+}
+.operator-lcd-timer {
+  white-space: nowrap;
+  color: #fde047;
+  font-weight: bold;
+}
+
+/* Zone d'édition SFC (feuille blanche + grille technique discrète) */
+.sfc-canvas {
+  flex: 1;
+  margin: 4px;
+  background-color: #ffffff;
+  background-image: radial-gradient(#d1d5db 1px, transparent 1px);
+  background-size: 14px 14px;
+  border: 2px inset var(--win-light);
+  overflow-y: auto;
+  padding: 12px 14px 48px 16px;
+}
+
+.sfc-banner {
+  background: #00ff00;
+  color: #000000;
+  font-family: "Times New Roman", Georgia, serif;
+  font-weight: bold;
+  text-align: center;
+  font-size: 12.5px;
+  padding: 2px 6px;
+  border: 1px solid #008000;
+  margin-bottom: 12px;
+}
+
+.grafcet-chain {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 920px;
+}
+
+/* --- Étape & Boîte d'Actions SFC CEI 61131-3 --- */
+.step-row {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  position: relative;
+}
+
+.step-node {
+  width: 78px;
+  min-height: 70px;
+  background: #ffffff;
+  border: 2px solid var(--sfc-blue);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  user-select: none;
+}
+.step-node:hover { background: #eff6ff; }
+/* Double cadre norme CEI 61131-3 pour l'étape initiale 0 */
+.step-node.initial::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1.5px solid var(--sfc-blue);
+  pointer-events: none;
+}
+.step-node.active {
+  background: #dcfce7;
+  border-color: var(--sfc-green);
+  box-shadow: inset 0 0 0 1px #00ff00;
+}
+.step-node.active.initial::after {
+  border-color: var(--sfc-green);
+}
+
+.step-num {
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: bold;
+  color: #000000;
+  line-height: 1.1;
+}
+.step-token {
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: bold;
+  padding: 1px 5px;
+  border: 1px solid #808080;
+  background: #ece9d8;
+  color: #404040;
+}
+.step-node.active .step-token {
+  background: #00ff00;
+  color: #000000;
+  border-color: #008000;
+}
+
+.action-connector {
+  width: 24px;
+  height: 2px;
+  background: var(--sfc-blue);
+  align-self: center;
+  flex-shrink: 0;
+}
+.step-row.active .action-connector {
+  background: var(--sfc-green);
+  height: 3px;
+}
+
+/* Bloc d'Action IEC 61131-3 avec colonne qualificateur "N" */
+.action-box {
+  flex: 1;
+  background: #ffffff;
+  border: 2px solid var(--sfc-blue);
+  display: flex;
+  flex-direction: row;
+  min-width: 0;
+}
+.step-row.active .action-box {
+  border-color: var(--sfc-green);
+  background: #f0fdf4;
+}
+
+.action-qualifier {
+  width: 26px;
+  background: #ece9d8;
+  border-right: 1.5px solid var(--sfc-blue);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-weight: bold;
+  font-size: 12px;
+  color: #000080;
+  flex-shrink: 0;
+  user-select: none;
+}
+.step-row.active .action-qualifier {
+  background: #00ff00;
+  border-right-color: var(--sfc-green);
+  color: #000000;
+}
+
+.action-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Bandeau commentaire jaune pâle (rappel commentaires jaunes RSLogix / CODESYS) */
+.action-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  background: #ffffcc;
+  border-bottom: 1px solid #c0c080;
+  padding: 3px 6px;
+}
+.step-row.active .action-header {
+  background: #ffff80;
+}
+.step-title-input {
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 13px;
+  font-weight: bold;
+  color: #000000;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 1px 4px;
+  flex: 1;
+  min-width: 0;
+}
+.step-title-input:focus {
+  border: 1px inset #808080;
+  background: #ffffff;
+  outline: none;
+}
+
+.beep-toggle {
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: #000000;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.motors-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  padding: 6px 7px;
+}
+.motor-action-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: #f4f1ea;
+  padding: 4px 5px;
+  border: 1px solid #b0aca4;
+}
+.motor-action-item label {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: bold;
+  color: #000080;
+}
+.motor-action-item select {
+  padding: 2px 3px;
+  font-family: inherit;
+  font-size: 11px;
+  border: 1px inset #ffffff;
+  background: #ffffff;
+  color: #000000;
+  width: 100%;
+}
+.motor-action-item select.active-cmd {
+  background: #dbeafe;
+  border-color: #000080;
+  color: #000080;
+  font-weight: bold;
+}
+
+/* --- Transition SFC --- */
+.transition-block {
+  display: flex;
+  align-items: center;
+  padding-left: 38px;
+  min-height: 52px;
+  position: relative;
+}
+.vertical-line {
+  width: 2px;
+  height: 52px;
+  background: var(--sfc-blue);
+  position: relative;
+  flex-shrink: 0;
+}
+.transition-bar {
+  width: 28px;
+  height: 5px;
+  background: #000000;
+  position: absolute;
+  left: -13px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.transition-block.ready .vertical-line {
+  background: var(--sfc-green);
+  width: 3px;
+}
+.transition-block.ready .transition-bar {
+  background: #00ff00;
+  border: 1px solid #008000;
+}
+
+.transition-cond-box {
+  margin-left: 22px;
+  background: var(--win-face);
+  border: 1px solid #808080;
+  box-shadow: inset 1px 1px 0 #ffffff;
+  padding: 4px 7px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  flex-wrap: wrap;
+}
+.transition-block.ready .transition-cond-box {
+  background: #dcfce7;
+  border-color: #008000;
+}
+.transition-cond-box select,
+.transition-cond-box input {
+  padding: 2px 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  border: 1px inset #ffffff;
+  background: #ffffff;
+  color: #000000;
+}
+.cond-lamp {
+  width: 10px;
+  height: 10px;
+  border: 1px inset #808080;
+  background: #9ca3af;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.transition-block.ready .cond-lamp {
+  background: #00ff00;
+  border-color: #008000;
+}
+
+/* --- Panneau Bas : Journal & Espion RS-232 --- */
+.bottom-tabs {
+  display: flex;
+  background: var(--win-face);
+  border-bottom: 1px solid var(--win-shadow);
+  padding: 2px 4px 0 4px;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.win-tab {
+  padding: 2px 9px;
+  font-size: 11px;
+  background: #c4c0b8;
+  border: 2px outset #ffffff;
+  border-bottom: none;
+  cursor: pointer;
+  user-select: none;
+}
+.win-tab.active {
+  background: #ffffff;
+  font-weight: bold;
+  position: relative;
+  top: 1px;
+}
+.bottom-body {
+  flex: 1;
+  background: #ffffff;
+  border: 2px inset var(--win-light);
+  margin: 4px;
+  overflow-y: auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 4px 6px;
+  line-height: 1.45;
+}
+.log-row { border-bottom: 1px dotted #e5e7eb; padding: 1px 0; }
+.log-ts { color: #64748b; margin-right: 6px; }
+.log-ok { color: #15803d; font-weight: bold; }
+.log-warn { color: #b45309; font-weight: bold; }
+.log-err { color: #b91c1c; font-weight: bold; }
+.log-info { color: #1e293b; }
+
+/* --- Colonne Droite : Check Interface + Oscilloscope / Jumeau --- */
+.right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 0;
+  overflow: hidden;
+}
+.io-win { flex: 0 0 auto; }
+.diag-win { flex: 1; min-height: 0; }
+
+.pane-pad {
+  padding: 5px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+fieldset.win-group {
+  border: 2px groove var(--win-light);
+  margin: 0;
+  padding: 5px 6px 6px 6px;
+}
+fieldset.win-group legend {
+  font-weight: bold;
+  font-size: 11px;
+  color: #000080;
+  padding: 0 4px;
+}
+
+.io-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+}
+.io-btn {
+  padding: 3px 2px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  text-align: center;
+  background: var(--win-face);
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-dark);
+  border-bottom: 2px solid var(--win-dark);
+  cursor: pointer;
+  user-select: none;
+}
+.io-btn .e-name { font-weight: bold; display: block; font-size: 11px; }
+.io-btn .e-val { font-size: 9.5px; color: #333333; }
+.io-btn.on {
+  background: #00ff00;
+  color: #000000;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+}
+.io-btn.on .e-val { color: #004400; font-weight: bold; }
+
+/* Lignes Moteurs Check Interface LLWin */
+.check-motor-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  border: 1px inset #ffffff;
+  padding: 3px 6px;
+  margin-bottom: 3px;
+  font-size: 11px;
+}
+.check-motor-row:last-child { margin-bottom: 0; }
+.check-motor-row b {
+  font-family: var(--mono);
+  color: #000080;
+}
+.manual-btns { display: flex; gap: 2px; }
+.manual-btns button {
+  padding: 2px 6px;
+  font-size: 10.5px;
+  font-family: inherit;
+  background: var(--win-face);
+  color: #000000;
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-dark);
+  border-bottom: 2px solid var(--win-dark);
+  cursor: pointer;
+}
+.manual-btns button.active-left  { background: #2563eb; color: #ffffff; font-weight: bold; border-style: inset; }
+.manual-btns button.active-stop  { background: #64748b; color: #ffffff; font-weight: bold; border-style: inset; }
+.manual-btns button.active-right { background: #15803d; color: #ffffff; font-weight: bold; border-style: inset; }
+
+.spy-strip {
+  background: #0f172a;
+  color: #38bdf8;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 4px 6px;
+  border: 2px inset #ffffff;
+  line-height: 1.4;
+}
+
+.analog-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+.analog-row input[type="range"] {
+  flex: 1;
+  max-width: 190px;
+}
+#miniPlotter {
+  width: 100%;
+  height: 78px;
+  background: #090d16;
+  border: 2px inset #ffffff;
+  display: block;
+}
+
+/* Barre de progression Jumeau Numérique */
+.twin-bar-track {
+  width: 100%;
+  height: 12px;
+  background: #ffffff;
+  border: 2px inset #ffffff;
+  overflow: hidden;
+  margin: 4px 0;
+}
+#twinGhostBar {
+  width: 0%;
+  height: 100%;
+  background: #16a34a;
+  transition: width 0.05s;
+}
+
+/* --- Barre d'état Windows en bas (identique CODESYS v2) --- */
+.win-statusbar {
+  background: var(--win-face);
+  border-top: 1px solid var(--win-light);
+  padding: 2px 5px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 11px;
+  flex-shrink: 0;
+  user-select: none;
+}
+.sb-cell {
+  border: 1px inset var(--win-light);
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+.sb-cell.grow { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.sb-run { background: #15803d; color: #ffffff; font-weight: bold; }
+.sb-stop { background: #991b1b; color: #ffffff; font-weight: bold; }
+.sb-sim { background: #1d4ed8; color: #ffffff; font-weight: bold; }
+.sb-online { background: #0f766e; color: #ffffff; font-weight: bold; }
+
+/* --- Modale rétro Windows (Aide SFC) --- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.42);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+.modal-backdrop.open { display: flex; }
+.modal-win {
+  width: 540px;
+  max-width: 94vw;
+  max-height: 86vh;
+  background: var(--win-face);
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-dark);
+  border-bottom: 2px solid var(--win-dark);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+}
+.modal-body {
+  padding: 10px 12px;
+  overflow-y: auto;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.modal-body pre {
+  background: #ffffff;
+  border: 1px inset #ffffff;
+  padding: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  overflow-x: auto;
+}
+.modal-footer {
+  padding: 6px 10px;
+  border-top: 1px solid #808080;
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+  </style>
+</head>
+<body>
+
+  <!-- BARRE DE TITRE WINDOWS CLASSIC / CODESYS v2.3 -->
+  <div class="win-titlebar">
+    <div class="win-titlebar-left">
+      <span>📊</span>
+      <span>GRAFCET &amp; LLWin Studio v2.3 — SFC CEI 61131-3 [fischertechnik 30 402]</span>
+    </div>
+    <div class="win-titlebar-right">
+      <span>Atelier CoderDojo — Éditeur SFC, Check Interface &amp; Jumeau 4.0</span>
+    </div>
+  </div>
+
+  <!-- BARRE DE MENUS RÉTRO -->
+  <div class="win-menubar">
+    <span class="menu-item" onclick="loadPreset('empty')" title="Charger un GRAFCET vierge à 2 étapes">📄 Nouveau</span>
+    <span class="menu-item" onclick="exportGrafcetJson()" title="Exporter le programme GRAFCET (.json)">💾 Exporter</span>
+    <span class="menu-item" onclick="document.getElementById('fileImport').click()" title="Importer un programme GRAFCET (.json)">📂 Importer</span>
+    <span class="menu-item" onclick="addStep()" title="Ajouter une nouvelle étape à la fin de la chaîne">➕ Ajouter Étape</span>
+    <span class="menu-item" onclick="toggleRunStop()" title="Démarrer ou arrêter l'automate (F5)">▶ Run/Stop (F5)</span>
+    <span class="menu-item" onclick="forceNextStep()" title="Forcer le passage à l'étape suivante (F8)">⏭ Forcer Pas (F8)</span>
+    <span class="menu-item" onclick="initPlc()" title="Revenir à l'étape initiale S0">🔄 Init (S0)</span>
+    <span class="menu-item" onclick="toggleSerialConnection()" title="Connecter / Déconnecter l'interface 30 402 (RS-232)">🔌 Comms (RS-232)</span>
+    <span class="menu-item" onclick="openHelpModal()" title="Guide rapide SFC / GRAFCET & Check Interface">❓ Aide SFC</span>
+    <input type="file" id="fileImport" accept=".json" style="display:none" onchange="importGrafcetJson(event)">
+  </div>
+
+  <!-- BARRE D'OUTILS PRINCIPALE 3D -->
+  <div class="win-toolbar">
+    <button type="button" id="btnConnect" class="win-btn" onclick="toggleSerialConnection()" title="Connecter l'interface fischertechnik 30 402 via Web Serial">
+      🔌 30 402 (SIM)
+    </button>
+    <button type="button" id="btnScadaBridge" class="win-btn" onclick="toggleScadaBridge()" title="Connecter au Serveur SCADA Python (ws://127.0.0.1:8402/ws)">
+      🌐 Serveur SCADA
+    </button>
+    <div class="tb-sep"></div>
+    <button type="button" id="btnRun" class="win-btn" onclick="startPlc()" title="Démarrer le cycle GRAFCET (F5)">
+      ▶ RUN
+    </button>
+    <button type="button" id="btnStop" class="win-btn btn-stop-hl" onclick="stopPlc()" title="Arrêter l'automate et passer en mode Check Interface manuel">
+      ⏹ STOP
+    </button>
+    <button type="button" id="btnInit" class="win-btn" onclick="initPlc()" title="Revenir à l'étape initiale S0 et remettre le chronomètre à 0.0 s">
+      🔄 INIT (S0)
+    </button>
+    <button type="button" id="btnStep" class="win-btn" onclick="forceNextStep()" title="Forcer le franchissement vers l'étape cible (F8)">
+      ⏭ FORCER PAS
+    </button>
+    <div class="tb-sep"></div>
+    <label for="presetSelect" style="font-weight:bold;">📂 Programme :</label>
+    <select id="presetSelect" class="win-select" onchange="loadPreset(this.value)">
+      <option value="vending">1. Distributeur Automatique à Monnayeur (Mouchoirs)</option>
+      <option value="barrier">2. Barrière de Parking Automatique (Sécurité EX)</option>
+      <option value="toggle">3. Télérupteur (Bouton E1 → LED en M2)</option>
+      <option value="press">4. Presse Électropneumatique Bimanuelle (E1 ET E2)</option>
+      <option value="pulses">5. Positionnement par Compteur d'Impulsions (LLWin)</option>
+      <option value="empty">6. Grafcet Vierge (2 étapes)</option>
+    </select>
+    <div class="tb-sep"></div>
+    <button type="button" class="win-btn" onclick="addStep()" title="Ajouter une étape">➕ Étape</button>
+
+    <div class="tb-status-cluster">
+      <div id="plcModeBox" class="rs-box stop-mode">STOP / MANUEL</div>
+      <div id="serialModeBox" class="rs-box">SIMULATION</div>
+    </div>
+  </div>
+
+  <!-- WORKSPACE MDI 3 COLONNES (FAÇON CODESYS v2) -->
+  <div class="mdi-workspace">
+
+    <!-- COLONNE GAUCHE : Organisateur SFC & Table E/S -->
+    <section class="mdi-win">
+      <div class="mdi-title">
+        <span>📁 Organisateur SFC &amp; E/S</span>
+        <span>30 402</span>
+      </div>
+      <div class="pou-toolbar">
+        <button type="button" class="win-btn-sm" onclick="addStep()" title="Ajouter une étape">➕ Étape</button>
+        <button type="button" class="win-btn-sm" onclick="initPlc()" title="Revenir à S0">🔄 Init</button>
+        <button type="button" class="win-btn-sm" onclick="resetPulseCounters()" title="Remettre à zéro les compteurs d'impulsions E1..E8">🧹 RAZ Imp.</button>
+      </div>
+      <div class="pou-tree" id="projectTree">
+        <div class="tree-group">📊 SFC_MAIN (Étapes)</div>
+        <div id="treeSteps"></div>
+
+        <div class="tree-group">🔌 %IX0 — Entrées (E1–E8)</div>
+        <div id="treeInputs"></div>
+
+        <div class="tree-group">⚙️ %QX0 — Sorties (M1–M4)</div>
+        <div id="treeOutputs"></div>
+
+        <div class="tree-group">🌡️ %IW0 — Analogiques</div>
+        <div id="treeAnalogs"></div>
+      </div>
+      <div class="level-hint-box">
+        <b>💡 Astuce SFC :</b> Cliquez sur un carré d'étape (<b>S0..Sn</b>) pour l'activer immédiatement, ou cliquez sur <b>E1..E8</b> pour simuler un capteur. En <b>STOP</b>, pilotez M1–M4 en direct à droite (Check Interface LLWin).
+      </div>
+    </section>
+
+    <!-- COLONNE CENTRALE : Diagramme SFC + Journal / Espion -->
+    <div class="center-col">
+
+      <!-- Sous-fenêtre Principale : Diagramme GRAFCET / SFC -->
+      <section class="mdi-win editor-win">
+        <div class="mdi-title">
+          <span>📊 SFC_MAIN — Diagramme GRAFCET (CEI 61131-3)</span>
+          <div class="mdi-title-btns">
+            <button type="button" class="mdi-mini-btn" onclick="addStep()" title="Ajouter une étape">+ Étape</button>
+            <button type="button" class="mdi-mini-btn" onclick="exportGrafcetJson()" title="Exporter en JSON">JSON ↓</button>
+          </div>
+        </div>
+
+        <!-- Afficheur Digital Opérateur LCD (Annonce LLWin) -->
+        <div id="operatorLcd" class="operator-lcd">
+          <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            📢 <b>AFFICHEUR :</b> <span id="operatorMessage">Automate en STOP — Cliquez sur M1..M4 à droite pour tester en direct (Check Interface)</span>
+          </div>
+          <div class="operator-lcd-timer">
+            ⏱️ Étape S<b id="activeStepLabel">0</b> (<span id="stepTimerLabel">0.0 s</span>)
+          </div>
+        </div>
+
+        <!-- Feuille graphique SFC -->
+        <div class="sfc-canvas" id="sfcCanvas">
+          <div class="sfc-banner">
+            FISCHERTECHNIK 30 402 — AUTOMATE SÉQUENTIEL GRAFCET / SFC (CEI 61131-3) &bull; CYCLE 25 Hz (40 ms)
+          </div>
+          <div id="grafcetContainer" class="grafcet-chain"></div>
+        </div>
+      </section>
+
+      <!-- Sous-fenêtre Inférieure : Journal SFC & Espion Trames -->
+      <section class="mdi-win bottom-win">
+        <div class="mdi-title">
+          <span>📋 Diagnostic &amp; Journal Automate</span>
+          <div class="mdi-title-btns">
+            <button type="button" class="mdi-mini-btn" onclick="clearLogs()" title="Effacer le journal">Effacer</button>
+          </div>
+        </div>
+        <div class="bottom-tabs">
+          <div class="win-tab active" data-btab="log" onclick="switchBottomTab('log')">📋 Journal SFC</div>
+          <div class="win-tab" data-btab="spy" onclick="switchBottomTab('spy')">📡 Espion Protocole 30 402</div>
+        </div>
+        <div class="bottom-body" id="bottomLogPane"></div>
+        <div class="bottom-body" id="bottomSpyPane" style="display:none; background:#0f172a; color:#38bdf8;"></div>
+      </section>
+
+    </div>
+
+    <!-- COLONNE DROITE : Check Interface LLWin + Oscilloscope & Jumeau 4.0 -->
+    <div class="right-col">
+
+      <!-- Fenêtre 1 : Check Interface LLWin (Entrées E1-E8 & Sorties M1-M4) -->
+      <section class="mdi-win io-win">
+        <div class="mdi-title">
+          <span>🎛️ Check Interface LLWin (30 402)</span>
+          <span style="font-weight:normal; font-size:10.5px;">E/S Temps Réel</span>
+        </div>
+        <div class="pane-pad">
+          <fieldset class="win-group">
+            <legend>🔘 Entrées E1–E8 &amp; Compteurs (Clic = Simuler)</legend>
+            <div id="inputsGrid" class="io-grid"></div>
+          </fieldset>
+
+          <fieldset class="win-group">
+            <legend>⚙️ Sorties M1–M4 (Cliquables en STOP)</legend>
+            <div id="outputsList"></div>
+            <button type="button" class="win-btn btn-danger-win" style="width:100%; margin-top:5px;" onclick="emergencyStop()">
+              🚨 ARRÊT D'URGENCE — COUPER TOUS LES MOTEURS
+            </button>
+          </fieldset>
+
+          <div class="spy-strip" id="spyBox">
+            📤 TX : [0xC5, 0b00000000] (M4..M1)<br>
+            📥 RX : [0b00000000]       (E8..E1)
+          </div>
+        </div>
+      </section>
+
+      <!-- Fenêtre 2 : Analogiques EX/EY + Oscilloscope + Jumeau Numérique 4.0 -->
+      <section class="mdi-win diag-win">
+        <div class="mdi-title">
+          <span>📈 Oscilloscope EX/EY &amp; Jumeau 4.0</span>
+          <div class="mdi-title-btns">
+            <button type="button" class="mdi-mini-btn" onclick="resetDigitalTwin()" title="Effacer les durées apprises du Jumeau Numérique">Recalibrer</button>
+          </div>
+        </div>
+        <div class="pane-pad">
+          <fieldset class="win-group">
+            <legend>🌡️ Entrées Analogiques EX / EY (0–1000)</legend>
+            <div class="analog-row">
+              <span style="color:#15803d; font-weight:bold;">● EX : <span id="exValueLabel">500</span></span>
+              <input type="range" id="exSlider" min="0" max="1000" value="500" oninput="onSliderInput('EX', this.value)">
+            </div>
+            <div class="analog-row">
+              <span style="color:#c2410c; font-weight:bold;">● EY : <span id="eyValueLabel">500</span></span>
+              <input type="range" id="eySlider" min="0" max="1000" value="500" oninput="onSliderInput('EY', this.value)">
+            </div>
+            <canvas id="miniPlotter" width="320" height="78"></canvas>
+          </fieldset>
+
+          <fieldset class="win-group">
+            <legend>🔮 Jumeau Numérique Prédictif 4.0</legend>
+            <div style="font-size:11px; display:flex; justify-content:space-between; margin-bottom:2px;">
+              <span>Santé Mécanique : <b id="twinHealthLabel" style="color:#15803d;">100 %</b></span>
+              <span id="twinDiagBadge" style="font-weight:bold; color:#0f766e;">🧠 Calibration</span>
+            </div>
+            <div class="twin-bar-track">
+              <div id="twinGhostBar"></div>
+            </div>
+            <div style="font-size:10.5px; color:#334155; display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
+              <span id="twinTimingInfo">Apprentissage au 1er passage (0.0 s)</span>
+              <label style="display:flex; align-items:center; gap:3px; cursor:pointer;" title="Coupe automatiquement les moteurs si une étape motorisée dépasse 165 % de sa durée nominale apprise">
+                <input type="checkbox" id="twinAutoTripChk" checked> Auto-Stop Blocage
+              </label>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+
+    </div>
+
+  </div>
+
+  <!-- BARRE D'ÉTAT INFÉRIEURE WINDOWS CLASSIC -->
+  <footer class="win-statusbar">
+    <div class="sb-cell grow" id="footerMsg">Prêt — Appuyez sur RUN (F5) pour lancer le GRAFCET, ou testez M1..M4 à droite.</div>
+    <div class="sb-cell">Scan: 40 ms (25 Hz)</div>
+    <div class="sb-cell" id="sbStepCell">Étape S0 | 0.0 s</div>
+    <div class="sb-cell sb-sim" id="sbSerialCell">SIMULATION</div>
+    <div class="sb-cell sb-stop" id="sbRunCell">STOP</div>
+  </footer>
+
+  <!-- MODALE D'AIDE RÉTRO WINDOWS -->
+  <div id="helpModal" class="modal-backdrop" onclick="if(event.target===this) closeHelpModal()">
+    <div class="modal-win">
+      <div class="win-titlebar">
+        <span>❓ Mémo GRAFCET / SFC (CEI 61131-3) &amp; Interface 30 402</span>
+        <button type="button" class="mdi-mini-btn" onclick="closeHelpModal()">X</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top:0;"><b>GRAFCET &amp; LLWin Studio v2.3</b> permet de programmer et superviser l'interface <b>fischertechnik 30 402</b> selon la norme industrielle <b>SFC / GRAFCET (CEI 61131-3)</b>, dans la même interface Windows Classic que RSLogix Ladder et CODESYS ST.</p>
+        <pre>┌────┐        ┌───┬──────────────────────────────────┐
+│ S0 │────────│ N │ Actions : M1..M4 (Arrêt/D/G/Frein)│
+└─┬──┘        └───┴──────────────────────────────────┘
+ ─┼─  Réceptivité : Entrée E1..E8, Tempo T, Impulsions, EX/EY
+  │   → aller à Étape cible (Saut / Rebouclage LLWin)</pre>
+        <ul>
+          <li><b>▶ RUN (F5)</b> : exécute le GRAFCET en boucle (25 Hz) et démarre le chronomètre d'étape.</li>
+          <li><b>⏹ STOP (F5)</b> : coupe les moteurs, <b>fige le chronomètre</b> pour le diagnostic, et active le mode manuel <i>Check Interface</i> à droite.</li>
+          <li><b>🔄 INIT (S0)</b> : revient à l'étape initiale <code>S0</code> et remet le chronomètre à <code>0.0 s</code>.</li>
+          <li><b>⏭ FORCER PAS (F8)</b> : franchit immédiatement la transition courante vers l'étape cible.</li>
+          <li><b>Compatibilité JSON</b> : les fichiers <code>.json</code> exportés sont 100 % compatibles avec <code>grafcet_studio_30402.html</code>.</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="win-btn" onclick="closeHelpModal()">✅ Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CMD_ONLY_DIGITAL = 0xC1;
+    const CMD_READ_EX = 0xC5;
+    const CMD_READ_EY = 0xC9;
+
+    let port = null, reader = null, writer = null;
+    let isSerialConnected = false, isPolling = false, toggleAnalog = false;
+
+    const hwInputs = { E1:false, E2:false, E3:false, E4:false, E5:false, E6:false, E7:false, E8:false };
+    const simInputs = { E1:false, E2:false, E3:false, E4:false, E5:false, E6:false, E7:false, E8:false };
+    const prevEffectiveInputs = { E1:false, E2:false, E3:false, E4:false, E5:false, E6:false, E7:false, E8:false };
+    const pulseCounters = { E1:0, E2:0, E3:0, E4:0, E5:0, E6:0, E7:0, E8:0 };
+
+    const analogValues = { EX: 500, EY: 500 };
+    const motors = [0, 0, 0, 0]; // M1..M4 (0=Arrêt, 1=Gauche, 2=Droite/ON, 3=Frein)
+    const plotHistory = [];
+
+    function getEffectiveInput(name) {
+      return Boolean(hwInputs[name] || simInputs[name]);
+    }
+
+    // Synthétiseur de Bip Sonore Web Audio (comme le bloc Ton/Beep de LLWin)
+    let audioCtx = null;
+    function playBeep(freq = 880, durationMs = 140) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "square";
+        osc.frequency.value = freq;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        setTimeout(() => osc.stop(), durationMs);
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // JOURNAL AUTOMATE (ONGLET DIAGNOSTIC FAÇON CODESYS)
+    // =========================================================================
+    const logEntries = [];
+    let activeBottomTab = "log";
+
+    function addLog(message, level = "info") {
+      const now = new Date();
+      const ts = now.toTimeString().slice(0, 8);
+      logEntries.unshift({ ts, message, level });
+      if (logEntries.length > 80) logEntries.pop();
+      renderLogPane();
+    }
+
+    function clearLogs() {
+      logEntries.length = 0;
+      renderLogPane();
+    }
+
+    function renderLogPane() {
+      const el = document.getElementById("bottomLogPane");
+      if (!el) return;
+      if (logEntries.length === 0) {
+        el.innerHTML = `<div class="log-row log-info">Journal vide.</div>`;
+        return;
+      }
+      el.innerHTML = logEntries.map((entry) =>
+        `<div class="log-row"><span class="log-ts">[${entry.ts}]</span><span class="log-${entry.level}">${escapeHtml(entry.message)}</span></div>`
+      ).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function switchBottomTab(tabName) {
+      activeBottomTab = tabName;
+      document.querySelectorAll("[data-btab]").forEach((t) => {
+        t.classList.toggle("active", t.dataset.btab === tabName);
+      });
+      document.getElementById("bottomLogPane").style.display = tabName === "log" ? "block" : "none";
+      document.getElementById("bottomSpyPane").style.display = tabName === "spy" ? "block" : "none";
+    }
+
+    // =========================================================================
+    // MOTEUR D'EXÉCUTION GRAFCET & LLWIN
+    // =========================================================================
+    let plcRunning = false;
+    let activeStepIndex = 0;
+    let stepStartTime = performance.now();
+    let stepElapsedSec = 0;
+    let lastFaultMessage = "";
+    let grafcetSteps = [];
+
+    function getStepElapsedSec() {
+      return plcRunning ? (performance.now() - stepStartTime) / 1000 : stepElapsedSec;
+    }
+
+    // État du Jumeau Numérique Prédictif (Maintenance Prédictive 4.0)
+    let twinStepBaselinesSec = {};
+    let twinHealth = 100;
+    let twinStatusText = "🧠 Calibration";
+
+    function resetDigitalTwin() {
+      twinStepBaselinesSec = {};
+      twinHealth = 100;
+      twinStatusText = "🧠 Calibration";
+      addLog("Jumeau Numérique recalibré (durées de référence effacées).", "info");
+    }
+
+    function resetPulseCounters() {
+      for (let i = 1; i <= 8; i++) pulseCounters[`E${i}`] = 0;
+      addLog("Compteurs d'impulsions E1..E8 remis à zéro.", "info");
+    }
+
+    const PRESETS = {
+      vending: [
+        {
+          title: "Attente Pièce (Insérez une pièce en E1)",
+          beep: false,
+          actions: [0, 0, 0, 0],
+          transition: { type: "INPUT_HIGH", input: "E1", threshold: 500, delay: 1.0, nextStep: 1 }
+        },
+        {
+          title: "Crédit Validé (Voyant M2 ON) — Appuyez sur E3",
+          beep: true,
+          actions: [0, 2, 0, 0],
+          transition: { type: "INPUT_HIGH", input: "E3", threshold: 500, delay: 1.0, nextStep: 2 }
+        },
+        {
+          title: "Éjection du Paquet (Poussoir M1 Droite jusqu'à E5)",
+          beep: false,
+          actions: [2, 2, 0, 0],
+          transition: { type: "INPUT_HIGH", input: "E5", threshold: 500, delay: 2.0, nextStep: 3 }
+        },
+        {
+          title: "Pause fin de course avant (0.5 s)",
+          beep: false,
+          actions: [0, 2, 0, 0],
+          transition: { type: "TIMER", input: "E1", threshold: 500, delay: 0.5, nextStep: 4 }
+        },
+        {
+          title: "Retour du Poussoir au Repos (M1 Gauche jusqu'à E4)",
+          beep: true,
+          actions: [1, 0, 0, 0],
+          transition: { type: "INPUT_HIGH", input: "E4", threshold: 500, delay: 2.0, nextStep: 0 }
+        }
+      ],
+      barrier: [
+        {
+          title: "Barrière Fermée — Attente Véhicule (E1)",
+          beep: false,
+          actions: [0, 0, 0, 0],
+          transition: { type: "INPUT_HIGH", input: "E1", threshold: 500, delay: 1.0, nextStep: 1 }
+        },
+        {
+          title: "Montée Barrière (M1 Droite + Feu M2) jusqu'à E2",
+          beep: true,
+          actions: [2, 2, 0, 0],
+          transition: { type: "INPUT_HIGH", input: "E2", threshold: 500, delay: 2.0, nextStep: 2 }
+        },
+        {
+          title: "Maintien Ouverte pendant 3 secondes",
+          beep: false,
+          actions: [0, 2, 0, 0],
+          transition: { type: "TIMER", input: "E1", threshold: 500, delay: 3.0, nextStep: 3 }
+        },
+        {
+          title: "Sécurité Optique : Attente voie libre (EX < 600)",
+          beep: false,
+          actions: [0, 2, 0, 0],
+          transition: { type: "ANALOG_LT", input: "EX", threshold: 600, delay: 1.0, nextStep: 4 }
+        },
+        {
+          title: "Descente Barrière (M1 Gauche) jusqu'à E3",
+          beep: true,
+          actions: [1, 2, 0, 0],
+          transition: { type: "INPUT_HIGH", input: "E3", threshold: 500, delay: 2.0, nextStep: 0 }
+        }
+      ],
+      toggle: [
+        {
+          title: "LED Éteinte — Attente Appui sur E1",
+          beep: false,
+          actions: [0, 0, 0, 0],
+          transition: { type: "INPUT_HIGH", input: "E1", threshold: 500, delay: 1.0, nextStep: 1 }
+        },
+        {
+          title: "LED Allumée (M2 ON) — Relâchez E1",
+          beep: true,
+          actions: [0, 2, 0, 0],
+          transition: { type: "INPUT_LOW", input: "E1", threshold: 500, delay: 1.0, nextStep: 2 }
+        },
+        {
+          title: "LED Maintenue Allumée — Attente 2e Appui sur E1",
+          beep: false,
+          actions: [0, 2, 0, 0],
+          transition: { type: "INPUT_HIGH", input: "E1", threshold: 500, delay: 1.0, nextStep: 3 }
+        },
+        {
+          title: "Extinction LED — Relâchez E1",
+          beep: true,
+          actions: [0, 0, 0, 0],
+          transition: { type: "INPUT_LOW", input: "E1", threshold: 500, delay: 1.0, nextStep: 0 }
+        }
+      ],
+      press: [
+        {
+          title: "Sécurité : Appuyez simultanément sur E1 ET E2",
+          beep: false,
+          actions: [0, 0, 0, 0],
+          transition: { type: "BIMANUAL_E1_E2", input: "E1", threshold: 500, delay: 1.0, nextStep: 1 }
+        },
+        {
+          title: "Compresseur M1 + Descente Vérin Presse M2 (2 s)",
+          beep: true,
+          actions: [2, 2, 0, 0],
+          transition: { type: "TIMER", input: "E1", threshold: 500, delay: 2.0, nextStep: 2 }
+        },
+        {
+          title: "Remontée Presse & Soufflette d'Éjection M3 (1 s)",
+          beep: false,
+          actions: [2, 0, 2, 0],
+          transition: { type: "TIMER", input: "E1", threshold: 500, delay: 1.0, nextStep: 3 }
+        },
+        {
+          title: "Sécurité Anti-Répétition : Relâchez E1",
+          beep: false,
+          actions: [0, 0, 0, 0],
+          transition: { type: "INPUT_LOW", input: "E1", threshold: 500, delay: 1.0, nextStep: 0 }
+        }
+      ],
+      pulses: [
+        {
+          title: "Prise d'origine Axe M1 (Gauche jusqu'au fin de course E2)",
+          beep: false,
+          actions: [1, 0, 0, 0],
+          transition: { type: "INPUT_HIGH", input: "E2", threshold: 500, delay: 1.0, nextStep: 1 }
+        },
+        {
+          title: "Avance M1 Droite pendant exactement 5 impulsions sur E1",
+          beep: true,
+          actions: [2, 0, 0, 0],
+          transition: { type: "PULSE_COUNT", input: "E1", threshold: 5, delay: 1.0, nextStep: 2 }
+        },
+        {
+          title: "Position atteinte ! Pause de 2 secondes (Lampe M2 ON)",
+          beep: true,
+          actions: [0, 2, 0, 0],
+          transition: { type: "TIMER", input: "E1", threshold: 5, delay: 2.0, nextStep: 0 }
+        }
+      ],
+      empty: [
+        {
+          title: "Étape Initiale (Repos)",
+          beep: false,
+          actions: [0, 0, 0, 0],
+          transition: { type: "INPUT_HIGH", input: "E1", threshold: 500, delay: 1.0, nextStep: 1 }
+        },
+        {
+          title: "Étape 1 (Action M1 Droite)",
+          beep: true,
+          actions: [2, 0, 0, 0],
+          transition: { type: "TIMER", input: "E1", threshold: 500, delay: 2.0, nextStep: 0 }
+        }
+      ]
+    };
+
+    function evaluateTransition(trans, elapsedSec) {
+      switch (trans.type) {
+        case "INPUT_HIGH":
+          return getEffectiveInput(trans.input);
+        case "INPUT_LOW":
+          return !getEffectiveInput(trans.input);
+        case "BIMANUAL_E1_E2":
+          return getEffectiveInput("E1") && getEffectiveInput("E2");
+        case "PULSE_COUNT":
+          return (pulseCounters[trans.input] || 0) >= Number(trans.threshold || 1);
+        case "ANALOG_GT":
+          return (analogValues[trans.input] || 0) > Number(trans.threshold);
+        case "ANALOG_LT":
+          return (analogValues[trans.input] || 0) < Number(trans.threshold);
+        case "TIMER":
+          return elapsedSec >= Number(trans.delay);
+        case "ALWAYS":
+          return true;
+        default:
+          return false;
+      }
+    }
+
+    function activateStep(newIndex, logTransition = false) {
+      if (grafcetSteps.length === 0) return;
+      const prevIdx = activeStepIndex;
+      activeStepIndex = ((newIndex % grafcetSteps.length) + grafcetSteps.length) % grafcetSteps.length;
+      stepStartTime = performance.now();
+      stepElapsedSec = 0;
+      lastFaultMessage = "";
+      for (let i = 1; i <= 8; i++) pulseCounters[`E${i}`] = 0;
+
+      const step = grafcetSteps[activeStepIndex];
+      if (plcRunning && step && step.beep) {
+        playBeep(880, 130);
+      }
+      if (plcRunning) {
+        applyCurrentStepOutputs();
+      }
+      if (logTransition) {
+        addLog(`Transition S${prevIdx} → S${activeStepIndex} : ${step ? step.title : ""}`, "ok");
+      }
+      renderGrafcetDiagram();
+      renderProjectTreeSteps();
+    }
+
+    function applyCurrentStepOutputs() {
+      if (!plcRunning || grafcetSteps.length === 0) return;
+      const step = grafcetSteps[activeStepIndex] || grafcetSteps[0];
+      for (let i = 0; i < 4; i++) {
+        motors[i] = Number(step.actions[i]) || 0;
+      }
+    }
+
+    // Boucle automate (25 Hz / 40 ms)
+    setInterval(() => {
+      // Détection des fronts montants sur E1..E8 pour les compteurs d'impulsions
+      for (let i = 1; i <= 8; i++) {
+        const k = `E${i}`;
+        const cur = getEffectiveInput(k);
+        if (cur && !prevEffectiveInputs[k]) {
+          pulseCounters[k] = (pulseCounters[k] || 0) + 1;
+        }
+        prevEffectiveInputs[k] = cur;
+      }
+
+      const elapsedSec = getStepElapsedSec();
+
+      if (plcRunning && grafcetSteps.length > 0) {
+        const currentStep = grafcetSteps[activeStepIndex];
+        const hasMotorAction = currentStep && currentStep.actions.some((a) => a !== 0);
+        const baselineSec = twinStepBaselinesSec[activeStepIndex];
+        const autoTrip = document.getElementById("twinAutoTripChk")?.checked;
+
+        // Surveillance temps réel de dérive / blocage sur les étapes motorisées
+        if (hasMotorAction && baselineSec && elapsedSec > baselineSec * 1.65 && autoTrip) {
+          twinHealth = 0;
+          twinStatusText = `🚨 BLOCAGE S${activeStepIndex} !`;
+          playBeep(280, 400);
+          const faultMsg = `🚨 ARRÊT PRÉDICTIF : Blocage mécanique détecté à S${activeStepIndex} (${elapsedSec.toFixed(1)}s > max ${(baselineSec * 1.65).toFixed(1)}s)`;
+          stopPlc(true);
+          lastFaultMessage = faultMsg;
+          addLog(faultMsg, "err");
+          updateSidePanelUI(getStepElapsedSec());
+          return;
+        }
+
+        if (currentStep && evaluateTransition(currentStep.transition, elapsedSec)) {
+          // Apprentissage ou comparaison du temps d'étape motorisée au moment du franchissement
+          if (hasMotorAction && elapsedSec >= 0.15) {
+            if (!baselineSec) {
+              twinStepBaselinesSec[activeStepIndex] = elapsedSec;
+              twinHealth = 100;
+              twinStatusText = `✅ S${activeStepIndex} calibrée (${elapsedSec.toFixed(2)}s)`;
+              addLog(`Jumeau 4.0 : étape S${activeStepIndex} calibrée à ${elapsedSec.toFixed(2)} s.`, "info");
+            } else {
+              const driftPct = ((elapsedSec - baselineSec) / baselineSec) * 100;
+              twinHealth = Math.max(0, Math.min(100, Math.round(100 - Math.max(0, driftPct) * 1.5)));
+              if (driftPct > 25) {
+                twinStatusText = `⚠️ Friction (+${Math.round(driftPct)}%)`;
+                playBeep(440, 180);
+                addLog(`Jumeau 4.0 : friction détectée sur S${activeStepIndex} (+${Math.round(driftPct)} %).`, "warn");
+              } else {
+                twinStatusText = `🟢 Nominal (${driftPct >= 0 ? "+" : ""}${Math.round(driftPct)}%)`;
+              }
+            }
+          }
+
+          const targetIdx = currentStep.transition.nextStep !== undefined
+            ? Number(currentStep.transition.nextStep)
+            : (activeStepIndex + 1) % grafcetSteps.length;
+          activateStep(targetIdx, true);
+        }
+        applyCurrentStepOutputs();
+      }
+
+      // Échantillonnage du mini-oscilloscope
+      plotHistory.push({ ex: analogValues.EX, ey: analogValues.EY });
+      if (plotHistory.length > 100) plotHistory.shift();
+
+      updateSidePanelUI(getStepElapsedSec());
+    }, 40);
+
+    // =========================================================================
+    // COMMANDES START / STOP / CHECK INTERFACE MANUEL
+    // =========================================================================
+    function startPlc() {
+      lastFaultMessage = "";
+      plcRunning = true;
+      activateStep(activeStepIndex, false);
+      updateHeaderBadges();
+      addLog(`Automate démarré (RUN) à l'étape S${activeStepIndex}.`, "ok");
+    }
+
+    function stopPlc(silent = false) {
+      const wasRunning = plcRunning;
+      if (plcRunning) {
+        stepElapsedSec = (performance.now() - stepStartTime) / 1000;
+      }
+      plcRunning = false;
+      motors[0] = 0; motors[1] = 0; motors[2] = 0; motors[3] = 0;
+      if (!silent) lastFaultMessage = "";
+      updateHeaderBadges();
+      renderGrafcetDiagram();
+      renderProjectTreeSteps();
+      if (wasRunning && !silent) {
+        addLog(`Automate arrêté (STOP) à S${activeStepIndex} — chrono figé à ${stepElapsedSec.toFixed(1)} s.`, "warn");
+      }
+    }
+
+    function toggleRunStop() {
+      if (plcRunning) stopPlc();
+      else startPlc();
+    }
+
+    function initPlc() {
+      activateStep(0, false);
+      addLog("Initialisation GRAFCET → Étape S0 (chronomètre à 0.0 s).", "info");
+    }
+
+    function forceNextStep() {
+      if (grafcetSteps.length === 0) return;
+      const cur = grafcetSteps[activeStepIndex];
+      const nextIdx = (cur && cur.transition.nextStep !== undefined)
+        ? Number(cur.transition.nextStep)
+        : (activeStepIndex + 1) % grafcetSteps.length;
+      activateStep(nextIdx, true);
+    }
+
+    function setManualMotor(mIndex, dirCode) {
+      if (plcRunning) {
+        stopPlc();
+      }
+      motors[mIndex] = dirCode;
+    }
+
+    function emergencyStop() {
+      stopPlc();
+      addLog("🚨 ARRÊT D'URGENCE : toutes les sorties M1..M4 coupées.", "err");
+    }
+
+    function loadPreset(name) {
+      stopPlc(true);
+      lastFaultMessage = "";
+      const template = PRESETS[name] || PRESETS.vending;
+      grafcetSteps = JSON.parse(JSON.stringify(template));
+      activeStepIndex = 0;
+      stepStartTime = performance.now();
+      stepElapsedSec = 0;
+      for (let i = 1; i <= 8; i++) pulseCounters[`E${i}`] = 0;
+      document.getElementById("presetSelect").value = PRESETS[name] ? name : "vending";
+      renderGrafcetDiagram();
+      renderProjectTreeSteps();
+      addLog(`Programme chargé : "${name}" (${grafcetSteps.length} étapes).`, "info");
+    }
+
+    function addStep() {
+      const newIdx = grafcetSteps.length;
+      if (newIdx > 0) {
+        grafcetSteps[newIdx - 1].transition.nextStep = newIdx;
+      }
+      grafcetSteps.push({
+        title: `Étape ${newIdx}`,
+        beep: false,
+        actions: [0, 0, 0, 0],
+        transition: { type: "INPUT_HIGH", input: "E1", threshold: 500, delay: 1.0, nextStep: 0 }
+      });
+      renderGrafcetDiagram();
+      renderProjectTreeSteps();
+      addLog(`Étape S${newIdx} ajoutée.`, "info");
+    }
+
+    function deleteStep(idx) {
+      if (grafcetSteps.length <= 1) return;
+      grafcetSteps.splice(idx, 1);
+      if (activeStepIndex >= grafcetSteps.length) activeStepIndex = 0;
+      renderGrafcetDiagram();
+      renderProjectTreeSteps();
+      addLog(`Étape S${idx} supprimée.`, "warn");
+    }
+
+    function exportGrafcetJson() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(grafcetSteps, null, 2));
+      const a = document.createElement("a");
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", "programme_grafcet_30402.json");
+      a.click();
+      addLog("Programme exporté vers programme_grafcet_30402.json.", "ok");
+    }
+
+    function importGrafcetJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const readerFile = new FileReader();
+      readerFile.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            stopPlc(true);
+            lastFaultMessage = "";
+            grafcetSteps = parsed;
+            activeStepIndex = 0;
+            stepStartTime = performance.now();
+            stepElapsedSec = 0;
+            renderGrafcetDiagram();
+            renderProjectTreeSteps();
+            addLog(`Programme importé : ${file.name} (${grafcetSteps.length} étapes).`, "ok");
+          }
+        } catch (err) {
+          alert("Fichier JSON invalide : " + err.message);
+        }
+      };
+      readerFile.readAsText(file);
+      event.target.value = "";
+    }
+
+    function openHelpModal() { document.getElementById("helpModal").classList.add("open"); }
+    function closeHelpModal() { document.getElementById("helpModal").classList.remove("open"); }
+
+    // =========================================================================
+    // RENDU DU DIAGRAMME GRAFCET / SFC (CEI 61131-3)
+    // =========================================================================
+    function renderGrafcetDiagram() {
+      const container = document.getElementById("grafcetContainer");
+      container.innerHTML = "";
+
+      const elapsedSec = getStepElapsedSec();
+
+      grafcetSteps.forEach((step, idx) => {
+        const isActive = idx === activeStepIndex;
+        if (step.transition.nextStep === undefined) {
+          step.transition.nextStep = (idx + 1) % grafcetSteps.length;
+        }
+
+        const stepRow = document.createElement("div");
+        stepRow.className = "step-row" + (isActive ? " active" : "");
+        stepRow.id = `stepRow_${idx}`;
+
+        const stepNode = document.createElement("div");
+        stepNode.className = "step-node" + (idx === 0 ? " initial" : "") + (isActive ? " active" : "");
+        stepNode.title = "Cliquez pour activer l'étape S" + idx + " immédiatement";
+        stepNode.onclick = () => activateStep(idx, true);
+        stepNode.innerHTML = `
+          <div class="step-num">S${idx}</div>
+          <div class="step-token">${isActive ? "● ACTIF" : "Repos"}</div>
+        `;
+
+        const connector = document.createElement("div");
+        connector.className = "action-connector";
+
+        const actionBox = document.createElement("div");
+        actionBox.className = "action-box";
+
+        const qualifier = document.createElement("div");
+        qualifier.className = "action-qualifier";
+        qualifier.title = "Qualificateur CEI 61131-3 : N (Non-stored — actif tant que l'étape est active)";
+        qualifier.textContent = "N";
+
+        const actionContent = document.createElement("div");
+        actionContent.className = "action-content";
+
+        const headerDiv = document.createElement("div");
+        headerDiv.className = "action-header";
+
+        const titleInput = document.createElement("input");
+        titleInput.type = "text";
+        titleInput.className = "step-title-input";
+        titleInput.value = step.title;
+        titleInput.onchange = (e) => {
+          step.title = e.target.value;
+          renderProjectTreeSteps();
+        };
+        headerDiv.appendChild(titleInput);
+
+        // Option Bip Sonore (façon LLWin)
+        const beepLabel = document.createElement("label");
+        beepLabel.className = "beep-toggle";
+        const beepChk = document.createElement("input");
+        beepChk.type = "checkbox";
+        beepChk.checked = Boolean(step.beep);
+        beepChk.onchange = (e) => { step.beep = e.target.checked; };
+        beepLabel.appendChild(beepChk);
+        beepLabel.appendChild(document.createTextNode("🔊 Bip"));
+        headerDiv.appendChild(beepLabel);
+
+        if (grafcetSteps.length > 1) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "mdi-mini-btn";
+          delBtn.textContent = "✕";
+          delBtn.title = `Supprimer l'étape S${idx}`;
+          delBtn.style.color = "#991b1b";
+          delBtn.onclick = () => deleteStep(idx);
+          headerDiv.appendChild(delBtn);
+        }
+
+        const motorsGrid = document.createElement("div");
+        motorsGrid.className = "motors-grid";
+
+        for (let m = 0; m < 4; m++) {
+          const item = document.createElement("div");
+          item.className = "motor-action-item";
+          const lbl = document.createElement("label");
+          lbl.textContent = `Sortie M${m + 1}`;
+          const sel = document.createElement("select");
+          if (step.actions[m] !== 0) sel.className = "active-cmd";
+          sel.innerHTML = `
+            <option value="0" ${step.actions[m] === 0 ? "selected" : ""}>— Arrêt (0)</option>
+            <option value="2" ${step.actions[m] === 2 ? "selected" : ""}>⏩ Droite / ON</option>
+            <option value="1" ${step.actions[m] === 1 ? "selected" : ""}>⏪ Gauche</option>
+            <option value="3" ${step.actions[m] === 3 ? "selected" : ""}>🛑 Frein</option>
+          `;
+          sel.onchange = (e) => {
+            step.actions[m] = Number(e.target.value);
+            applyCurrentStepOutputs();
+            renderGrafcetDiagram();
+          };
+          item.appendChild(lbl);
+          item.appendChild(sel);
+          motorsGrid.appendChild(item);
+        }
+
+        actionContent.appendChild(headerDiv);
+        actionContent.appendChild(motorsGrid);
+
+        actionBox.appendChild(qualifier);
+        actionBox.appendChild(actionContent);
+
+        stepRow.appendChild(stepNode);
+        stepRow.appendChild(connector);
+        stepRow.appendChild(actionBox);
+        container.appendChild(stepRow);
+
+        // Barre de Transition + Choix de l'étape cible (Saut LLWin)
+        const trans = step.transition;
+        const condReady = evaluateTransition(trans, isActive ? elapsedSec : 0);
+
+        const transBlock = document.createElement("div");
+        transBlock.className = "transition-block" + (condReady ? " ready" : "");
+        transBlock.id = `transBlock_${idx}`;
+
+        const vLine = document.createElement("div");
+        vLine.className = "vertical-line";
+        const tBar = document.createElement("div");
+        tBar.className = "transition-bar";
+        vLine.appendChild(tBar);
+
+        const condBox = document.createElement("div");
+        condBox.className = "transition-cond-box";
+
+        const lamp = document.createElement("span");
+        lamp.className = "cond-lamp";
+        condBox.appendChild(lamp);
+
+        const typeSelect = document.createElement("select");
+        typeSelect.innerHTML = `
+          <option value="INPUT_HIGH" ${trans.type === "INPUT_HIGH" ? "selected" : ""}>Entrée pressée (= 1)</option>
+          <option value="INPUT_LOW" ${trans.type === "INPUT_LOW" ? "selected" : ""}>Entrée relâchée (= 0)</option>
+          <option value="BIMANUAL_E1_E2" ${trans.type === "BIMANUAL_E1_E2" ? "selected" : ""}>Bimanuel (E1 ET E2 = 1)</option>
+          <option value="PULSE_COUNT" ${trans.type === "PULSE_COUNT" ? "selected" : ""}>Compteur Impulsions &gt;= N</option>
+          <option value="ANALOG_GT" ${trans.type === "ANALOG_GT" ? "selected" : ""}>Analogique &gt; Seuil</option>
+          <option value="ANALOG_LT" ${trans.type === "ANALOG_LT" ? "selected" : ""}>Analogique &lt; Seuil</option>
+          <option value="TIMER" ${trans.type === "TIMER" ? "selected" : ""}>Temporisation T &gt;= (s)</option>
+          <option value="ALWAYS" ${trans.type === "ALWAYS" ? "selected" : ""}>Toujours Vrai (= 1)</option>
+        `;
+        typeSelect.onchange = (e) => {
+          trans.type = e.target.value;
+          if ((trans.type === "ANALOG_GT" || trans.type === "ANALOG_LT") && !["EX", "EY"].includes(trans.input)) {
+            trans.input = "EX";
+          } else if (["INPUT_HIGH", "INPUT_LOW", "PULSE_COUNT"].includes(trans.type) && !trans.input.startsWith("E")) {
+            trans.input = "E1";
+          }
+          renderGrafcetDiagram();
+        };
+        condBox.appendChild(typeSelect);
+
+        if (["INPUT_HIGH", "INPUT_LOW", "PULSE_COUNT"].includes(trans.type)) {
+          const inSel = document.createElement("select");
+          for (let i = 1; i <= 8; i++) {
+            const opt = document.createElement("option");
+            opt.value = `E${i}`;
+            opt.textContent = `E${i}`;
+            if (trans.input === `E${i}`) opt.selected = true;
+            inSel.appendChild(opt);
+          }
+          inSel.onchange = (e) => { trans.input = e.target.value; };
+          condBox.appendChild(inSel);
+
+          if (trans.type === "PULSE_COUNT") {
+            const pulseIn = document.createElement("input");
+            pulseIn.type = "number";
+            pulseIn.min = 1; pulseIn.max = 500;
+            pulseIn.style.width = "54px";
+            pulseIn.value = trans.threshold || 5;
+            pulseIn.onchange = (e) => { trans.threshold = Number(e.target.value); };
+            condBox.appendChild(pulseIn);
+          }
+        } else if (trans.type === "ANALOG_GT" || trans.type === "ANALOG_LT") {
+          const anaSel = document.createElement("select");
+          ["EX", "EY"].forEach((ch) => {
+            const opt = document.createElement("option");
+            opt.value = ch;
+            opt.textContent = ch;
+            if (trans.input === ch) opt.selected = true;
+            anaSel.appendChild(opt);
+          });
+          anaSel.onchange = (e) => { trans.input = e.target.value; };
+          condBox.appendChild(anaSel);
+
+          const numIn = document.createElement("input");
+          numIn.type = "number";
+          numIn.min = 0; numIn.max = 1000; numIn.step = 10;
+          numIn.style.width = "62px";
+          numIn.value = trans.threshold || 500;
+          numIn.onchange = (e) => { trans.threshold = Number(e.target.value); };
+          condBox.appendChild(numIn);
+        } else if (trans.type === "TIMER") {
+          const secIn = document.createElement("input");
+          secIn.type = "number";
+          secIn.min = 0.1; secIn.max = 60; secIn.step = 0.5;
+          secIn.style.width = "56px";
+          secIn.value = trans.delay || 1.0;
+          secIn.onchange = (e) => { trans.delay = Number(e.target.value); };
+          condBox.appendChild(secIn);
+          const unitSpan = document.createElement("span");
+          unitSpan.textContent = "s";
+          condBox.appendChild(unitSpan);
+        }
+
+        // Sélecteur d'étape de destination (Saut / Rebouclage façon LLWin)
+        const jumpSpan = document.createElement("span");
+        jumpSpan.textContent = "→ aller à";
+        jumpSpan.style.cssText = "color:#000080; font-weight:bold; margin-left:3px;";
+        condBox.appendChild(jumpSpan);
+
+        const nextSel = document.createElement("select");
+        grafcetSteps.forEach((_, targetIdx) => {
+          const opt = document.createElement("option");
+          opt.value = targetIdx;
+          opt.textContent = `Étape S${targetIdx}`;
+          if (Number(trans.nextStep) === targetIdx) opt.selected = true;
+          nextSel.appendChild(opt);
+        });
+        nextSel.onchange = (e) => { trans.nextStep = Number(e.target.value); };
+        condBox.appendChild(nextSel);
+
+        transBlock.appendChild(vLine);
+        transBlock.appendChild(condBox);
+        container.appendChild(transBlock);
+      });
+    }
+
+    // =========================================================================
+    // COLONNE GAUCHE : ARBRE ORGANISATEUR SFC & DATA FILES
+    // =========================================================================
+    function renderProjectTreeSteps() {
+      const box = document.getElementById("treeSteps");
+      if (!box) return;
+      box.innerHTML = "";
+      grafcetSteps.forEach((step, idx) => {
+        const isActive = idx === activeStepIndex;
+        const row = document.createElement("div");
+        row.className = "tree-item" + (isActive ? " selected" : "");
+        row.title = step.title;
+        row.onclick = () => {
+          activateStep(idx, true);
+          const el = document.getElementById(`stepRow_${idx}`);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        };
+        row.innerHTML = `
+          <span class="tree-label">${idx === 0 ? "▣" : "□"} <b>S${idx}</b> ${escapeHtml(step.title)}</span>
+          <span class="bit-badge ${isActive ? "on" : ""}">${isActive ? "ACTIF" : "0"}</span>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    function initProjectTreeIO() {
+      const inBox = document.getElementById("treeInputs");
+      inBox.innerHTML = "";
+      for (let i = 1; i <= 8; i++) {
+        const key = `E${i}`;
+        const row = document.createElement("div");
+        row.className = "tree-item";
+        row.title = `Cliquer pour simuler l'entrée ${key}`;
+        row.onclick = () => { simInputs[key] = !simInputs[key]; };
+        row.innerHTML = `
+          <span class="tree-label">%IX0.${i - 1} (${key})</span>
+          <span class="bit-badge" id="treeVal_${key}">0 (0p)</span>
+        `;
+        inBox.appendChild(row);
+      }
+
+      const outBox = document.getElementById("treeOutputs");
+      outBox.innerHTML = "";
+      for (let m = 0; m < 4; m++) {
+        const row = document.createElement("div");
+        row.className = "tree-item";
+        row.innerHTML = `
+          <span class="tree-label">%QX0.${m} (M${m + 1})</span>
+          <span class="bit-badge" id="treeVal_M${m + 1}">ARRÊT</span>
+        `;
+        outBox.appendChild(row);
+      }
+
+      const anaBox = document.getElementById("treeAnalogs");
+      anaBox.innerHTML = `
+        <div class="tree-item"><span class="tree-label">%IW0 (EX)</span><span class="bit-badge" id="treeVal_EX">500</span></div>
+        <div class="tree-item"><span class="tree-label">%IW1 (EY)</span><span class="bit-badge" id="treeVal_EY">500</span></div>
+      `;
+    }
+
+    // =========================================================================
+    // PANNEAU DE DROITE (CHECK INTERFACE LLWIN + MINI OSCILLOSCOPE)
+    // =========================================================================
+    function initSidePanelUI() {
+      const grid = document.getElementById("inputsGrid");
+      grid.innerHTML = "";
+      for (let i = 1; i <= 8; i++) {
+        const key = `E${i}`;
+        const pill = document.createElement("div");
+        pill.className = "io-btn";
+        pill.id = `pill_${key}`;
+        pill.onclick = () => { simInputs[key] = !simInputs[key]; };
+        pill.innerHTML = `
+          <span class="e-name">${key}</span>
+          <span class="e-val" id="val_${key}">0 (0p)</span>
+        `;
+        grid.appendChild(pill);
+      }
+
+      const outList = document.getElementById("outputsList");
+      outList.innerHTML = "";
+      for (let m = 0; m < 4; m++) {
+        const row = document.createElement("div");
+        row.className = "check-motor-row";
+        row.innerHTML = `
+          <b>M${m + 1}</b>
+          <div class="manual-btns">
+            <button type="button" id="btnM_${m}_1" onclick="setManualMotor(${m}, 1)">⏪ Gauche</button>
+            <button type="button" id="btnM_${m}_0" onclick="setManualMotor(${m}, 0)">⏹ Arrêt</button>
+            <button type="button" id="btnM_${m}_2" onclick="setManualMotor(${m}, 2)">⏩ Droite/ON</button>
+          </div>
+        `;
+        outList.appendChild(row);
+      }
+    }
+
+    function onSliderInput(channel, val) {
+      analogValues[channel] = Number(val);
+    }
+
+    function updateHeaderBadges() {
+      const btnConnect = document.getElementById("btnConnect");
+      const serialModeBox = document.getElementById("serialModeBox");
+      const sbSerialCell = document.getElementById("sbSerialCell");
+
+      if (isSerialConnected) {
+        btnConnect.textContent = "🔌 30 402 (ONLINE)";
+        btnConnect.className = "win-btn btn-serial-on";
+        serialModeBox.textContent = "RS-232 30 402";
+        serialModeBox.className = "rs-box serial-ok";
+        sbSerialCell.textContent = "RS-232 30 402";
+        sbSerialCell.className = "sb-cell sb-online";
+      } else {
+        btnConnect.textContent = "🔌 30 402 (SIM)";
+        btnConnect.className = "win-btn";
+        serialModeBox.textContent = "SIMULATION";
+        serialModeBox.className = "rs-box";
+        sbSerialCell.textContent = "SIMULATION";
+        sbSerialCell.className = "sb-cell sb-sim";
+      }
+
+      const btnRun = document.getElementById("btnRun");
+      const plcModeBox = document.getElementById("plcModeBox");
+      const sbRunCell = document.getElementById("sbRunCell");
+      const footerMsg = document.getElementById("footerMsg");
+
+      if (plcRunning) {
+        btnRun.className = "win-btn btn-run-active";
+        plcModeBox.textContent = "REMOTE RUN";
+        plcModeBox.className = "rs-box run-mode";
+        sbRunCell.textContent = "RUN";
+        sbRunCell.className = "sb-cell sb-run";
+        footerMsg.textContent = "Automate en RUN — Cycle GRAFCET actif (F5 pour arrêter, F8 pour forcer un pas).";
+      } else {
+        btnRun.className = "win-btn";
+        plcModeBox.textContent = "STOP / MANUEL";
+        plcModeBox.className = "rs-box stop-mode";
+        sbRunCell.textContent = "STOP (MANUEL)";
+        sbRunCell.className = "sb-cell sb-stop";
+        footerMsg.textContent = "Automate en STOP — Mode Check Interface LLWin actif à droite (F5 pour démarrer).";
+      }
+    }
+
+    const MOTOR_LABELS = ["ARRÊT", "GAUCHE", "DROITE", "FREIN"];
+    const MOTOR_CLASSES = ["", "m-left", "m-right", "m-brake"];
+
+    function updateSidePanelUI(elapsedSec) {
+      for (let i = 1; i <= 8; i++) {
+        const key = `E${i}`;
+        const active = getEffectiveInput(key);
+        const pill = document.getElementById(`pill_${key}`);
+        const valSpan = document.getElementById(`val_${key}`);
+        if (pill && valSpan) {
+          pill.className = "io-btn" + (active ? " on" : "");
+          valSpan.textContent = `${active ? "1" : "0"} (${pulseCounters[key]}p)`;
+        }
+        const treeBadge = document.getElementById(`treeVal_${key}`);
+        if (treeBadge) {
+          treeBadge.className = "bit-badge" + (active ? " on" : "");
+          treeBadge.textContent = `${active ? "1" : "0"} (${pulseCounters[key]}p)`;
+        }
+      }
+
+      document.getElementById("exValueLabel").textContent = analogValues.EX;
+      document.getElementById("eyValueLabel").textContent = analogValues.EY;
+      document.getElementById("treeVal_EX").textContent = analogValues.EX;
+      document.getElementById("treeVal_EY").textContent = analogValues.EY;
+      if (isSerialConnected) {
+        document.getElementById("exSlider").value = analogValues.EX;
+        document.getElementById("eySlider").value = analogValues.EY;
+      }
+
+      // Boutons Check Interface M1..M4 + arbre gauche
+      for (let m = 0; m < 4; m++) {
+        const cur = motors[m];
+        const bL = document.getElementById(`btnM_${m}_1`);
+        const bS = document.getElementById(`btnM_${m}_0`);
+        const bR = document.getElementById(`btnM_${m}_2`);
+        if (bL && bS && bR) {
+          bL.className = cur === 1 ? "active-left" : "";
+          bS.className = cur === 0 ? "active-stop" : "";
+          bR.className = cur === 2 ? "active-right" : "";
+        }
+        const treeM = document.getElementById(`treeVal_M${m + 1}`);
+        if (treeM) {
+          treeM.textContent = MOTOR_LABELS[cur] || "ARRÊT";
+          treeM.className = "bit-badge " + (MOTOR_CLASSES[cur] || "");
+        }
+      }
+
+      grafcetSteps.forEach((step, idx) => {
+        const isActive = idx === activeStepIndex;
+        const ready = evaluateTransition(step.transition, isActive ? elapsedSec : 0);
+        const block = document.getElementById(`transBlock_${idx}`);
+        if (block) block.className = "transition-block" + (ready ? " ready" : "");
+      });
+
+      const curStep = grafcetSteps[activeStepIndex];
+      const lcd = document.getElementById("operatorLcd");
+      if (lastFaultMessage) {
+        lcd.classList.add("fault");
+        document.getElementById("operatorMessage").textContent = lastFaultMessage;
+      } else {
+        lcd.classList.remove("fault");
+        document.getElementById("operatorMessage").textContent = plcRunning && curStep
+          ? curStep.title
+          : "Automate en STOP — Cliquez sur M1..M4 à droite pour tester en direct (Check Interface)";
+      }
+
+      document.getElementById("activeStepLabel").textContent = activeStepIndex;
+      document.getElementById("stepTimerLabel").textContent = `${elapsedSec.toFixed(1)} s`;
+      document.getElementById("sbStepCell").textContent = `Étape S${activeStepIndex} | ${elapsedSec.toFixed(1)} s`;
+
+      // Tracé du mini-oscilloscope EX / EY
+      const canvas = document.getElementById("miniPlotter");
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Grille technique oscilloscope
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 1;
+        for (let gy = 1; gy < 4; gy++) {
+          ctx.beginPath();
+          ctx.moveTo(0, (h / 4) * gy);
+          ctx.lineTo(w, (h / 4) * gy);
+          ctx.stroke();
+        }
+
+        const yOf = (v) => h - (Math.min(1000, Math.max(0, v)) / 1000) * (h - 10) - 5;
+        if (plotHistory.length > 1) {
+          const dx = w / 99;
+          ctx.strokeStyle = "#fb923c"; ctx.lineWidth = 1.5; ctx.beginPath();
+          plotHistory.forEach((p, i) => { if (i === 0) ctx.moveTo(0, yOf(p.ey)); else ctx.lineTo(i * dx, yOf(p.ey)); });
+          ctx.stroke();
+
+          ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 2; ctx.beginPath();
+          plotHistory.forEach((p, i) => { if (i === 0) ctx.moveTo(0, yOf(p.ex)); else ctx.lineTo(i * dx, yOf(p.ex)); });
+          ctx.stroke();
+        }
+      }
+
+      // Mise à jour du panneau Jumeau Numérique Prédictif 4.0
+      const baseSec = twinStepBaselinesSec[activeStepIndex];
+      const ghostBar = document.getElementById("twinGhostBar");
+      const healthLbl = document.getElementById("twinHealthLabel");
+      const diagBadge = document.getElementById("twinDiagBadge");
+      const timingInfo = document.getElementById("twinTimingInfo");
+
+      if (ghostBar && healthLbl && diagBadge && timingInfo) {
+        healthLbl.textContent = `${twinHealth} %`;
+        healthLbl.style.color = twinHealth > 70 ? "#15803d" : twinHealth > 30 ? "#b45309" : "#b91c1c";
+        diagBadge.textContent = twinStatusText;
+
+        if (plcRunning && baseSec) {
+          const ratioPct = Math.min(100, (elapsedSec / baseSec) * 100);
+          ghostBar.style.width = `${ratioPct}%`;
+          ghostBar.style.background = elapsedSec <= baseSec * 1.2 ? "#16a34a" : elapsedSec <= baseSec * 1.5 ? "#d97706" : "#dc2626";
+          timingInfo.textContent = `Attendu : ${baseSec.toFixed(2)}s | Réel : ${elapsedSec.toFixed(2)}s`;
+        } else {
+          ghostBar.style.width = plcRunning ? "35%" : "0%";
+          ghostBar.style.background = "#0284c7";
+          timingInfo.textContent = baseSec
+            ? `Attendu : ${baseSec.toFixed(2)}s | Réel : ${elapsedSec.toFixed(2)}s`
+            : `Apprentissage au 1er passage (${elapsedSec.toFixed(1)}s)`;
+        }
+      }
+
+      // Espion protocole binaire (panneau droit + onglet bas)
+      const mByte = buildMotorByte();
+      let eByte = 0;
+      for (let i = 0; i < 8; i++) if (getEffectiveInput(`E${i + 1}`)) eByte |= (1 << i);
+      const mBin = mByte.toString(2).padStart(8, "0");
+      const eBin = eByte.toString(2).padStart(8, "0");
+
+      document.getElementById("spyBox").innerHTML =
+        `📤 TX : [0xC5, 0b${mBin}] (M4..M1)<br>` +
+        `📥 RX : [0b${eBin}]       (E8..E1)`;
+
+      if (activeBottomTab === "spy") {
+        document.getElementById("bottomSpyPane").innerHTML =
+          `<div><b>PROTOCOLE RS-232 FISCHERTECHNIK 30 402 (9600 bauds, 8N1)</b> — État : ${isSerialConnected ? "ONLINE (COM)" : "SIMULATION"}</div>` +
+          `<div>📤 TX Commande : <code>0xC5</code> (EX) / <code>0xC9</code> (EY) | Octet Moteurs : <code>0b${mBin}</code> (0x${mByte.toString(16).padStart(2, "0").toUpperCase()})</div>` +
+          `<div>📥 RX Capteurs : <code>0b${eBin}</code> (0x${eByte.toString(16).padStart(2, "0").toUpperCase()}) | Analogiques : EX=${analogValues.EX}, EY=${analogValues.EY}</div>` +
+          `<div>⚙️ Décodage M1..M4 : M1=${MOTOR_LABELS[motors[0]]} | M2=${MOTOR_LABELS[motors[1]]} | M3=${MOTOR_LABELS[motors[2]]} | M4=${MOTOR_LABELS[motors[3]]}</div>`;
+      }
+    }
+
+    // =========================================================================
+    // COMMUNICATION WEB SERIAL AVEC LE 30 402
+    // =========================================================================
+    function buildMotorByte() {
+      return (motors[0] & 3) | ((motors[1] & 3) << 2) | ((motors[2] & 3) << 4) | ((motors[3] & 3) << 6);
+    }
+
+    async function toggleSerialConnection() {
+      if (isSerialConnected) await disconnectSerial();
+      else await connectSerial();
+    }
+
+    async function connectSerial() {
+      if (!("serial" in navigator)) {
+        alert("Ouvrez ce fichier dans Google Chrome ou Microsoft Edge pour utiliser Web Serial.");
+        return;
+      }
+      try {
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 9600, dataBits: 8, stopBits: 1, parity: "none", flowControl: "none" });
+        writer = port.writable.getWriter();
+        reader = port.readable.getReader();
+        isSerialConnected = true;
+        updateHeaderBadges();
+        addLog("Interface fischertechnik 30 402 connectée en RS-232 (9600 8N1).", "ok");
+        startSerialPolling();
+      } catch (err) {
+        if (err.name !== "NotFoundError") alert("Erreur d'ouverture du port COM : " + err.message);
+        await disconnectSerial();
+      }
+    }
+
+    async function disconnectSerial() {
+      const wasConnected = isSerialConnected;
+      isPolling = false;
+      try { if (writer) { await writer.write(new Uint8Array([CMD_ONLY_DIGITAL, 0x00])); writer.releaseLock(); } } catch (_) {}
+      try { if (reader) { await reader.cancel(); reader.releaseLock(); } } catch (_) {}
+      try { if (port) await port.close(); } catch (_) {}
+      writer = null; reader = null; port = null;
+      isSerialConnected = false;
+      for (let i = 1; i <= 8; i++) hwInputs[`E${i}`] = false;
+      updateHeaderBadges();
+      if (wasConnected) addLog("Interface 30 402 déconnectée — retour en mode SIMULATION.", "warn");
+    }
+
+    async function readBytesWithTimeout(expectedCount, timeoutMs = 150) {
+      const buffer = new Uint8Array(expectedCount);
+      let offset = 0;
+      const start = performance.now();
+      while (offset < expectedCount) {
+        if (performance.now() - start > timeoutMs) return null;
+        const timeoutPromise = new Promise((r) => setTimeout(() => r({ timeout: true }), timeoutMs));
+        const res = await Promise.race([reader.read(), timeoutPromise]);
+        if (res.timeout || res.done) return null;
+        if (res.value) {
+          for (let i = 0; i < res.value.length && offset < expectedCount; i++) {
+            buffer[offset++] = res.value[i];
+          }
+        }
+      }
+      return buffer;
+    }
+
+    async function startSerialPolling() {
+      if (isPolling) return;
+      isPolling = true;
+      while (isPolling && isSerialConnected && writer && reader) {
+        try {
+          const ch = toggleAnalog ? "EX" : "EY";
+          toggleAnalog = !toggleAnalog;
+          const cmd = ch === "EX" ? CMD_READ_EX : CMD_READ_EY;
+          await writer.write(new Uint8Array([cmd, buildMotorByte()]));
+          const resp = await readBytesWithTimeout(3, 150);
+          if (resp && resp.length === 3) {
+            for (let i = 0; i < 8; i++) {
+              hwInputs[`E${i + 1}`] = Boolean(resp[0] & (1 << i));
+            }
+            analogValues[ch] = (resp[1] << 8) | resp[2];
+          }
+        } catch (err) {
+          if (err.name === "NetworkError" || err.name === "InvalidStateError") {
+            await disconnectSerial();
+            break;
+          }
+        }
+        await new Promise((r) => setTimeout(r, 45));
+      }
+    }
+
+    // Raccourcis clavier CODESYS (F5 Run/Stop, F8 Forcer Pas, Escape Arrêt d'urgence)
+    window.addEventListener("keydown", (ev) => {
+      if (ev.key === "F5") {
+        ev.preventDefault();
+        toggleRunStop();
+      } else if (ev.key === "F8") {
+        ev.preventDefault();
+        forceNextStep();
+      } else if (ev.key === "Escape") {
+        if (document.getElementById("helpModal").classList.contains("open")) {
+          closeHelpModal();
+        } else {
+          emergencyStop();
+        }
+      }
+    });
+
+    // =========================================================================
+    // PASSERELLE SERVEUR SCADA PYTHON (WEBSOCKET TEMPS RÉEL)
+    // =========================================================================
+    let scadaWs = null;
+    let scadaSyncTimer = null;
+
+    function toggleScadaBridge() {
+      if (scadaWs) disconnectScadaBridge();
+      else connectScadaBridge();
+    }
+
+    function connectScadaBridge() {
+      if (isSerialConnected) disconnectSerial();
+      const url = location.protocol.startsWith("http")
+        ? `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/ws`
+        : "ws://127.0.0.1:8402/ws";
+      const btn = document.getElementById("btnScadaBridge");
+      const sock = new WebSocket(url);
+      scadaWs = sock;
+
+      sock.onopen = () => {
+        sock.send(JSON.stringify({ type: "hello", name: "GRAFCET Classic (SFC)", role: "plc" }));
+        if (btn) { btn.textContent = "🟢 SCADA (ONLINE)"; btn.className = "win-btn btn-serial-on"; }
+        scadaSyncTimer = setInterval(() => {
+          if (scadaWs && scadaWs.readyState === WebSocket.OPEN) {
+            const stObj = (typeof steps !== "undefined" && steps[activeStepIndex]) ? steps[activeStepIndex] : null;
+            scadaWs.send(JSON.stringify({
+              type: "plc_sync",
+              motors: motors.slice(0, 4),
+              tags: {
+                "GRAFCET.Running": Boolean(plcRunning),
+                "GRAFCET.StepIndex": activeStepIndex,
+                "GRAFCET.StepName": stObj ? stObj.name : `S${activeStepIndex}`
+              }
+            }));
+          }
+        }, 60);
+      };
+
+      sock.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if ((msg.type === "state" || msg.type === "hello") && msg.data) {
+            const d = msg.data;
+            if (d.inputs) {
+              for (let i = 1; i <= 8; i++) hwInputs[`E${i}`] = Boolean(d.inputs[`E${i}`]);
+            }
+            if (d.analog) {
+              analogValues.EX = Number(d.analog.EX || 0);
+              analogValues.EY = Number(d.analog.EY || 0);
+            }
+            if (d.estop && plcRunning) stopPlc(true);
+          }
+        } catch (_) {}
+      };
+
+      sock.onerror = () => {
+        alert(`Serveur SCADA injoignable (${url}). Lancez 'python -m scada_server.server'.`);
+      };
+
+      sock.onclose = () => {
+        if (scadaWs === sock) disconnectScadaBridge();
+      };
+    }
+
+    function disconnectScadaBridge() {
+      if (scadaSyncTimer) { clearInterval(scadaSyncTimer); scadaSyncTimer = null; }
+      if (scadaWs) {
+        try { scadaWs.send(JSON.stringify({ type: "plc_sync", motors: [0, 0, 0, 0], tags: { "GRAFCET.Running": false } })); } catch (_) {}
+        try { scadaWs.close(); } catch (_) {}
+        scadaWs = null;
+      }
+      for (let i = 1; i <= 8; i++) hwInputs[`E${i}`] = false;
+      const btn = document.getElementById("btnScadaBridge");
+      if (btn) { btn.textContent = "🌐 Serveur SCADA"; btn.className = "win-btn"; }
+      updateHeaderBadges();
+    }
+
+    // =========================================================================
+    // INITIALISATION
+    // =========================================================================
+    initProjectTreeIO();
+    initSidePanelUI();
+    loadPreset("vending");
+    updateHeaderBadges();
+  </script>
+</body>
+</html>

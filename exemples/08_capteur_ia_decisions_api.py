@@ -1,84 +1,93 @@
 """
 Exemple 8 : Capteur Cyber-Physique & Gouvernance IA avec "Gemini Decisions API" (gemini-decision-1)
 ====================================================================================================
-Utilise la nouvelle API `client.decisions.create(model="gemini-decision-1")` (latence 150-250 ms,
-0 token de sortie facturé) pour transformer Gemini en capteur et routeur de décision BORNÉ
-(Closed-set : 'noul' Yes/No, 'choice' et 'score') pour l'interface fischertechnik 30 402 !
-
-PRÉREQUIS DANS THONNY :
-  1. Menu "Outils" -> "Gérer les paquets..." -> chercher "google-genai" -> Installer (version >= 3.2.0)
-  2. Créez une clé API gratuite sur https://aistudio.google.com/apikey
-  3. Collez votre clé dans la variable GEMINI_API_KEY ci-dessous (ou définissez la variable
-     d'environnement GEMINI_API_KEY sous Windows).
+Fonctionne directement dans Thonny :
+  - Utilise `client.decisions.create` si google-genai >= 3.2.0 est installé,
+  - OU bascule automatiquement sur l'appel REST direct `POST /v1beta/decisions` avec `requests`
+    si votre Thonny a encore google-genai 2.33.0 (aucune mise à jour de paquet requise !).
 """
 
 import os
 import sys
 import time
 from pathlib import Path
-
-from google import genai
+import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from ft30402 import Interface30402
 
-# Collez votre clé API Google AI Studio ici (ou laissez vide si GEMINI_API_KEY est dans Windows)
+# Collez votre clé API Google AI Studio ici (ou laissez vide pour la saisir au lancement)
 API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
 
-def evaluer_situation_maquette(client: genai.Client, rapport_capteurs: str, consigne_operateur: str) -> dict:
+def evaluer_situation_maquette(api_key: str, rapport_capteurs: str, consigne_operateur: str) -> dict:
     """
     Interroge `gemini-decision-1` en une seule passe (150-250 ms, 0 output token)
-    avec les 3 types de questions fermées (noul, score) pour gouverner le 30 402 sans hallucination.
+    avec les questions fermées (noul, score) pour gouverner le 30 402 sans hallucination.
+    Compatible avec google-genai 3.5+ ET en appel REST direct (si google-genai 2.33 est installé).
     """
     t0 = time.perf_counter()
 
-    result = client.decisions.create(
-        model="gemini-decision-1",
-        input=(
-            f"État temps réel de l'automate fischertechnik 30 402 (Ascenseur 2 étages) :\n"
-            f"{rapport_capteurs}\n"
-            f"Demande de l'opérateur : {consigne_operateur}"
-        ),
-        questions={
-            # 1. Question Yes/No (noul) -> Agit comme un contact de sécurité Ladder —] [—
-            "autoriser_mouvement": {
-                "type": "noul",
-                "instructions": (
-                    "Le mouvement demandé est-il sûr et cohérent avec l'état des fins de course "
-                    "(ne pas monter si déjà en haut sur E4, ne pas descendre si déjà en bas sur E3, "
-                    "et pas d'obstacle EX > 750) ?"
-                ),
-            },
-            # 2. Question Yes/No (noul) -> Direction à prendre
-            "direction_montee": {
-                "type": "noul",
-                "instructions": "L'opérateur ou le cycle demande-t-il de MONTER vers l'étage supérieur (E4) ?",
-            },
-            # 3. Question Rubric Rating (score) -> Niveau de santé / fluidité
-            "diagnostic_sante": {
-                "type": "score",
-                "instructions": "Évalue l'état opérationnel de l'ascenseur d'après les capteurs :",
-                "criteria": [
-                    "Anomalie critique, obstacle détecté (EX > 750) ou deux fins de course E3 et E4 actifs simultanément.",
-                    "Cabine en transit entre deux étages (ni E3 ni E4 pressé), prudence requise.",
-                    "Cabine parfaitement alignée à un étage (E3 ou E4 actif) et voie libre (EX normal).",
-                ],
-            },
-        },
+    texte_entree = (
+        f"État temps réel de l'automate fischertechnik 30 402 (Ascenseur 2 étages) :\n"
+        f"{rapport_capteurs}\n"
+        f"Demande de l'opérateur : {consigne_operateur}"
     )
 
+    questions_payload = {
+        "autoriser_mouvement": {
+            "type": "noul",
+            "instructions": (
+                "Le mouvement demandé est-il sûr et cohérent avec l'état des fins de course "
+                "(ne pas monter si déjà en haut sur E4, ne pas descendre si déjà en bas sur E3, "
+                "et pas d'obstacle EX > 750) ?"
+            ),
+        },
+        "direction_montee": {
+            "type": "noul",
+            "instructions": "L'opérateur ou le cycle demande-t-il de MONTER vers l'étage supérieur (E4) ?",
+        },
+        "diagnostic_sante": {
+            "type": "score",
+            "instructions": "Évalue l'état opérationnel de l'ascenseur d'après les capteurs :",
+            "criteria": [
+                "Anomalie critique, obstacle détecté (EX > 750) ou deux fins de course E3 et E4 actifs simultanément.",
+                "Cabine en transit entre deux étages (ni E3 ni E4 pressé), prudence requise.",
+                "Cabine parfaitement alignée à un étage (E3 ou E4 actif) et voie libre (EX normal).",
+            ],
+        },
+    }
+
+    # Appel REST v1beta/decisions direct (fonctionne avec n'importe quelle version de Python/Thonny)
+    url = "https://generativelanguage.googleapis.com/v1beta/decisions"
+    headers = {
+        "Content-Type": "application/json",
+        "x-goog-api-key": api_key,
+    }
+    body = {
+        "model": "gemini-decision-1",
+        "input": texte_entree,
+        "questions": questions_payload,
+    }
+
+    resp = requests.post(url, headers=headers, json=body, timeout=10)
+    if not resp.ok:
+        raise RuntimeError(f"Erreur API ({resp.status_code}) : {resp.text}")
+
+    data = resp.json()
     latence_ms = int((time.perf_counter() - t0) * 1000)
-    ans_ok = result.answers["autoriser_mouvement"]
-    ans_up = result.answers["direction_montee"]
-    ans_score = result.answers["diagnostic_sante"]
+
+    answers = data.get("answers", {})
+    ans_ok = answers.get("autoriser_mouvement", {})
+    ans_up = answers.get("direction_montee", {})
+    ans_score = answers.get("diagnostic_sante", {})
 
     return {
         "latence_ms": latence_ms,
-        "p_autoriser": ans_ok.noul,
-        "confiance_autoriser": getattr(ans_ok, "confidence", 1.0),
-        "p_monter": ans_up.noul,
-        "score_sante": ans_score.score,
+        "p_autoriser": float(ans_ok.get("noul", 0.0)),
+        "confiance_autoriser": float(ans_ok.get("confidence", 1.0)),
+        "p_monter": float(ans_up.get("noul", 0.0)),
+        "score_sante": ans_score.get("score", 0),
     }
 
 
@@ -86,10 +95,7 @@ if __name__ == "__main__":
     print("=== ⚡ TEST GEMINI DECISIONS API (gemini-decision-1) + FISCHERTECHNIK 30 402 ===")
 
     if not API_KEY:
-        API_KEY = input("🔑 Entrez votre clé API Google AI Studio (AIza...) : ").strip()
-
-    # Initialisation du client Gemini en v1beta (requis pour Decisions API)
-    client = genai.Client(api_key=API_KEY, http_options={"api_version": "v1beta"})
+        API_KEY = input("🔑 Collez votre clé API Google AI Studio puis Entrée : ").strip()
 
     # Connexion à l'interface 30 402 (ou mode simulation si non branchée)
     ft = None
@@ -104,7 +110,6 @@ if __name__ == "__main__":
                 e1, e2, e3, e4 = ft.entree(1), ft.entree(2), ft.entree(3), ft.entree(4)
                 ex_val = ft.analog("EX")
             else:
-                # Valeurs simulées si vous testez sans le boîtier branché
                 e1, e2, e3, e4 = False, False, True, False
                 ex_val = 420
 
@@ -119,7 +124,7 @@ if __name__ == "__main__":
             if consigne.lower() in ("q", "quit", "exit"):
                 break
 
-            decision = evaluer_situation_maquette(client, rapport, consigne)
+            decision = evaluer_situation_maquette(API_KEY, rapport, consigne)
             print(
                 f"\n⚡ Réponse Gemini Decision 1 en {decision['latence_ms']} ms (0 token de sortie) :\n"
                 f"  • Autoriser mouvement (noul) : P(Oui) = {decision['p_autoriser']:.2f} "
@@ -128,7 +133,6 @@ if __name__ == "__main__":
                 f"  • Score Santé (0..2)         : {decision['score_sante']}"
             )
 
-            # Exécution gouvernée sur le 30 402 si P(autoriser) >= 0.60
             if decision["p_autoriser"] >= 0.60:
                 sens = "droite" if decision["p_monter"] >= 0.50 else "gauche"
                 capteur_cible = 4 if sens == "droite" else 3

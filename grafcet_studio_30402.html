@@ -477,6 +477,9 @@
       <button id="btnConnect" class="btn-serial" onclick="toggleSerialConnection()">
         🔌 Connecter 30 402 (COM)
       </button>
+      <button id="btnScadaBridge" class="btn-serial" onclick="toggleScadaBridge()" title="Connecter au Serveur SCADA Python (ws://127.0.0.1:8402/ws)">
+        🌐 Serveur SCADA
+      </button>
       <button id="btnRun" class="btn-run" onclick="startPlc()">
         ▶️ START GRAFCET
       </button>
@@ -631,7 +634,12 @@
     let plcRunning = false;
     let activeStepIndex = 0;
     let stepStartTime = performance.now();
+    let stepElapsedSec = 0;
     let grafcetSteps = [];
+
+    function getStepElapsedSec() {
+      return plcRunning ? (performance.now() - stepStartTime) / 1000 : stepElapsedSec;
+    }
 
     // État du Jumeau Numérique Prédictif (Maintenance Prédictive 4.0)
     let twinStepBaselinesSec = {}; // index d'étape -> durée nominale apprise en secondes
@@ -824,6 +832,7 @@
       if (grafcetSteps.length === 0) return;
       activeStepIndex = ((newIndex % grafcetSteps.length) + grafcetSteps.length) % grafcetSteps.length;
       stepStartTime = performance.now();
+      stepElapsedSec = 0;
       // Remise à zéro des compteurs d'impulsions d'étape
       for (let i = 1; i <= 8; i++) pulseCounters[`E${i}`] = 0;
 
@@ -857,7 +866,7 @@
         prevEffectiveInputs[k] = cur;
       }
 
-      const elapsedSec = (performance.now() - stepStartTime) / 1000;
+      const elapsedSec = getStepElapsedSec();
 
       if (plcRunning && grafcetSteps.length > 0) {
         const currentStep = grafcetSteps[activeStepIndex];
@@ -907,7 +916,7 @@
       plotHistory.push({ ex: analogValues.EX, ey: analogValues.EY });
       if (plotHistory.length > 100) plotHistory.shift();
 
-      updateSidePanelUI(elapsedSec);
+      updateSidePanelUI(getStepElapsedSec());
     }, 40);
 
     // =========================================================================
@@ -920,6 +929,9 @@
     }
 
     function stopPlc() {
+      if (plcRunning) {
+        stepElapsedSec = (performance.now() - stepStartTime) / 1000;
+      }
       plcRunning = false;
       motors[0] = 0; motors[1] = 0; motors[2] = 0; motors[3] = 0;
       updateHeaderBadges();
@@ -956,6 +968,7 @@
       grafcetSteps = JSON.parse(JSON.stringify(template));
       activeStepIndex = 0;
       stepStartTime = performance.now();
+      stepElapsedSec = 0;
       renderGrafcetDiagram();
     }
 
@@ -999,6 +1012,8 @@
             stopPlc();
             grafcetSteps = parsed;
             activeStepIndex = 0;
+            stepStartTime = performance.now();
+            stepElapsedSec = 0;
             renderGrafcetDiagram();
           }
         } catch (err) {
@@ -1015,7 +1030,7 @@
       const container = document.getElementById("grafcetContainer");
       container.innerHTML = "";
 
-      const elapsedSec = (performance.now() - stepStartTime) / 1000;
+      const elapsedSec = getStepElapsedSec();
 
       grafcetSteps.forEach((step, idx) => {
         const isActive = idx === activeStepIndex;
@@ -1474,6 +1489,86 @@
         }
         await new Promise((r) => setTimeout(r, 45));
       }
+    }
+
+    // =========================================================================
+    // PASSERELLE SERVEUR SCADA PYTHON (WEBSOCKET TEMPS RÉEL)
+    // =========================================================================
+    let scadaWs = null;
+    let scadaSyncTimer = null;
+
+    function toggleScadaBridge() {
+      if (scadaWs) disconnectScadaBridge();
+      else connectScadaBridge();
+    }
+
+    function connectScadaBridge() {
+      if (isSerialConnected) disconnectSerial();
+      const url = location.protocol.startsWith("http")
+        ? `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/ws`
+        : "ws://127.0.0.1:8402/ws";
+      const btn = document.getElementById("btnScadaBridge");
+      const badge = document.getElementById("serialStatusBadge");
+      const sock = new WebSocket(url);
+      scadaWs = sock;
+
+      sock.onopen = () => {
+        sock.send(JSON.stringify({ type: "hello", name: "GRAFCET Studio (SFC)", role: "plc" }));
+        if (btn) { btn.textContent = "🟢 SCADA Connecté"; btn.className = "btn-serial connected"; }
+        if (badge) { badge.textContent = "🌐 Serveur SCADA (WS)"; badge.className = "badge-status online"; }
+        scadaSyncTimer = setInterval(() => {
+          if (scadaWs && scadaWs.readyState === WebSocket.OPEN) {
+            const stObj = (typeof steps !== "undefined" && steps[activeStepIndex]) ? steps[activeStepIndex] : null;
+            scadaWs.send(JSON.stringify({
+              type: "plc_sync",
+              motors: motors.slice(0, 4),
+              tags: {
+                "GRAFCET.Running": Boolean(plcRunning),
+                "GRAFCET.StepIndex": activeStepIndex,
+                "GRAFCET.StepName": stObj ? stObj.name : `S${activeStepIndex}`
+              }
+            }));
+          }
+        }, 60);
+      };
+
+      sock.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if ((msg.type === "state" || msg.type === "hello") && msg.data) {
+            const d = msg.data;
+            if (d.inputs) {
+              for (let i = 1; i <= 8; i++) hwInputs[`E${i}`] = Boolean(d.inputs[`E${i}`]);
+            }
+            if (d.analog) {
+              analogValues.EX = Number(d.analog.EX || 0);
+              analogValues.EY = Number(d.analog.EY || 0);
+            }
+            if (d.estop && plcRunning) stopPlc();
+          }
+        } catch (_) {}
+      };
+
+      sock.onerror = () => {
+        alert(`Serveur SCADA injoignable (${url}). Lancez 'python -m scada_server.server'.`);
+      };
+
+      sock.onclose = () => {
+        if (scadaWs === sock) disconnectScadaBridge();
+      };
+    }
+
+    function disconnectScadaBridge() {
+      if (scadaSyncTimer) { clearInterval(scadaSyncTimer); scadaSyncTimer = null; }
+      if (scadaWs) {
+        try { scadaWs.send(JSON.stringify({ type: "plc_sync", motors: [0, 0, 0, 0], tags: { "GRAFCET.Running": false } })); } catch (_) {}
+        try { scadaWs.close(); } catch (_) {}
+        scadaWs = null;
+      }
+      for (let i = 1; i <= 8; i++) hwInputs[`E${i}`] = false;
+      const btn = document.getElementById("btnScadaBridge");
+      if (btn) { btn.textContent = "🌐 Serveur SCADA"; btn.className = "btn-serial"; }
+      updateHeaderBadges();
     }
 
     initSidePanelUI();

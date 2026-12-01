@@ -1,0 +1,2529 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RSLogix 500 Pro — fischertechnik 30 402 Ladder Studio (.RSS)</title>
+  <style>
+    /* Look authentique Windows Classic / RSLogix 500 Pro */
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Tahoma", "MS Sans Serif", "Segoe UI", sans-serif;
+      font-size: 12px;
+      background: #d4d0c8;
+      color: #000000;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Barre de titre Windows & Menu */
+    .win-titlebar {
+      background: linear-gradient(90deg, #0a246a 0%, #a6caf0 100%);
+      color: white;
+      font-weight: bold;
+      padding: 4px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+    }
+    .win-menubar {
+      background: #d4d0c8;
+      border-bottom: 1px solid #808080;
+      padding: 3px 8px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .win-menubar span { cursor: pointer; padding: 1px 4px; }
+    .win-menubar span:hover { background: #0a246a; color: white; }
+
+    /* Bandeau d'état RSLogix 500 (Online Box + Ladder Icon + Palette d'instructions) */
+    .rs-top-deck {
+      background: #d4d0c8;
+      border-top: 1px solid #ffffff;
+      border-bottom: 2px groove #ffffff;
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Panneau d'état Online/Run à gauche avec l'échelle rotative */
+    .plc-status-panel {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #d4d0c8;
+      border: 2px inset #ffffff;
+      padding: 4px 8px;
+    }
+    .status-grid {
+      display: grid;
+      grid-template-columns: 115px 110px;
+      gap: 3px;
+    }
+    .rs-box {
+      background: #ffffff;
+      border: 1px inset #808080;
+      padding: 2px 6px;
+      font-weight: bold;
+      font-size: 11px;
+      text-align: center;
+    }
+    .rs-box.run-mode {
+      background: #00aa00;
+      color: #ffffff;
+    }
+    .rs-box.prog-mode {
+      background: #008080;
+      color: #ffffff;
+    }
+    .rs-box.serial-ok {
+      background: #ffff80;
+      color: #000000;
+    }
+
+    /* Icône d'échelle animée RSLogix */
+    .ladder-spinner {
+      width: 42px;
+      height: 42px;
+      background: #000000;
+      border: 2px inset #808080;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .ladder-icon {
+      width: 24px;
+      height: 32px;
+      border-left: 3px solid #ff3300;
+      border-right: 3px solid #00ff00;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      padding: 2px 0;
+    }
+    .ladder-icon div {
+      height: 3px;
+      background: #ffff00;
+    }
+    .ladder-spinner.spinning .ladder-icon {
+      animation: flipLadder 0.6s infinite linear;
+    }
+    @keyframes flipLadder {
+      0%   { transform: scaleX(1); }
+      50%  { transform: scaleX(0.15); }
+      100% { transform: scaleX(1); }
+    }
+
+    /* Palette d'instructions Ladder (XIC, XIO, OSR, OTE, OTL, OTU, TON, CTU) */
+    .inst-palette {
+      display: flex;
+      flex-direction: column;
+      border: 2px inset #ffffff;
+      padding: 3px 6px;
+      background: #d4d0c8;
+    }
+    .inst-buttons {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .win-btn {
+      background: #d4d0c8;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      padding: 3px 8px;
+      font-family: "Courier New", Consolas, monospace;
+      font-weight: bold;
+      font-size: 11.5px;
+      cursor: pointer;
+      color: #000;
+    }
+    .win-btn:active {
+      border-top: 2px solid #404040;
+      border-left: 2px solid #404040;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+    }
+    .win-btn.primary-action {
+      font-family: "Tahoma", sans-serif;
+      background: #e4e0d8;
+    }
+
+    /* Zone Centrale : Arbre Projet à gauche + Fenêtre LAD 2 - MAIN à droite */
+    .workspace-split {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 265px 1fr;
+      gap: 4px;
+      padding: 4px;
+      overflow: hidden;
+    }
+
+    /* Arbre Project / Data Files à gauche */
+    .project-tree-win {
+      background: #ffffff;
+      border: 2px inset #808080;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .mdi-header {
+      background: linear-gradient(90deg, #0a246a 0%, #3a6ea5 100%);
+      color: white;
+      font-weight: bold;
+      padding: 3px 8px;
+      font-size: 11.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tree-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+      font-size: 11.5px;
+    }
+    .tree-folder {
+      font-weight: bold;
+      margin-top: 6px;
+      margin-bottom: 3px;
+      color: #000080;
+    }
+    .tree-item {
+      padding: 2px 6px 2px 16px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dotted #e0e0e0;
+    }
+    .tree-item:hover { background: #e8f0fe; }
+    .bit-badge {
+      font-family: "Courier New", monospace;
+      font-weight: bold;
+      padding: 0 5px;
+      border: 1px solid #808080;
+      background: #f0f0f0;
+    }
+    .bit-badge.on {
+      background: #00ff00;
+      color: #000000;
+      border-color: #008000;
+    }
+
+    /* Fenêtre d'édition LAD 2 -- MAIN */
+    .ladder-editor-win {
+      background: #ffffff;
+      border: 2px inset #808080;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .ladder-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 12px 60px 6px;
+      background: #ffffff;
+    }
+
+    /* Un Barreau d'Échelle (Rung) RSLogix 500 */
+    .rung-container {
+      display: flex;
+      border-bottom: 1px solid #d4d0c8;
+      margin-bottom: 6px;
+      position: relative;
+    }
+    .rung-container.selected .rung-number-gutter {
+      background: #ff0000;
+      color: #ffffff;
+    }
+
+    /* Gouttière gauche avec le numéro de barreau 0000, 0001... */
+    .rung-number-gutter {
+      width: 48px;
+      background: #d4d0c8;
+      border-right: 3px double #000080;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: "Courier New", monospace;
+      font-weight: bold;
+      font-size: 13px;
+      color: #0000ff;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .rung-container.energized .rung-number-gutter {
+      border-right: 4px solid #00ff00;
+    }
+
+    .rung-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      border-right: 3px solid #000080;
+    }
+    .rung-container.energized .rung-body {
+      border-right: 4px solid #00ff00;
+    }
+
+    /* Commentaire de Rung sur fond jaune vif (comme dans RSLogix 500 !) */
+    .rung-comment {
+      background: #ffff00;
+      color: #000000;
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 13.5px;
+      padding: 4px 8px;
+      border-bottom: 1px solid #cccc00;
+      width: 100%;
+      border: none;
+      outline: none;
+    }
+    .rung-title-banner {
+      background: #00ff00;
+      color: #000000;
+      font-family: "Times New Roman", serif;
+      font-weight: bold;
+      text-align: center;
+      font-size: 13.5px;
+      padding: 2px;
+    }
+
+    /* Zone schématique du fil électrique horizontal */
+    .rung-wire-area {
+      position: relative;
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 12px;
+    }
+    /* Le fil bleu (ou vert si sous tension) qui traverse le barreau */
+    .rung-wire-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      background: #0000ff;
+      z-index: 1;
+    }
+    .rung-container.energized .rung-wire-line {
+      background: #00dd00;
+      height: 3px;
+    }
+
+    .conditions-side {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      z-index: 2;
+      padding-left: 12px;
+      flex-wrap: wrap;
+    }
+
+    .outputs-side {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 2;
+      padding-right: 14px;
+      border-left: 2px solid #0000ff;
+      padding-left: 14px;
+      background: rgba(255,255,255,0.85);
+    }
+
+    /* Composant Ladder (Contact ] [ ou Bobine ( )) */
+    .ladder-elem {
+      background: #ffffff;
+      padding: 2px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      border: 1px solid transparent;
+      position: relative;
+    }
+    .ladder-elem:hover {
+      border: 1px dashed #000080;
+    }
+
+    /* Étiquette Symbole sur fond Vert Fluo #00ff00 (exactement comme RSLogix 500) */
+    .sym-tag {
+      background: #00ff00;
+      color: #000000;
+      font-family: "Times New Roman", serif;
+      font-size: 12px;
+      padding: 0 5px;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      font-weight: normal;
+    }
+
+    /* Adresse Allen-Bradley au-dessus du symbole (ex: B3:0, I:1, O:0) */
+    .ab-addr-top {
+      font-family: "Times New Roman", serif;
+      font-size: 12.5px;
+      color: #000000;
+      line-height: 1.1;
+    }
+
+    /* Le symbole graphique ] [ ou (L) avec surbrillance Verte quand TRUE */
+    .ab-graphic {
+      font-family: "Courier New", Consolas, monospace;
+      font-size: 15px;
+      font-weight: bold;
+      color: #0000ff;
+      padding: 1px 4px;
+      margin: 1px 0;
+      position: relative;
+    }
+    .ladder-elem.true-state .ab-graphic {
+      background: #00ff00;
+      color: #000000;
+      box-shadow: 0 0 0 2px #00cc00;
+    }
+
+    /* Numéro de bit en dessous (ex: 0, 1, 4) */
+    .ab-bit-bot {
+      font-family: "Times New Roman", serif;
+      font-size: 12px;
+      color: #000000;
+      line-height: 1.1;
+    }
+
+    /* Boîte spéciale pour Timer TON / Compteur CTU / Comparateur CMP */
+    .ab-block-box {
+      border: 1.5px solid #0000ff;
+      background: #ffffff;
+      padding: 4px 10px;
+      font-family: "Times New Roman", serif;
+      font-size: 12px;
+      min-width: 155px;
+    }
+    .ladder-elem.true-state .ab-block-box {
+      border-color: #00aa00;
+      box-shadow: 0 0 0 2px #00ff00;
+    }
+    .ab-block-title {
+      color: #0000ff;
+      font-weight: bold;
+      border-bottom: 1px solid #0000ff;
+      margin-bottom: 3px;
+      text-align: center;
+    }
+
+    /* Barre d'état inférieure RSLogix 500 */
+    footer {
+      background: #d4d0c8;
+      border-top: 2px groove #ffffff;
+      padding: 3px 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+    }
+    .status-cell {
+      border: 1px inset #808080;
+      padding: 1px 8px;
+      background: #d4d0c8;
+    }
+
+    /* Fenêtre Modale d'édition d'un élément Ladder */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    .win-dialog {
+      background: #d4d0c8;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      width: 380px;
+      box-shadow: 4px 4px 12px rgba(0,0,0,0.4);
+    }
+    .dialog-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dialog-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dialog-row input, .dialog-row select {
+      width: 210px;
+      padding: 3px;
+      font-family: inherit;
+      font-size: 12px;
+    }
+
+    /* Onglets de la palette d'instructions (User / Bit / Timer/Counter / Compare) */
+    .inst-palette { flex: 1; min-width: 0; }
+    .inst-buttons { flex-wrap: nowrap; align-items: center; }
+    .palette-tab-buttons {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .rung-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 4px;
+      padding-left: 8px;
+      flex-shrink: 0;
+    }
+    .palette-tabs {
+      display: flex;
+      gap: 0;
+      margin-top: 3px;
+      padding-left: 4px;
+      border-top: 1px solid #808080;
+    }
+    .palette-tab {
+      font-family: Tahoma, sans-serif;
+      font-size: 11px;
+      padding: 1px 12px 2px;
+      margin-top: -1px;
+      margin-right: -1px;
+      background: #c8c4bc;
+      border: 1px solid #808080;
+      border-top: none;
+      border-radius: 0 0 4px 4px;
+      cursor: pointer;
+      color: #000;
+    }
+    .palette-tab:hover { background: #e4e0d8; }
+    /* Réserve la largeur du libellé en gras : l'onglet ne change pas de taille quand il devient actif */
+    .palette-tab {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .palette-tab::after {
+      content: attr(data-text);
+      font-weight: bold;
+      height: 0;
+      visibility: hidden;
+      overflow: hidden;
+      user-select: none;
+      pointer-events: none;
+    }
+    .palette-tab.active {
+      background: #d4d0c8;
+      font-weight: bold;
+      border-top: 1px solid #d4d0c8;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Branches parallèles BST / NXB / BND (OU logique) */
+    .ladder-branch-wrap {
+      position: relative;
+      z-index: 2;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+    }
+    .ladder-branch { display: flex; flex-direction: column; }
+    .branch-leg {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 4px 16px;
+      min-height: 60px;
+      cursor: pointer;
+    }
+    .branch-leg:hover { background: #f3f7ff; }
+    .branch-leg.selected-leg { outline: 2px dashed #ff0000; outline-offset: -2px; }
+    .leg-wire {
+      position: absolute;
+      left: 0; right: 0; top: 50%;
+      height: 2px;
+      background: #0000ff;
+      z-index: 0;
+    }
+    .branch-leg.leg-power > .leg-wire { background: #00dd00; height: 3px; }
+    .leg-rail { position: absolute; width: 2px; background: #0000ff; z-index: 0; }
+    .leg-rail.l { left: 0; }
+    .leg-rail.r { right: 0; }
+    .branch-leg > .ladder-elem,
+    .branch-leg > .ladder-branch-wrap { position: relative; z-index: 1; }
+    .branch-tools { display: flex; justify-content: center; gap: 4px; padding-top: 2px; }
+    .branch-tools button {
+      font-family: Tahoma, sans-serif;
+      font-size: 10px;
+      padding: 0 5px;
+      cursor: pointer;
+      background: #d4d0c8;
+      border: 1px outset #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRE DE TITRE WINDOWS CLASSIC -->
+  <div class="win-titlebar">
+    <div>🪜 RSLogix 500 Pro - [FISCHERTECHNIK 30 402 LADDER STUDIO.RSS - LAD 2 -- MAIN]</div>
+    <div style="font-weight:normal; font-size:11px;">Rockwell / Allen-Bradley SLC 500 Emulator for fischertechnik 30 402</div>
+  </div>
+
+  <!-- BARRE DE MENU -->
+  <div class="win-menubar">
+    <span><u>F</u>ile</span>
+    <span><u>E</u>dit</span>
+    <span><u>V</u>iew</span>
+    <span><u>S</u>earch</span>
+    <span onclick="toggleSerialConnection()"><u>C</u>omms (RS-232)</span>
+    <span><u>T</u>ools</span>
+    <div style="margin-left:auto; display:flex; align-items:center; gap:6px;">
+      <b>Programme démo (.RSS) :</b>
+      <select id="presetSelect" onchange="loadPreset(this.value)" style="font-size:11.5px; padding:2px;">
+        <option value="osr_toggle">1. TELE_OSR.RSS — Télérupteur avec Front Montant [OSR] &amp; Latch (L)/(U)</option>
+        <option value="seal_in">2. SEAL_IN.RSS — Démarrage Moteur Auto-Maintenu (Marche E1 / Arrêt E2)</option>
+        <option value="vending">3. VENDING_SLC.RSS — Distributeur de Mouchoirs (Pièce E1, Timer T4:0 &amp; Poussoir)</option>
+        <option value="barrier">4. BARRIER_AB.RSS — Barrière de Parking (Comparateur EX &amp; Fins de course)</option>
+        <option value="or_branch">5. OR_BRANCH.RSS — OU logique (Branches BST/NXB/BND) &amp; Auto-maintien</option>
+        <option value="timers_cmp">6. TIMERS_CMP.RSS — TOF/RTO, CTU/CTD/RES, Comparaisons, LIM, MOV/CLR</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- TABLEAU DE BORD SUPÉRIEUR RSLOGIX 500 -->
+  <div class="rs-top-deck">
+    <!-- Bloc Statut Online / Run + Échelle rotative -->
+    <div class="plc-status-panel">
+      <div class="status-grid">
+        <div id="plcModeBox" class="rs-box run-mode">REMOTE RUN</div>
+        <div id="serialBox" class="rs-box">SIMULATION</div>
+        <div class="rs-box">No Edits</div>
+        <div class="rs-box" style="font-size:10px;">Driver: FT30402</div>
+      </div>
+      <div id="ladderSpinner" class="ladder-spinner spinning" title="Balayage Automate (Scan Cycle) actif">
+        <div class="ladder-icon">
+          <div></div><div></div><div></div><div></div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:3px;">
+        <button id="btnConnect" class="win-btn primary-action" onclick="toggleSerialConnection()">🔌 Connecter COM</button>
+        <div style="display:flex; gap:3px;">
+          <button class="win-btn" style="background:#b9f6ca;" onclick="setPlcRun(true)">▶ RUN</button>
+          <button class="win-btn" style="background:#ffcdd2;" onclick="setPlcRun(false)">⏹ PROG/STOP</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Palette d'instructions RSLogix 500 pour ajouter au Rung sélectionné -->
+    <div class="inst-palette">
+      <div style="font-size:10.5px; color:#333; margin-bottom:2px; display:flex; justify-content:space-between;">
+        <span><b>Ajouter au barreau sélectionné (<span id="selectedRungLabel">Rung 0000</span>) :</b></span>
+        <span><i>(Cliquez sur un symbole du schéma pour modifier son adresse !)</i></span>
+      </div>
+      <div class="inst-buttons">
+        <!-- Boutons de l'onglet actif (générés par renderPaletteTab) -->
+        <div id="paletteTabButtons" class="palette-tab-buttons"></div>
+        <div class="rung-actions">
+          <button class="win-btn primary-action" onclick="addNewRung()">➕ Nouveau Rung</button>
+          <button class="win-btn primary-action" onclick="deleteSelectedRung()">🗑️ Suppr. Rung</button>
+        </div>
+      </div>
+      <!-- Onglets par famille, comme la barre d'instructions RSLogix 500 -->
+      <div id="paletteTabs" class="palette-tabs"></div>
+    </div>
+  </div>
+
+  <!-- ZONE CENTRALE : ARBRE DATA FILES (GAUCHE) + SCHÉMA LADDER (DROITE) -->
+  <div class="workspace-split">
+    <!-- Arbre Data Files RSLogix 500 -->
+    <div class="project-tree-win">
+      <div class="mdi-header">
+        <span>📁 Project — Data Files</span>
+        <span>SLC 5/04</span>
+      </div>
+      <div class="tree-content">
+        <div class="tree-folder">🔌 I1 - INPUT (Capteurs E1–E8)</div>
+        <div style="font-size:10.5px; color:#555; padding-left:8px; margin-bottom:3px;">
+          (Cliquez sur une entrée pour la forcer à 1 ou 0)
+        </div>
+        <div id="treeInputs"></div>
+
+        <div class="tree-folder">⚙️ O0 - OUTPUT (Moteurs M1–M4)</div>
+        <div id="treeOutputs"></div>
+
+        <div class="tree-folder">🟢 B3 - BINARY (Bits Internes)</div>
+        <div id="treeBinary"></div>
+
+        <div class="tree-folder">⏱️ T4 - TIMER &amp; C5 - COUNTER</div>
+        <div id="treeTimers"></div>
+
+        <div class="tree-folder">🌡️ N7 - INTEGER (Analog EX / EY)</div>
+        <div style="padding:4px 8px;">
+          <div style="display:flex; justify-content:space-between;">
+            <b>N7:0 (EX) :</b> <span id="n7_0_val">500</span>
+          </div>
+          <input type="range" id="exRange" min="0" max="1000" value="500" style="width:100%;" oninput="analogN7[0]=Number(this.value)">
+          <div style="display:flex; justify-content:space-between; margin-top:4px;">
+            <b>N7:1 (EY) :</b> <span id="n7_1_val">500</span>
+          </div>
+          <input type="range" id="eyRange" min="0" max="1000" value="500" style="width:100%;" oninput="analogN7[1]=Number(this.value)">
+        </div>
+        <div id="treeIntegers"></div>
+      </div>
+    </div>
+
+    <!-- Fenêtre Principale LAD 2 -- MAIN -->
+    <div class="ladder-editor-win">
+      <div class="mdi-header">
+        <span>🪜 LAD 2 -- MAIN (Cycle de scan temps réel : 25 Hz)</span>
+        <span>Double-cliquez ou cliquez sur une instruction pour l'éditer</span>
+      </div>
+      <div class="ladder-scroll">
+        <div class="rung-title-banner">
+          FISCHERTECHNIK 30 402 — AUTOMATE LADDER RSLOGIX 500 (I:1 = E1..E8 | O:0 = M1..M4 | B3:0 = BITS INTERNES)
+        </div>
+        <div id="rungsContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRE DE STATUT INFÉRIEURE -->
+  <footer>
+    <div class="status-cell" id="footerMsg">Prêt — Cliquez sur les entrées I:1/0 (E1) à gauche ou connectez l'interface 30 402 en RS-232.</div>
+    <div style="display:flex; gap:6px;">
+      <div class="status-cell" id="scanCounterCell">Scan: 40 ms</div>
+      <div class="status-cell">2:0000</div>
+      <div class="status-cell" id="runStateCell" style="background:#00ff00; font-weight:bold;">RUN</div>
+    </div>
+  </footer>
+
+  <!-- BOÎTE DE DIALOGUE D'ÉDITION D'UN ÉLÉMENT LADDER -->
+  <div id="editModal" class="modal-backdrop">
+    <div class="win-dialog">
+      <div class="win-titlebar">
+        <span id="modalTitle">Éditer l'instruction Ladder</span>
+        <button onclick="closeModal()" style="background:#d4d0c8; border:1px outset #fff; font-weight:bold; cursor:pointer;">X</button>
+      </div>
+      <div class="dialog-body">
+        <div class="dialog-row">
+          <label><b>Symbole (Tag vert) :</b></label>
+          <input type="text" id="editSymInput">
+        </div>
+        <div class="dialog-row">
+          <label><b>Type d'instruction :</b></label>
+          <select id="editTypeSelect"></select>
+        </div>
+        <div class="dialog-row">
+          <label><b id="editAddrLabel">Adresse Allen-Bradley :</b></label>
+          <select id="editAddrSelect"></select>
+        </div>
+        <div class="dialog-row" id="editSrcBRow">
+          <label><b id="editSrcBLabel">Source B :</b></label>
+          <select id="editSrcBSelect"></select>
+        </div>
+        <div class="dialog-row" id="editParamRow">
+          <label><b id="editParamLabel">Preset / Seuil :</b></label>
+          <input type="number" id="editParamInput" value="2.0" step="any">
+        </div>
+        <div class="dialog-row" id="editSrc2Row">
+          <label><b id="editSrc2Label">High (source) :</b></label>
+          <select id="editSrc2Select"></select>
+        </div>
+        <div class="dialog-row" id="editParam2Row">
+          <label><b id="editParam2Label">High :</b></label>
+          <input type="number" id="editParam2Input" value="800" step="any">
+        </div>
+        <div class="dialog-row" id="editBaseRow">
+          <label><b>Base de temps :</b></label>
+          <select id="editBaseSelect">
+            <option value="1">1.0 s</option>
+            <option value="0.01">0.01 s</option>
+          </select>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-top:8px;">
+          <button class="win-btn" style="color:#b00000;" onclick="deleteCurrentElement()">🗑️ Supprimer</button>
+          <div style="display:flex; gap:6px;">
+            <button class="win-btn" onclick="saveModalChanges()">✅ OK</button>
+            <button class="win-btn" onclick="closeModal()">Annuler</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. TABLES DE DONNÉES ALLEN-BRADLEY SLC 500 (Data Files)
+    // =========================================================================
+    // I:1/0 à I:1/7 -> Entrées physiques E1 à E8 du fischertechnik 30 402
+    const hwInputsI1 = [false, false, false, false, false, false, false, false];
+    const forceInputsI1 = [false, false, false, false, false, false, false, false];
+
+    // O:0/0 à O:0/7 -> Sorties physiques M1+, M1-, M2+, M2-, M3+, M3-, M4+, M4-
+    const outputsO0 = [false, false, false, false, false, false, false, false];
+    const OUTPUT_NAMES = [
+      "M1 Droite/ON (O:0/0)", "M1 Gauche (O:0/1)",
+      "M2 Droite/ON (O:0/2)", "M2 Gauche (O:0/3)",
+      "M3 Droite/ON (O:0/4)", "M3 Gauche (O:0/5)",
+      "M4 Droite/ON (O:0/6)", "M4 Gauche (O:0/7)"
+    ];
+
+    // B3:0/0 à B3:0/7 -> Bits internes
+    const binaryB3 = [false, false, false, false, false, false, false, false];
+    // Mémoire de l'état précédent pour les instructions [OSR] (One-Shot Rising)
+    const osrMemory = {};
+
+    // T4:0 à T4:3 -> Temporisateurs. PRE et ACC en "ticks" entiers (comme le SLC 500) ;
+    // base = durée d'un tick en secondes (1.0 ou 0.01). frac = temps réel pas encore converti en tick.
+    const timersT4 = [
+      { pre: 2, acc: 0, base: 1.0, frac: 0, dn: false, en: false, tt: false },
+      { pre: 3, acc: 0, base: 1.0, frac: 0, dn: false, en: false, tt: false },
+      { pre: 5, acc: 0, base: 1.0, frac: 0, dn: false, en: false, tt: false },
+      { pre: 5, acc: 0, base: 1.0, frac: 0, dn: false, en: false, tt: false }
+    ];
+    const TIME_BASES = [1.0, 0.01];
+
+    // C5:0 à C5:3 -> Compteurs (Preset, Accumulateur, bits CU / CD / DN ; CU et CD servent de mémoire de front)
+    const countersC5 = [
+      { pre: 3, acc: 0, dn: false, cu: false, cd: false },
+      { pre: 5, acc: 0, dn: false, cu: false, cd: false },
+      { pre: 5, acc: 0, dn: false, cu: false, cd: false },
+      { pre: 5, acc: 0, dn: false, cu: false, cd: false }
+    ];
+
+    // N7:0 (EX) et N7:1 (EY) -> Entiers analogiques 0..1000 ; N7:2 à N7:5 -> Entiers de travail (MOV / CLR)
+    const analogN7 = [500, 500, 0, 0, 0, 0];
+
+    // Catalogue de toutes les adresses disponibles dans l'éditeur
+    const ADDRESS_CATALOG = [
+      { addr: "I:1/0", top: "I:1", bot: "0 (E1)", label: "Entrée E1 (I:1/0)" },
+      { addr: "I:1/1", top: "I:1", bot: "1 (E2)", label: "Entrée E2 (I:1/1)" },
+      { addr: "I:1/2", top: "I:1", bot: "2 (E3)", label: "Entrée E3 (I:1/2)" },
+      { addr: "I:1/3", top: "I:1", bot: "3 (E4)", label: "Entrée E4 (I:1/3)" },
+      { addr: "I:1/4", top: "I:1", bot: "4 (E5)", label: "Entrée E5 (I:1/4)" },
+      { addr: "I:1/5", top: "I:1", bot: "5 (E6)", label: "Entrée E6 (I:1/5)" },
+      { addr: "I:1/6", top: "I:1", bot: "6 (E7)", label: "Entrée E7 (I:1/6)" },
+      { addr: "I:1/7", top: "I:1", bot: "7 (E8)", label: "Entrée E8 (I:1/7)" },
+      { addr: "B3:0/0", top: "B3:0", bot: "0", label: "Bit Interne B3:0/0" },
+      { addr: "B3:0/1", top: "B3:0", bot: "1", label: "Bit Interne B3:0/1" },
+      { addr: "B3:0/2", top: "B3:0", bot: "2", label: "Bit Interne B3:0/2" },
+      { addr: "B3:0/3", top: "B3:0", bot: "3", label: "Bit Interne B3:0/3" },
+      { addr: "B3:0/4", top: "B3:0", bot: "4", label: "Bit Interne B3:0/4" },
+      { addr: "O:0/0", top: "O:0", bot: "0 (M1+)", label: "Sortie M1 Droite/ON (O:0/0)" },
+      { addr: "O:0/1", top: "O:0", bot: "1 (M1-)", label: "Sortie M1 Gauche (O:0/1)" },
+      { addr: "O:0/2", top: "O:0", bot: "2 (M2+)", label: "Sortie M2 Droite/LED (O:0/2)" },
+      { addr: "O:0/3", top: "O:0", bot: "3 (M2-)", label: "Sortie M2 Gauche (O:0/3)" },
+      { addr: "O:0/4", top: "O:0", bot: "4 (M3+)", label: "Sortie M3 Droite/ON (O:0/4)" },
+      { addr: "O:0/5", top: "O:0", bot: "5 (M3-)", label: "Sortie M3 Gauche (O:0/5)" },
+      { addr: "O:0/6", top: "O:0", bot: "6 (M4+)", label: "Sortie M4 Droite/ON (O:0/6)" },
+      { addr: "O:0/7", top: "O:0", bot: "7 (M4-)", label: "Sortie M4 Gauche (O:0/7)" }
+    ];
+    // Bits d'état, éléments et mots des timers / compteurs, entiers N7
+    timersT4.forEach((_, i) => {
+      [["EN", "Timer actif"], ["TT", "Timer en cours"], ["DN", "Fin de Timer"]].forEach(([b, txt]) =>
+        ADDRESS_CATALOG.push({ addr: `T4:${i}/${b}`, top: `T4:${i}`, bot: b, label: `Bit ${txt} T4:${i}/${b}` }));
+    });
+    countersC5.forEach((_, i) => {
+      [["CU", "Comptage"], ["CD", "Décomptage"], ["DN", "Fin de Compteur"]].forEach(([b, txt]) =>
+        ADDRESS_CATALOG.push({ addr: `C5:${i}/${b}`, top: `C5:${i}`, bot: b, label: `Bit ${txt} C5:${i}/${b}` }));
+    });
+    timersT4.forEach((_, i) => ADDRESS_CATALOG.push({ addr: `T4:${i}`, top: `T4:${i}`, bot: "TIMER", label: `Temporisateur T4:${i}` }));
+    countersC5.forEach((_, i) => ADDRESS_CATALOG.push({ addr: `C5:${i}`, top: `C5:${i}`, bot: "COUNTER", label: `Compteur C5:${i}` }));
+    ADDRESS_CATALOG.push({ addr: "N7:0", top: "N7:0", bot: "EX", label: "Analogique EX (N7:0)" });
+    ADDRESS_CATALOG.push({ addr: "N7:1", top: "N7:1", bot: "EY", label: "Analogique EY (N7:1)" });
+    for (let i = 2; i < analogN7.length; i++) {
+      ADDRESS_CATALOG.push({ addr: `N7:${i}`, top: `N7:${i}`, bot: "INT", label: `Entier N7:${i}` });
+    }
+    timersT4.forEach((_, i) => ["PRE", "ACC"].forEach((w) =>
+      ADDRESS_CATALOG.push({ addr: `T4:${i}.${w}`, top: `T4:${i}`, bot: w, label: `Timer T4:${i}.${w} (ticks)` })));
+    countersC5.forEach((_, i) => ["PRE", "ACC"].forEach((w) =>
+      ADDRESS_CATALOG.push({ addr: `C5:${i}.${w}`, top: `C5:${i}`, bot: w, label: `Compteur C5:${i}.${w}` })));
+
+    // Nature d'une adresse : bit / timer / counter / word
+    function addrKind(addr) {
+      if (/^T4:\d+$/.test(addr)) return "timer";
+      if (/^C5:\d+$/.test(addr)) return "counter";
+      if (/^N7:\d+$/.test(addr) || /\.(ACC|PRE)$/.test(addr)) return "word";
+      return "bit";
+    }
+
+    function elemIdx(addr) {
+      return parseInt(String(addr).split(":")[1], 10) || 0;
+    }
+
+    function getBitValue(addr) {
+      if (addr.startsWith("I:1/")) {
+        const idx = parseInt(addr.split("/")[1], 10);
+        return Boolean(hwInputsI1[idx] || forceInputsI1[idx]);
+      }
+      if (addr.startsWith("O:0/")) {
+        const idx = parseInt(addr.split("/")[1], 10);
+        return Boolean(outputsO0[idx]);
+      }
+      if (addr.startsWith("B3:0/")) {
+        const idx = parseInt(addr.split("/")[1], 10);
+        return Boolean(binaryB3[idx]);
+      }
+      let m = /^T4:(\d+)\/(EN|TT|DN)$/.exec(addr);
+      if (m) { const t = timersT4[+m[1]]; return t ? Boolean(t[m[2].toLowerCase()]) : false; }
+      m = /^C5:(\d+)\/(CU|CD|DN)$/.exec(addr);
+      if (m) { const c = countersC5[+m[1]]; return c ? Boolean(c[m[2].toLowerCase()]) : false; }
+      return false;
+    }
+
+    function setBitValue(addr, val) {
+      if (addr.startsWith("O:0/")) {
+        const idx = parseInt(addr.split("/")[1], 10);
+        outputsO0[idx] = Boolean(val);
+      } else if (addr.startsWith("B3:0/")) {
+        const idx = parseInt(addr.split("/")[1], 10);
+        binaryB3[idx] = Boolean(val);
+      } else if (addr === "C5:0" && !val) {
+        countersC5[0].acc = 0;
+        countersC5[0].dn = false;
+      }
+    }
+
+    // Lecture / écriture des mots : N7:x, T4:x.PRE/.ACC, C5:x.PRE/.ACC
+    function getWordValue(addr) {
+      let m = /^N7:(\d+)$/.exec(addr);
+      if (m) return Number(analogN7[+m[1]] || 0);
+      m = /^T4:(\d+)\.(ACC|PRE)$/.exec(addr);
+      if (m) { const t = timersT4[+m[1]]; return t ? (m[2] === "ACC" ? t.acc : t.pre) : 0; }
+      m = /^C5:(\d+)\.(ACC|PRE)$/.exec(addr);
+      if (m) { const c = countersC5[+m[1]]; return c ? (m[2] === "ACC" ? c.acc : c.pre) : 0; }
+      return 0;
+    }
+
+    function setWordValue(addr, val) {
+      const v = Number(val) || 0;
+      let m = /^N7:(\d+)$/.exec(addr);
+      if (m) {
+        const n = +m[1];
+        if (n < analogN7.length) analogN7[n] = v;
+        if (n < 2) document.getElementById(n === 0 ? "exRange" : "eyRange").value = v;
+        return;
+      }
+      m = /^T4:(\d+)\.(ACC|PRE)$/.exec(addr);
+      if (m) {
+        const t = timersT4[+m[1]];
+        if (t) { if (m[2] === "ACC") t.acc = Math.round(v); else t.pre = Math.round(v); }
+        return;
+      }
+      m = /^C5:(\d+)\.(ACC|PRE)$/.exec(addr);
+      if (m) {
+        const c = countersC5[+m[1]];
+        if (c) { if (m[2] === "ACC") c.acc = Math.round(v); else c.pre = Math.round(v); c.dn = c.acc >= c.pre; }
+      }
+    }
+
+    // Valeur de la Source B (comparaisons) ou de la Source (MOV) : adresse ou constante
+    function operandB(item) {
+      return item.srcB ? getWordValue(item.srcB) : Number(item.param ?? 0);
+    }
+
+    function limLow(item) { return item.lowSrc ? getWordValue(item.lowSrc) : Number(item.param ?? 0); }
+    function limHigh(item) { return item.highSrc ? getWordValue(item.highSrc) : Number(item.param2 ?? 0); }
+
+    function formatWord(v) {
+      return Number.isInteger(v) ? String(v) : Number(v).toFixed(1);
+    }
+
+    // Familles d'instructions
+    const BIT_TYPES = ["XIC", "XIO", "OTE", "OTL", "OTU", "ONS", "OSR", "OSF"];
+    const TIMER_TYPES = ["TON", "TOF", "RTO"];
+    const COUNTER_TYPES = ["CTU", "CTD"];
+    const CMP_TYPES = ["EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ"];
+    const BLOCK_TYPES = [...TIMER_TYPES, ...COUNTER_TYPES, ...CMP_TYPES, "LIM", "MOV", "CLR"];
+    const CMP_OPS = {
+      EQU: (a, b) => a === b, NEQ: (a, b) => a !== b,
+      GRT: (a, b) => a > b,   GEQ: (a, b) => a >= b,
+      LES: (a, b) => a < b,   LEQ: (a, b) => a <= b
+    };
+    const CMP_SYM = { EQU: "=", NEQ: "≠", GRT: ">", GEQ: "≥", LES: "<", LEQ: "≤" };
+    const CMP_NAME = { EQU: "Equal", NEQ: "Not Equal", GRT: "Greater Than", GEQ: "Greater Than or Equal", LES: "Less Than", LEQ: "Less Than or Equal" };
+
+    // Comme sur le SLC 500, PRE et la base de temps n'existent que dans le fichier de données T4 / C5.
+    // Les valeurs du programme démo y sont copiées uniquement au chargement (= téléchargement des données) ;
+    // ensuite seuls la fenêtre d'édition et MOV les modifient.
+    function syncPresetsFromProgram() {
+      ladderRungs.forEach((rung) => rung.outputs.forEach((o) => {
+        if (TIMER_TYPES.includes(o.type)) {
+          const t = timersT4[elemIdx(o.addr)];
+          if (t) { t.pre = Math.round(Number(o.param ?? 2)); t.base = Number(o.base ?? 1.0); }
+        } else if (COUNTER_TYPES.includes(o.type)) {
+          const c = countersC5[elemIdx(o.addr)];
+          if (c) { c.pre = Math.round(Number(o.param ?? 3)); c.dn = c.acc >= c.pre; }
+        }
+      }));
+    }
+
+    // =========================================================================
+    // 2. PROGRAMMES LADDER PRÉCHARGÉS (.RSS)
+    // =========================================================================
+    let plcRunMode = true;
+    let selectedRungIdx = 0;
+    let ladderRungs = [];
+
+    const PRESET_PROGRAMS = {
+      // 1. Télérupteur avec [OSR] (comme sur la capture d'écran de l'utilisateur !)
+      osr_toggle: [
+        {
+          comment: "Rung 0000 : Détection d'un front montant [OSR] sur le bouton E1 (I:1/0) -> génère une impulsion d'un seul scan dans B3:0/0.",
+          conditions: [
+            { type: "XIC", addr: "I:1/0", sym: "BTN_E1" },
+            { type: "OSR", addr: "B3:0/4", sym: "ONE_SHOT_1" }
+          ],
+          outputs: [
+            { type: "OTE", addr: "B3:0/0", sym: "PULSE_E1" }
+          ]
+        },
+        {
+          comment: "Rung 0001 : Si impulsion B3:0/0 et que la LED M2 est éteinte -> On enclenche (Latch <L>) la LED M2 (O:0/2) et le témoin B3:0/1.",
+          conditions: [
+            { type: "XIC", addr: "B3:0/0", sym: "PULSE_E1" },
+            { type: "XIO", addr: "B3:0/2", sym: "MEM_ETAT" }
+          ],
+          outputs: [
+            { type: "OTL", addr: "O:0/2", sym: "LED_M2_ON" },
+            { type: "OTL", addr: "B3:0/1", sym: "DEMANDE_ON" }
+          ]
+        },
+        {
+          comment: "Rung 0002 : Si impulsion B3:0/0 et que la LED M2 était déjà allumée (B3:0/2) -> On déclenche (Unlatch <U>) la LED M2 (O:0/2).",
+          conditions: [
+            { type: "XIC", addr: "B3:0/0", sym: "PULSE_E1" },
+            { type: "XIC", addr: "B3:0/2", sym: "MEM_ETAT" }
+          ],
+          outputs: [
+            { type: "OTU", addr: "O:0/2", sym: "LED_M2_OFF" },
+            { type: "OTU", addr: "B3:0/1", sym: "RESET_DEM" }
+          ]
+        },
+        {
+          comment: "Rung 0003 : Synchronisation de la mémoire d'état B3:0/2 pour le prochain appui sur E1.",
+          conditions: [
+            { type: "XIC", addr: "B3:0/1", sym: "DEMANDE_ON" }
+          ],
+          outputs: [
+            { type: "OTE", addr: "B3:0/2", sym: "MEM_ETAT" }
+          ]
+        }
+      ],
+
+      // 2. Démarrage Moteur avec Auto-Maintien et Arrêt
+      seal_in: [
+        {
+          comment: "Rung 0000 : Appui sur Marche E1 (I:1/0) enclenche (Latch) la marche moteur B3:0/0 tant que Arrêt E2 (I:1/1) n'est pas pressé.",
+          conditions: [
+            { type: "XIC", addr: "I:1/0", sym: "MARCHE_E1" },
+            { type: "XIO", addr: "I:1/1", sym: "ARRET_E2" }
+          ],
+          outputs: [
+            { type: "OTL", addr: "B3:0/0", sym: "RUN_LATCH" }
+          ]
+        },
+        {
+          comment: "Rung 0001 : Appui sur le bouton d'arrêt ou fin de course E2 (I:1/1) coupe immédiatement le maintien (Unlatch B3:0/0).",
+          conditions: [
+            { type: "XIC", addr: "I:1/1", sym: "ARRET_E2" }
+          ],
+          outputs: [
+            { type: "OTU", addr: "B3:0/0", sym: "STOP_UNLATCH" }
+          ]
+        },
+        {
+          comment: "Rung 0002 : Tant que B3:0/0 est actif, on alimente le moteur M1 Droite (O:0/0) et le voyant M2 (O:0/2).",
+          conditions: [
+            { type: "XIC", addr: "B3:0/0", sym: "RUN_LATCH" }
+          ],
+          outputs: [
+            { type: "OTE", addr: "O:0/0", sym: "MOTEUR_M1" },
+            { type: "OTE", addr: "O:0/2", sym: "VOYANT_M2" }
+          ]
+        }
+      ],
+
+      // 3. Distributeur Automatique à Monnayeur
+      vending: [
+        {
+          comment: "Rung 0000 : Insertion d'une pièce en E1 (I:1/0) -> Verrouille le crédit (B3:0/0 <L>) et allume le voyant Prêt M2 (O:0/2 <L>).",
+          conditions: [
+            { type: "XIC", addr: "I:1/0", sym: "PIECE_E1" },
+            { type: "OSR", addr: "B3:0/4", sym: "OSR_PIECE" }
+          ],
+          outputs: [
+            { type: "OTL", addr: "B3:0/0", sym: "CREDIT_OK" },
+            { type: "OTL", addr: "O:0/2", sym: "VOYANT_PRET" }
+          ]
+        },
+        {
+          comment: "Rung 0001 : Si Crédit OK (B3:0/0) et que le client appuie sur E3 (I:1/2) -> Lance l'éjection (B3:0/1 <L>) et compte la vente C5:0.",
+          conditions: [
+            { type: "XIC", addr: "B3:0/0", sym: "CREDIT_OK" },
+            { type: "XIC", addr: "I:1/2", sym: "BOUTON_CLIENT_E3" }
+          ],
+          outputs: [
+            { type: "OTL", addr: "B3:0/1", sym: "PHASE_POUSSER" },
+            { type: "CTU", addr: "C5:0", sym: "COMPTE_VENTES", param: 10 }
+          ]
+        },
+        {
+          comment: "Rung 0002 : Phase Éjection (B3:0/1) -> Fait avancer le tiroir M1 Droite (O:0/0) tant que le fin de course avant E5 (I:1/4) n'est pas touché.",
+          conditions: [
+            { type: "XIC", addr: "B3:0/1", sym: "PHASE_POUSSER" },
+            { type: "XIO", addr: "I:1/4", sym: "FDC_AVANT_E5" }
+          ],
+          outputs: [
+            { type: "OTE", addr: "O:0/0", sym: "POUSSOIR_AVANT" }
+          ]
+        },
+        {
+          comment: "Rung 0003 : Fin de course avant E5 (I:1/4) atteint -> Coupe l'avance (B3:0/1 <U>), consomme le crédit (B3:0/0 <U>) et lance le retour (B3:0/2 <L>).",
+          conditions: [
+            { type: "XIC", addr: "I:1/4", sym: "FDC_AVANT_E5" }
+          ],
+          outputs: [
+            { type: "OTU", addr: "B3:0/1", sym: "STOP_AVANCE" },
+            { type: "OTL", addr: "B3:0/2", sym: "PHASE_RETOUR" }
+          ]
+        },
+        {
+          comment: "Rung 0004 : Phase Retour (B3:0/2) -> Recule le tiroir M1 Gauche (O:0/1) jusqu'au fin de course arrière E4 (I:1/3).",
+          conditions: [
+            { type: "XIC", addr: "B3:0/2", sym: "PHASE_RETOUR" },
+            { type: "XIO", addr: "I:1/3", sym: "FDC_REPOS_E4" }
+          ],
+          outputs: [
+            { type: "OTE", addr: "O:0/1", sym: "POUSSOIR_RETOUR" }
+          ]
+        },
+        {
+          comment: "Rung 0005 : Retour terminé sur E4 (I:1/3) -> Remet à zéro la phase retour et éteint le voyant client M2.",
+          conditions: [
+            { type: "XIC", addr: "I:1/3", sym: "FDC_REPOS_E4" }
+          ],
+          outputs: [
+            { type: "OTU", addr: "B3:0/2", sym: "FIN_RETOUR" },
+            { type: "OTU", addr: "B3:0/0", sym: "RAZ_CREDIT" },
+            { type: "OTU", addr: "O:0/2", sym: "ETEINDRE_M2" }
+          ]
+        }
+      ],
+
+      // 4. Barrière avec Comparateur EX et Timer TON
+      barrier: [
+        {
+          comment: "Rung 0000 : Demande d'ouverture E1 (I:1/0) -> Enclenche la montée de la barrière (B3:0/0 <L>) et le feu M2 (O:0/2 <L>).",
+          conditions: [
+            { type: "XIC", addr: "I:1/0", sym: "APPEL_E1" }
+          ],
+          outputs: [
+            { type: "OTL", addr: "B3:0/0", sym: "ORDRE_MONTER" },
+            { type: "OTL", addr: "O:0/2", sym: "FEU_ALERTE_M2" }
+          ]
+        },
+        {
+          comment: "Rung 0001 : Montée Barrière M1 Droite (O:0/0) jusqu'au fin de course haut E2 (I:1/1).",
+          conditions: [
+            { type: "XIC", addr: "B3:0/0", sym: "ORDRE_MONTER" },
+            { type: "XIO", addr: "I:1/1", sym: "FDC_HAUT_E2" }
+          ],
+          outputs: [
+            { type: "OTE", addr: "O:0/0", sym: "M1_MONTER" }
+          ]
+        },
+        {
+          comment: "Rung 0002 : En haut (E2 pressé) et voie optique libre (EX < 600) -> Démarre le temporisateur d'attente T4:0 (3.0 s).",
+          conditions: [
+            { type: "XIC", addr: "I:1/1", sym: "FDC_HAUT_E2" },
+            { type: "LES", addr: "N7:0", sym: "VOIE_LIBRE_EX", param: 600 }
+          ],
+          outputs: [
+            { type: "OTU", addr: "B3:0/0", sym: "FIN_MONTEE" },
+            { type: "TON", addr: "T4:0", sym: "TEMPO_OUVERT", param: 3, base: 1.0 }
+          ]
+        },
+        {
+          comment: "Rung 0003 : Quand le Timer T4:0 a fini (T4:0/DN) -> Lance la fermeture (B3:0/1 <L>).",
+          conditions: [
+            { type: "XIC", addr: "T4:0/DN", sym: "TEMPO_FINIE" }
+          ],
+          outputs: [
+            { type: "OTL", addr: "B3:0/1", sym: "ORDRE_DESCENDRE" }
+          ]
+        },
+        {
+          comment: "Rung 0004 : Descente Barrière M1 Gauche (O:0/1) jusqu'au fin de course bas E3 (I:1/2) tant que EX < 600.",
+          conditions: [
+            { type: "XIC", addr: "B3:0/1", sym: "ORDRE_DESCENDRE" },
+            { type: "LES", addr: "N7:0", sym: "SANS_OBSTACLE", param: 600 },
+            { type: "XIO", addr: "I:1/2", sym: "FDC_BAS_E3" }
+          ],
+          outputs: [
+            { type: "OTE", addr: "O:0/1", sym: "M1_DESCENDRE" }
+          ]
+        },
+        {
+          comment: "Rung 0005 : Fin de course bas E3 (I:1/2) atteint -> Coupe la descente et éteint le feu M2.",
+          conditions: [
+            { type: "XIC", addr: "I:1/2", sym: "FDC_BAS_E3" }
+          ],
+          outputs: [
+            { type: "OTU", addr: "B3:0/1", sym: "STOP_DESCENTE" },
+            { type: "OTU", addr: "O:0/2", sym: "ETEINDRE_FEU" }
+          ]
+        }
+      ],
+
+      // 5. OU logique avec branches parallèles BST / NXB / BND
+      or_branch: [
+        {
+          comment: "Rung 0000 : OU logique — M1 (O:0/0) tourne si E1 (I:1/0) OU E2 (I:1/1) est actif (branche parallèle BST/NXB/BND).",
+          conditions: [
+            { type: "BRANCH", branches: [
+              [{ type: "XIC", addr: "I:1/0", sym: "INTER_E1" }],
+              [{ type: "XIC", addr: "I:1/1", sym: "INTER_E2" }]
+            ] }
+          ],
+          outputs: [
+            { type: "OTE", addr: "O:0/0", sym: "MOTEUR_M1" }
+          ]
+        },
+        {
+          comment: "Rung 0001 : Auto-maintien classique — (Marche E3 (I:1/2) OU maintien M3 (O:0/4)) ET PAS Arrêt E4 (I:1/3) -> M3 (O:0/4).",
+          conditions: [
+            { type: "BRANCH", branches: [
+              [{ type: "XIC", addr: "I:1/2", sym: "MARCHE_E3" }],
+              [{ type: "XIC", addr: "O:0/4", sym: "MAINTIEN_M3" }]
+            ] },
+            { type: "XIO", addr: "I:1/3", sym: "ARRET_E4" }
+          ],
+          outputs: [
+            { type: "OTE", addr: "O:0/4", sym: "MOTEUR_M3" }
+          ]
+        },
+        {
+          comment: "Rung 0002 : (E5 ET E6) OU E7 -> voyant M2 (O:0/2). Une jambe de branche peut contenir plusieurs contacts en série.",
+          conditions: [
+            { type: "BRANCH", branches: [
+              [{ type: "XIC", addr: "I:1/4", sym: "E5" }, { type: "XIC", addr: "I:1/5", sym: "E6" }],
+              [{ type: "XIC", addr: "I:1/6", sym: "E7" }]
+            ] }
+          ],
+          outputs: [
+            { type: "OTE", addr: "O:0/2", sym: "VOYANT_M2" }
+          ]
+        }
+      ],
+
+      // 6. Timers TOF/RTO, compteurs CTU/CTD/RES, comparaisons et MOV/CLR
+      timers_cmp: [
+        {
+          comment: "Rung 0000 : TOF — Tant que E1 (I:1/0) est actif, T4:1/DN = 1. Au relâchement, DN retombe après 3 s (temporisation à la coupure).",
+          conditions: [{ type: "XIC", addr: "I:1/0", sym: "BTN_E1" }],
+          outputs: [{ type: "TOF", addr: "T4:1", sym: "TEMPO_COUPURE", param: 3, base: 1.0 }]
+        },
+        {
+          comment: "Rung 0001 : Le voyant M2 (O:0/2) suit T4:1/DN : il reste allumé 3 s après le relâchement de E1.",
+          conditions: [{ type: "XIC", addr: "T4:1/DN", sym: "TOF_DN" }],
+          outputs: [{ type: "OTE", addr: "O:0/2", sym: "VOYANT_M2" }]
+        },
+        {
+          comment: "Rung 0002 : RTO — E2 (I:1/1) fait avancer T4:2 (base 0.01 s, PRE 500 = 5 s). L'accumulateur est conservé quand E2 est relâché.",
+          conditions: [{ type: "XIC", addr: "I:1/1", sym: "BTN_E2" }],
+          outputs: [{ type: "RTO", addr: "T4:2", sym: "TEMPS_CUMULE", param: 500, base: 0.01 }]
+        },
+        {
+          comment: "Rung 0003 : Quand T4:2/DN = 1 (5 s cumulées) -> moteur M3 (O:0/4).",
+          conditions: [{ type: "XIC", addr: "T4:2/DN", sym: "RTO_DN" }],
+          outputs: [{ type: "OTE", addr: "O:0/4", sym: "MOTEUR_M3" }]
+        },
+        {
+          comment: "Rung 0004 : RES — E3 (I:1/2) remet à zéro le timer rémanent T4:2.",
+          conditions: [{ type: "XIC", addr: "I:1/2", sym: "RAZ_E3" }],
+          outputs: [{ type: "RES", addr: "T4:2", sym: "RAZ_RTO" }]
+        },
+        {
+          comment: "Rung 0005 : CTU — Chaque appui sur E4 (I:1/3) ajoute une pièce en stock (C5:1, preset 3).",
+          conditions: [{ type: "XIC", addr: "I:1/3", sym: "ENTREE_PIECE_E4" }],
+          outputs: [{ type: "CTU", addr: "C5:1", sym: "STOCK_PLUS", param: 3 }]
+        },
+        {
+          comment: "Rung 0006 : CTD — Chaque appui sur E5 (I:1/4) retire une pièce du même compteur C5:1.",
+          conditions: [{ type: "XIC", addr: "I:1/4", sym: "SORTIE_PIECE_E5" }],
+          outputs: [{ type: "CTD", addr: "C5:1", sym: "STOCK_MOINS", param: 3 }]
+        },
+        {
+          comment: "Rung 0007 : GEQ — Stock plein si C5:1.ACC ≥ C5:1.PRE (Source B = adresse) -> moteur M4 (O:0/6).",
+          conditions: [{ type: "GEQ", addr: "C5:1.ACC", srcB: "C5:1.PRE", sym: "STOCK_PLEIN", param: 3 }],
+          outputs: [{ type: "OTE", addr: "O:0/6", sym: "MOTEUR_M4" }]
+        },
+        {
+          comment: "Rung 0008 : LIM — M1 (O:0/0) tourne si 300 ≤ EX (N7:0) ≤ EY (N7:1). Borne Low constante, borne High variable (curseur EY à gauche).",
+          conditions: [{ type: "LIM", addr: "N7:0", sym: "EX_DANS_PLAGE", param: 300, lowSrc: "", param2: 700, highSrc: "N7:1" }],
+          outputs: [{ type: "OTE", addr: "O:0/0", sym: "MOTEUR_M1" }]
+        },
+        {
+          comment: "Rung 0009 : MOV — E6 (I:1/5) passe le preset du TOF T4:1 à 10 (base 1.0 s = 10 s) : changement de consigne / recette.",
+          conditions: [{ type: "XIC", addr: "I:1/5", sym: "RECETTE_E6" }],
+          outputs: [{ type: "MOV", addr: "T4:1.PRE", sym: "PRESET_10S", param: 10 }]
+        },
+        {
+          comment: "Rung 0010 : MOV — E7 (I:1/6) copie la valeur analogique EX (N7:0) dans N7:2.",
+          conditions: [{ type: "XIC", addr: "I:1/6", sym: "MEMO_E7" }],
+          outputs: [{ type: "MOV", addr: "N7:2", srcB: "N7:0", sym: "MEMO_EX", param: 0 }]
+        },
+        {
+          comment: "Rung 0011 : CLR + RES — E8 (I:1/7) remet N7:2 à 0 et vide le stock C5:1.",
+          conditions: [{ type: "XIC", addr: "I:1/7", sym: "RAZ_E8" }],
+          outputs: [
+            { type: "CLR", addr: "N7:2", sym: "RAZ_MEMO" },
+            { type: "RES", addr: "C5:1", sym: "RAZ_STOCK" }
+          ]
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 2b. CHEMINS DANS L'ARBRE DE CONDITIONS (branches imbriquées)
+    // Chemin d'un élément : "i" au niveau du barreau, "i.j.k" dans une branche
+    // (i = index de la branche, j = index de la jambe, k = index dans la jambe).
+    // Chemin d'une jambe : nombre pair d'indices ("i.j").
+    // =========================================================================
+    let selectedLegPath = "";
+
+    function parsePath(p) {
+      return (p === "" || p === null || p === undefined) ? [] : String(p).split(".").map(Number);
+    }
+
+    function resolveList(rung, steps) {
+      let list = rung.conditions;
+      for (let i = 0; i < steps.length; i += 2) {
+        const b = list[steps[i]];
+        if (!b || b.type !== "BRANCH") return null;
+        list = b.branches[steps[i + 1]];
+        if (!list) return null;
+      }
+      return list;
+    }
+
+    function resolveItem(rung, path) {
+      const steps = parsePath(path);
+      const list = resolveList(rung, steps.slice(0, -1));
+      return list ? list[steps[steps.length - 1]] : null;
+    }
+
+    function walkConditions(list, prefix, cb) {
+      list.forEach((c, i) => {
+        const path = prefix ? `${prefix}.${i}` : String(i);
+        cb(c, path);
+        if (c.type === "BRANCH") {
+          c.branches.forEach((leg, li) => walkConditions(leg, `${path}.${li}`, cb));
+        }
+      });
+    }
+
+    // Supprime une jambe ; une branche réduite à 1 jambe est remplacée par son contenu (série)
+    function removeLeg(rung, legSteps) {
+      const branchSteps = legSteps.slice(0, -1);
+      const parentSteps = branchSteps.slice(0, -1);
+      const parent = resolveList(rung, parentSteps);
+      const bi = branchSteps[branchSteps.length - 1];
+      const branch = parent[bi];
+      branch.branches.splice(legSteps[legSteps.length - 1], 1);
+      if (branch.branches.length === 1) {
+        parent.splice(bi, 1, ...branch.branches[0]);
+      } else if (branch.branches.length === 0) {
+        parent.splice(bi, 1);
+        afterRemoval(rung, parentSteps);
+      }
+    }
+
+    function afterRemoval(rung, listSteps) {
+      const list = resolveList(rung, listSteps);
+      if (!list || list.length > 0) return;
+      if (listSteps.length === 0) {
+        list.push({ type: "XIC", addr: "I:1/0", sym: "BTN_E1" });
+      } else {
+        removeLeg(rung, listSteps);
+      }
+    }
+
+    function setFooter(msg) {
+      document.getElementById("footerMsg").textContent = msg;
+    }
+
+    // =========================================================================
+    // 3. MOTEUR D'EXÉCUTION DU SCAN LADDER (PLC SCAN CYCLE)
+    // =========================================================================
+    // Évalue une liste de conditions en série (ET), en partant de powerIn
+    function evaluateConditionList(list, rungIndex, prefix, powerIn) {
+      let p = powerIn;
+      list.forEach((c, i) => {
+        const path = prefix ? `${prefix}.${i}` : String(i);
+        p = evaluateCondition(c, rungIndex, path, p);
+      });
+      return p;
+    }
+
+    function evaluateCondition(cond, rungIndex, condIndex, rungConductingSoFar) {
+      if (cond.type === "BRANCH") {
+        // Toutes les jambes reçoivent la même puissance d'entrée ; sortie = OU des jambes.
+        // Pas de court-circuit : chaque jambe est scannée (mémoires OSR/ONS à jour).
+        let any = false;
+        cond._legPower = cond.branches.map((leg, li) => {
+          const r = evaluateConditionList(leg, rungIndex, `${condIndex}.${li}`, rungConductingSoFar);
+          if (r) any = true;
+          return r;
+        });
+        cond._energized = any;
+        return any;
+      }
+      if (cond.type === "ONS") {
+        // Bit adressé = mémoire de l'état d'entrée (sémantique ONS)
+        const stored = getBitValue(cond.addr);
+        const fired = rungConductingSoFar && !stored;
+        setBitValue(cond.addr, rungConductingSoFar);
+        cond._energized = fired;
+        return fired;
+      }
+      if (cond.type === "OSF") {
+        const key = `${rungIndex}_${condIndex}_${cond.addr}_F`;
+        const prev = Boolean(osrMemory[key]);
+        const fired = !rungConductingSoFar && prev;
+        osrMemory[key] = rungConductingSoFar;
+        cond._energized = fired;
+        setBitValue(cond.addr, fired);
+        return fired;
+      }
+      if (cond.type === "XIC") {
+        const state = getBitValue(cond.addr);
+        cond._energized = state;
+        return rungConductingSoFar && state;
+      }
+      if (cond.type === "XIO") {
+        const state = !getBitValue(cond.addr);
+        cond._energized = state;
+        return rungConductingSoFar && state;
+      }
+      if (cond.type === "OSR") {
+        const key = `${rungIndex}_${condIndex}_${cond.addr}`;
+        const prev = Boolean(osrMemory[key]);
+        const fired = rungConductingSoFar && !prev;
+        osrMemory[key] = rungConductingSoFar;
+        cond._energized = fired;
+        setBitValue(cond.addr, fired);
+        return fired;
+      }
+      if (CMP_TYPES.includes(cond.type)) {
+        // Comparaison Source A (adresse mot) / Source B (adresse mot ou constante)
+        const state = CMP_OPS[cond.type](getWordValue(cond.addr), operandB(cond));
+        cond._energized = state;
+        return rungConductingSoFar && state;
+      }
+      if (cond.type === "LIM") {
+        // Low / High : constante (param / param2) ou adresse mot (lowSrc / highSrc).
+        // Si Low > High : vrai hors de la plage ]High, Low[ (comportement SLC 500)
+        const low = limLow(cond);
+        const high = limHigh(cond);
+        const test = getWordValue(cond.addr);
+        const state = low <= high ? (test >= low && test <= high) : (test >= low || test <= high);
+        cond._energized = state;
+        return rungConductingSoFar && state;
+      }
+      return rungConductingSoFar;
+    }
+
+    // Ajoute le temps écoulé à ACC par ticks entiers de la base de temps (ACC plafonné à PRE)
+    function addTicks(timer, dtSec) {
+      const base = timer.base || 1.0;
+      timer.frac += dtSec;
+      const ticks = Math.floor(timer.frac / base + 1e-9);
+      if (ticks > 0) {
+        timer.frac -= ticks * base;
+        timer.acc = Math.min(timer.pre, timer.acc + ticks);
+      }
+    }
+
+    function clearTimerAcc(timer) {
+      timer.acc = 0;
+      timer.frac = 0;
+    }
+
+    function runTimer(type, timer, rungTrue, dtSec) {
+      if (type === "TON") {
+        timer.en = rungTrue;
+        if (rungTrue) {
+          if (timer.acc < timer.pre) addTicks(timer, dtSec);
+          timer.dn = timer.acc >= timer.pre;
+        } else {
+          clearTimerAcc(timer);
+          timer.dn = false;
+        }
+        timer.tt = timer.en && !timer.dn;
+      } else if (type === "TOF") {
+        if (rungTrue) {
+          timer.en = true;
+          timer.dn = true;
+          timer.tt = false;
+          clearTimerAcc(timer);
+        } else {
+          timer.en = false;
+          if (timer.dn) {
+            addTicks(timer, dtSec);
+            if (timer.acc >= timer.pre) timer.dn = false;
+          }
+          timer.tt = timer.dn;
+        }
+      } else if (type === "RTO") {
+        // Accumulateur conservé quand le barreau devient faux : remise à zéro par RES
+        timer.en = rungTrue;
+        if (rungTrue && timer.acc < timer.pre) addTicks(timer, dtSec);
+        else if (!rungTrue) timer.frac = 0;
+        timer.dn = timer.acc >= timer.pre;
+        timer.tt = rungTrue && !timer.dn;
+      }
+    }
+
+    function executeOutputInstruction(out, rungTrue, dtSec) {
+      out._energized = rungTrue;
+      if (out.type === "OTE") {
+        setBitValue(out.addr, rungTrue);
+      } else if (out.type === "OTL") {
+        if (rungTrue) setBitValue(out.addr, true);
+      } else if (out.type === "OTU") {
+        if (rungTrue) setBitValue(out.addr, false);
+      } else if (TIMER_TYPES.includes(out.type)) {
+        const timer = timersT4[elemIdx(out.addr)];
+        if (!timer) return;
+        runTimer(out.type, timer, rungTrue, dtSec);
+        out._energized = timer.dn;
+      } else if (COUNTER_TYPES.includes(out.type)) {
+        const cnt = countersC5[elemIdx(out.addr)];
+        if (!cnt) return;
+        // Comptage sur front montant du barreau ; CU / CD mémorisent l'état précédent
+        if (out.type === "CTU") {
+          if (rungTrue && !cnt.cu) cnt.acc += 1;
+          cnt.cu = rungTrue;
+        } else {
+          if (rungTrue && !cnt.cd) cnt.acc -= 1;
+          cnt.cd = rungTrue;
+        }
+        cnt.dn = cnt.acc >= cnt.pre;
+        out._energized = cnt.dn;
+      } else if (out.type === "RES") {
+        if (rungTrue) {
+          if (out.addr.startsWith("T4:")) {
+            const t = timersT4[elemIdx(out.addr)];
+            if (t) { clearTimerAcc(t); t.dn = false; t.tt = false; t.en = false; }
+          } else if (out.addr.startsWith("C5:")) {
+            // Comme le SLC 500 : ACC, DN, CU et CD remis à zéro.
+            // Si le barreau du CTU/CTD est encore vrai, il recompte 1 au scan suivant.
+            const c = countersC5[elemIdx(out.addr)];
+            if (c) { c.acc = 0; c.dn = false; c.cu = false; c.cd = false; }
+          }
+        }
+      } else if (out.type === "MOV") {
+        if (rungTrue) setWordValue(out.addr, operandB(out));
+      } else if (out.type === "CLR") {
+        if (rungTrue) setWordValue(out.addr, 0);
+      }
+    }
+
+    let lastScanTime = performance.now();
+    setInterval(() => {
+      const now = performance.now();
+      const dtSec = (now - lastScanTime) / 1000;
+      lastScanTime = now;
+
+      if (plcRunMode) {
+        ladderRungs.forEach((rung, rIdx) => {
+          const power = evaluateConditionList(rung.conditions, rIdx, "", true);
+          rung._energized = power;
+          rung.outputs.forEach((out) => {
+            executeOutputInstruction(out, power, dtSec);
+          });
+        });
+      } else {
+        // En mode PROG/STOP, on coupe les sorties physiques O:0
+        for (let i = 0; i < 8; i++) outputsO0[i] = false;
+      }
+
+      updateLiveHighlights();
+      updateDataTreeUI();
+    }, 45);
+
+    // =========================================================================
+    // 4. RENDU GRAPHIQUE DES BARREAUX LADDER (RSLOGIX 500)
+    // =========================================================================
+    function formatAddrParts(addr) {
+      const found = ADDRESS_CATALOG.find((a) => a.addr === addr);
+      if (found) return { top: found.top, bot: found.bot };
+      if (addr.includes("/")) {
+        const [top, bot] = addr.split("/");
+        return { top, bot };
+      }
+      return { top: addr, bot: "0" };
+    }
+
+    function renderLadderRungs() {
+      const container = document.getElementById("rungsContainer");
+      container.innerHTML = "";
+
+      ladderRungs.forEach((rung, rIdx) => {
+        const rungDiv = document.createElement("div");
+        rungDiv.className = "rung-container" +
+          (rIdx === selectedRungIdx ? " selected" : "") +
+          (rung._energized ? " energized" : "");
+        rungDiv.id = `rung_${rIdx}`;
+
+        // Numéro de barreau 0000, 0001...
+        const gutter = document.createElement("div");
+        gutter.className = "rung-number-gutter";
+        gutter.textContent = String(rIdx).padStart(4, "0");
+        gutter.onclick = () => selectTarget(rIdx, "");
+
+        const body = document.createElement("div");
+        body.className = "rung-body";
+
+        // Commentaire sur fond jaune RSLogix
+        const commentInput = document.createElement("input");
+        commentInput.type = "text";
+        commentInput.className = "rung-comment";
+        commentInput.value = rung.comment || "";
+        commentInput.onchange = (e) => { rung.comment = e.target.value; };
+        body.appendChild(commentInput);
+
+        // Zone du fil et des instructions
+        const wireArea = document.createElement("div");
+        wireArea.className = "rung-wire-area";
+        wireArea.onclick = () => selectTarget(rIdx, "");
+
+        const wireLine = document.createElement("div");
+        wireLine.className = "rung-wire-line";
+        wireArea.appendChild(wireLine);
+
+        // Côté gauche : Contacts / Conditions
+        const condSide = document.createElement("div");
+        condSide.className = "conditions-side";
+
+        renderConditionList(rung.conditions, condSide, rIdx, "");
+
+        // Côté droit : Bobines / Timers / Compteurs en parallèle
+        const outSide = document.createElement("div");
+        outSide.className = "outputs-side";
+
+        rung.outputs.forEach((out, oIdx) => {
+          const el = createLadderElemDOM(out, "out", rIdx, oIdx);
+          outSide.appendChild(el);
+        });
+
+        wireArea.appendChild(condSide);
+        wireArea.appendChild(outSide);
+        body.appendChild(wireArea);
+
+        rungDiv.appendChild(gutter);
+        rungDiv.appendChild(body);
+        container.appendChild(rungDiv);
+      });
+    }
+
+    function renderConditionList(list, container, rIdx, prefix) {
+      list.forEach((cond, i) => {
+        const path = prefix ? `${prefix}.${i}` : String(i);
+        container.appendChild(cond.type === "BRANCH"
+          ? createBranchDOM(cond, rIdx, path)
+          : createLadderElemDOM(cond, "cond", rIdx, path));
+      });
+    }
+
+    function createBranchDOM(branch, rIdx, path) {
+      const wrap = document.createElement("div");
+      wrap.className = "ladder-branch-wrap";
+      const br = document.createElement("div");
+      br.className = "ladder-branch";
+      const n = branch.branches.length;
+
+      branch.branches.forEach((leg, li) => {
+        const legPath = `${path}.${li}`;
+        const legDiv = document.createElement("div");
+        legDiv.className = "branch-leg" +
+          (rIdx === selectedRungIdx && legPath === selectedLegPath ? " selected-leg" : "");
+        legDiv.id = `leg_${rIdx}_${legPath}`;
+        legDiv.title = "Cliquez pour sélectionner cette jambe : la palette y ajoutera les contacts";
+        legDiv.onclick = (e) => { e.stopPropagation(); selectTarget(rIdx, legPath); };
+
+        // Rails verticaux : du centre de la 1re jambe au centre de la dernière
+        ["l", "r"].forEach((side) => {
+          const rail = document.createElement("div");
+          rail.className = `leg-rail ${side}`;
+          rail.style.top = li === 0 ? "50%" : "0";
+          rail.style.bottom = li === n - 1 ? "50%" : "0";
+          legDiv.appendChild(rail);
+        });
+        const wire = document.createElement("div");
+        wire.className = "leg-wire";
+        legDiv.appendChild(wire);
+
+        renderConditionList(leg, legDiv, rIdx, legPath);
+        br.appendChild(legDiv);
+      });
+
+      const tools = document.createElement("div");
+      tools.className = "branch-tools";
+      const btnAdd = document.createElement("button");
+      btnAdd.textContent = "+ Jambe (NXB)";
+      btnAdd.onclick = (e) => { e.stopPropagation(); addLegToBranch(rIdx, path); };
+      const btnDel = document.createElement("button");
+      btnDel.textContent = "✕ Branche";
+      btnDel.style.color = "#b00000";
+      btnDel.onclick = (e) => { e.stopPropagation(); deleteBranch(rIdx, path); };
+      tools.appendChild(btnAdd);
+      tools.appendChild(btnDel);
+
+      wrap.appendChild(br);
+      wrap.appendChild(tools);
+      return wrap;
+    }
+
+    // Titre + ligne fixe des instructions en boîte
+    function blockStaticInfo(item) {
+      const t = item.type;
+      const srcB = item.srcB ? item.srcB : String(item.param ?? 0);
+      if (TIMER_TYPES.includes(t)) {
+        const names = { TON: "Timer On Delay", TOF: "Timer Off Delay", RTO: "Retentive Timer On" };
+        return { title: `${t} — ${names[t]}`, detail: `Timer: ${item.addr}` };
+      }
+      if (t === "CTU") return { title: "CTU — Count Up", detail: `Counter: ${item.addr}` };
+      if (t === "CTD") return { title: "CTD — Count Down", detail: `Counter: ${item.addr}` };
+      if (CMP_TYPES.includes(t)) {
+        return { title: `${t} — ${CMP_NAME[t]} (${CMP_SYM[t]})`, detail: `A: ${item.addr} ${CMP_SYM[t]} B: ${srcB}` };
+      }
+      if (t === "LIM") {
+        const lo = item.lowSrc || String(item.param ?? 0);
+        const hi = item.highSrc || String(item.param2 ?? 0);
+        return { title: "LIM — Limit Test", detail: `${lo} ≤ ${item.addr} ≤ ${hi}` };
+      }
+      if (t === "MOV") return { title: "MOV — Move", detail: `Source: ${srcB} → Dest: ${item.addr}` };
+      if (t === "CLR") return { title: "CLR — Clear", detail: `Dest: ${item.addr}` };
+      return { title: t, detail: item.addr };
+    }
+
+    function timerSeconds(tm, ticks) {
+      return (ticks * tm.base).toFixed(tm.base < 1 ? 2 : 0);
+    }
+
+    // Ligne dynamique (valeurs temps réel) des instructions en boîte
+    function blockDynText(item) {
+      const t = item.type;
+      if (TIMER_TYPES.includes(t)) {
+        const tm = timersT4[elemIdx(item.addr)];
+        if (!tm) return "";
+        return `Base: ${tm.base === 1 ? "1.0" : tm.base} s<br>Pre: ${tm.pre} | Acc: ${tm.acc} (${timerSeconds(tm, tm.acc)}/${timerSeconds(tm, tm.pre)} s)<br>EN:${+tm.en} TT:${+tm.tt} DN:${+tm.dn}`;
+      }
+      if (COUNTER_TYPES.includes(t)) {
+        const c = countersC5[elemIdx(item.addr)];
+        if (!c) return "";
+        return `Pre: ${c.pre} | Acc: ${c.acc}<br>CU:${+c.cu} CD:${+c.cd} DN:${+c.dn}`;
+      }
+      if (CMP_TYPES.includes(t)) {
+        return `A = ${formatWord(getWordValue(item.addr))} | B = ${formatWord(operandB(item))}`;
+      }
+      if (t === "LIM") return `Low = ${formatWord(limLow(item))} | Test = ${formatWord(getWordValue(item.addr))} | High = ${formatWord(limHigh(item))}`;
+      if (t === "MOV" || t === "CLR") return `Dest = ${formatWord(getWordValue(item.addr))}`;
+      return "";
+    }
+
+    function createLadderElemDOM(item, side, rIdx, eIdx) {
+      const elem = document.createElement("div");
+      elem.className = "ladder-elem" + (item._energized ? " true-state" : "");
+      elem.id = `elem_${side}_${rIdx}_${eIdx}`;
+      elem.onclick = (e) => {
+        e.stopPropagation();
+        openEditModal(side, rIdx, eIdx);
+      };
+
+      const parts = formatAddrParts(item.addr);
+
+      if (BLOCK_TYPES.includes(item.type)) {
+        const info = blockStaticInfo(item);
+        elem.innerHTML = `
+          <div class="sym-tag">${item.sym || item.type}</div>
+          <div class="ab-block-box">
+            <div class="ab-block-title">${info.title}</div>
+            <div>${info.detail}</div>
+            <div id="dynDetail_${side}_${rIdx}_${eIdx}">${blockDynText(item)}</div>
+          </div>
+        `;
+      } else if (item.type === "RES") {
+        elem.innerHTML = `
+          <div class="sym-tag">${item.sym || item.addr}</div>
+          <div class="ab-addr-top">${item.addr}</div>
+          <div class="ab-graphic">—(RES)—</div>
+          <div class="ab-bit-bot">Reset</div>
+        `;
+      } else {
+        let graphic = "—] [—";
+        if (item.type === "XIO") graphic = "—]/[—";
+        else if (item.type === "OSR") graphic = "[ OSR ]";
+        else if (item.type === "ONS") graphic = "[ ONS ]";
+        else if (item.type === "OSF") graphic = "[ OSF ]";
+        else if (item.type === "OTE") graphic = "—( )—";
+        else if (item.type === "OTL") graphic = "—(L)—";
+        else if (item.type === "OTU") graphic = "—(U)—";
+
+        elem.innerHTML = `
+          <div class="sym-tag">${item.sym || item.addr}</div>
+          <div class="ab-addr-top">${parts.top}</div>
+          <div class="ab-graphic">${graphic}</div>
+          <div class="ab-bit-bot">${parts.bot}</div>
+        `;
+      }
+      return elem;
+    }
+
+    function updateLiveHighlights() {
+      ladderRungs.forEach((rung, rIdx) => {
+        const rEl = document.getElementById(`rung_${rIdx}`);
+        if (rEl) {
+          rEl.className = "rung-container" +
+            (rIdx === selectedRungIdx ? " selected" : "") +
+            (rung._energized ? " energized" : "");
+        }
+        walkConditions(rung.conditions, "", (c, cIdx) => {
+          if (c.type === "BRANCH") {
+            c.branches.forEach((_, li) => {
+              const legEl = document.getElementById(`leg_${rIdx}_${cIdx}.${li}`);
+              if (legEl) legEl.classList.toggle("leg-power", Boolean(c._legPower && c._legPower[li]));
+            });
+            return;
+          }
+          const el = document.getElementById(`elem_cond_${rIdx}_${cIdx}`);
+          if (el) {
+            const visualActive = c.type === "XIC" ? getBitValue(c.addr) :
+                                 c.type === "XIO" ? !getBitValue(c.addr) : Boolean(c._energized);
+            el.className = "ladder-elem" + (visualActive ? " true-state" : "");
+          }
+          if (BLOCK_TYPES.includes(c.type)) {
+            const dEl = document.getElementById(`dynDetail_cond_${rIdx}_${cIdx}`);
+            if (dEl) dEl.innerHTML = blockDynText(c);
+          }
+        });
+        rung.outputs.forEach((o, oIdx) => {
+          const el = document.getElementById(`elem_out_${rIdx}_${oIdx}`);
+          if (el) {
+            const bitActive = (o.type === "OTE" || o.type === "OTL" || o.type === "OTU")
+              ? getBitValue(o.addr)
+              : Boolean(o._energized);
+            el.className = "ladder-elem" + (bitActive ? " true-state" : "");
+          }
+          if (BLOCK_TYPES.includes(o.type)) {
+            const dEl = document.getElementById(`dynDetail_out_${rIdx}_${oIdx}`);
+            if (dEl) dEl.innerHTML = blockDynText(o);
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 5. ARBRE DATA FILES À GAUCHE & ÉDITION DES INSTRUCTIONS
+    // =========================================================================
+    function initDataTreeUI() {
+      const inDiv = document.getElementById("treeInputs");
+      inDiv.innerHTML = "";
+      for (let i = 0; i < 8; i++) {
+        const row = document.createElement("div");
+        row.className = "tree-item";
+        row.onclick = () => { forceInputsI1[i] = !forceInputsI1[i]; };
+        row.innerHTML = `
+          <span>I:1/${i} <b>(Entrée E${i + 1})</b></span>
+          <span class="bit-badge" id="badge_I_${i}">0</span>
+        `;
+        inDiv.appendChild(row);
+      }
+
+      const outDiv = document.getElementById("treeOutputs");
+      outDiv.innerHTML = "";
+      for (let i = 0; i < 8; i++) {
+        const row = document.createElement("div");
+        row.className = "tree-item";
+        row.onclick = () => { outputsO0[i] = !outputsO0[i]; };
+        row.innerHTML = `
+          <span>${OUTPUT_NAMES[i]}</span>
+          <span class="bit-badge" id="badge_O_${i}">0</span>
+        `;
+        outDiv.appendChild(row);
+      }
+
+      const bDiv = document.getElementById("treeBinary");
+      bDiv.innerHTML = "";
+      for (let i = 0; i < 5; i++) {
+        const row = document.createElement("div");
+        row.className = "tree-item";
+        row.onclick = () => { binaryB3[i] = !binaryB3[i]; };
+        row.innerHTML = `
+          <span>Bit Interne <b>B3:0/${i}</b></span>
+          <span class="bit-badge" id="badge_B_${i}">0</span>
+        `;
+        bDiv.appendChild(row);
+      }
+
+      const tDiv = document.getElementById("treeTimers");
+      tDiv.innerHTML = "";
+      timersT4.forEach((t, i) => {
+        const row = document.createElement("div");
+        row.className = "tree-item";
+        row.onclick = () => { clearTimerAcc(t); t.dn = false; t.tt = false; t.en = false; };
+        row.innerHTML = `<span>Timer <b>T4:${i}</b> (Clic=Reset)</span><span class="bit-badge" id="badge_T4_${i}">0.0s</span>`;
+        tDiv.appendChild(row);
+      });
+      countersC5.forEach((c, i) => {
+        const row = document.createElement("div");
+        row.className = "tree-item";
+        row.onclick = () => { c.acc = 0; c.dn = false; };
+        row.innerHTML = `<span>Counter <b>C5:${i}</b> (Clic=Reset)</span><span class="bit-badge" id="badge_C5_${i}">0</span>`;
+        tDiv.appendChild(row);
+      });
+
+      const nDiv = document.getElementById("treeIntegers");
+      nDiv.innerHTML = "";
+      for (let i = 2; i < analogN7.length; i++) {
+        const row = document.createElement("div");
+        row.className = "tree-item";
+        row.onclick = () => { analogN7[i] = 0; };
+        row.innerHTML = `<span>Entier <b>N7:${i}</b> (Clic=0)</span><span class="bit-badge" id="badge_N7_${i}">0</span>`;
+        nDiv.appendChild(row);
+      }
+    }
+
+    function updateDataTreeUI() {
+      for (let i = 0; i < 8; i++) {
+        const vIn = hwInputsI1[i] || forceInputsI1[i];
+        const bIn = document.getElementById(`badge_I_${i}`);
+        if (bIn) { bIn.textContent = vIn ? "1" : "0"; bIn.className = "bit-badge" + (vIn ? " on" : ""); }
+
+        const vOut = outputsO0[i];
+        const bOut = document.getElementById(`badge_O_${i}`);
+        if (bOut) { bOut.textContent = vOut ? "1" : "0"; bOut.className = "bit-badge" + (vOut ? " on" : ""); }
+      }
+      for (let i = 0; i < 5; i++) {
+        const vB = binaryB3[i];
+        const bB = document.getElementById(`badge_B_${i}`);
+        if (bB) { bB.textContent = vB ? "1" : "0"; bB.className = "bit-badge" + (vB ? " on" : ""); }
+      }
+      timersT4.forEach((t, i) => {
+        const bT = document.getElementById(`badge_T4_${i}`);
+        if (bT) {
+          bT.textContent = `${timerSeconds(t, t.acc)}/${timerSeconds(t, t.pre)}s`;
+          bT.className = "bit-badge" + (t.dn ? " on" : "");
+        }
+      });
+      countersC5.forEach((c, i) => {
+        const bC = document.getElementById(`badge_C5_${i}`);
+        if (bC) {
+          bC.textContent = `${c.acc}/${c.pre}`;
+          bC.className = "bit-badge" + (c.dn ? " on" : "");
+        }
+      });
+      for (let i = 2; i < analogN7.length; i++) {
+        const bN = document.getElementById(`badge_N7_${i}`);
+        if (bN) bN.textContent = formatWord(analogN7[i]);
+      }
+      document.getElementById("n7_0_val").textContent = analogN7[0];
+      document.getElementById("n7_1_val").textContent = analogN7[1];
+    }
+
+    function setPlcRun(run) {
+      plcRunMode = run;
+      const modeBox = document.getElementById("plcModeBox");
+      const spinner = document.getElementById("ladderSpinner");
+      const runCell = document.getElementById("runStateCell");
+      if (run) {
+        modeBox.textContent = "REMOTE RUN";
+        modeBox.className = "rs-box run-mode";
+        spinner.className = "ladder-spinner spinning";
+        runCell.textContent = "RUN";
+        runCell.style.background = "#00ff00";
+      } else {
+        modeBox.textContent = "REMOTE PROG";
+        modeBox.className = "rs-box prog-mode";
+        spinner.className = "ladder-spinner";
+        runCell.textContent = "PROG";
+        runCell.style.background = "#00ffff";
+      }
+    }
+
+    function loadPreset(name) {
+      const template = PRESET_PROGRAMS[name] || PRESET_PROGRAMS.osr_toggle;
+      ladderRungs = JSON.parse(JSON.stringify(template));
+      selectedRungIdx = 0;
+      selectedLegPath = "";
+      updateSelectionLabel();
+      for (let i = 0; i < 8; i++) { outputsO0[i] = false; binaryB3[i] = false; }
+      timersT4.forEach((t) => { clearTimerAcc(t); t.dn = false; t.tt = false; t.en = false; });
+      countersC5.forEach((c) => { c.acc = 0; c.dn = false; c.cu = false; c.cd = false; });
+      for (let i = 2; i < analogN7.length; i++) analogN7[i] = 0;
+      syncPresetsFromProgram();
+      renderLadderRungs();
+    }
+
+    function selectTarget(rIdx, legPath) {
+      selectedRungIdx = rIdx;
+      selectedLegPath = legPath || "";
+      updateSelectionLabel();
+      renderLadderRungs();
+    }
+
+    function updateSelectionLabel() {
+      let txt = `Rung ${String(selectedRungIdx).padStart(4, "0")}`;
+      if (selectedLegPath) {
+        const steps = parsePath(selectedLegPath);
+        txt += ` › Branche, jambe ${steps[steps.length - 1] + 1}`;
+      }
+      document.getElementById("selectedRungLabel").textContent = txt;
+    }
+
+    // Liste cible des ajouts : jambe sélectionnée, sinon le barreau lui-même
+    function getTargetConditionList() {
+      const rung = ladderRungs[selectedRungIdx];
+      if (!rung) return null;
+      const list = selectedLegPath ? resolveList(rung, parsePath(selectedLegPath)) : null;
+      if (list) return list;
+      selectedLegPath = "";
+      return rung.conditions;
+    }
+
+    function addConditionToSelectedRung(type) {
+      const list = getTargetConditionList();
+      if (!list) return;
+      const isWord = CMP_TYPES.includes(type) || type === "LIM";
+      const defaultAddr = isWord ? "N7:0"
+        : type === "OSR" ? "B3:0/4"
+        : (type === "ONS" || type === "OSF") ? "B3:0/3"
+        : "I:1/0";
+      const item = { type, addr: defaultAddr, sym: type + "_NEW", param: type === "LIM" ? 300 : 500 };
+      if (CMP_TYPES.includes(type)) item.srcB = "";
+      if (type === "LIM") item.param2 = 700;
+      list.push(item);
+      renderLadderRungs();
+    }
+
+    function addBranchToSelectedTarget() {
+      const list = getTargetConditionList();
+      if (!list) return;
+      list.push({ type: "BRANCH", branches: [
+        [{ type: "XIC", addr: "I:1/0", sym: "BTN_E1" }],
+        [{ type: "XIC", addr: "I:1/1", sym: "BTN_E2" }]
+      ] });
+      updateSelectionLabel();
+      renderLadderRungs();
+      setFooter("Branche BST ajoutée — cliquez dans une jambe (cadre rouge) pour y ajouter des contacts depuis la palette, ou sur un contact pour changer son adresse.");
+    }
+
+    function addLegToBranch(rIdx, branchPath) {
+      const rung = ladderRungs[rIdx];
+      const branch = rung && resolveItem(rung, branchPath);
+      if (!branch || branch.type !== "BRANCH") return;
+      branch.branches.push([{ type: "XIC", addr: "I:1/2", sym: "BTN_E3" }]);
+      selectTarget(rIdx, `${branchPath}.${branch.branches.length - 1}`);
+    }
+
+    function addLegFromPalette() {
+      const rung = ladderRungs[selectedRungIdx];
+      if (!rung) return;
+      if (selectedLegPath && resolveList(rung, parsePath(selectedLegPath))) {
+        addLegToBranch(selectedRungIdx, parsePath(selectedLegPath).slice(0, -1).join("."));
+        return;
+      }
+      let lastIdx = -1;
+      rung.conditions.forEach((c, i) => { if (c.type === "BRANCH") lastIdx = i; });
+      if (lastIdx < 0) {
+        setFooter("Aucune branche dans ce barreau : ajoutez d'abord une branche avec BST.");
+        return;
+      }
+      addLegToBranch(selectedRungIdx, String(lastIdx));
+    }
+
+    function deleteBranch(rIdx, branchPath) {
+      const rung = ladderRungs[rIdx];
+      const steps = parsePath(branchPath);
+      const parentSteps = steps.slice(0, -1);
+      const parent = resolveList(rung, parentSteps);
+      if (!parent) return;
+      parent.splice(steps[steps.length - 1], 1);
+      afterRemoval(rung, parentSteps);
+      selectTarget(rIdx, "");
+    }
+
+    function addOutputToSelectedRung(type) {
+      const rung = ladderRungs[selectedRungIdx];
+      if (!rung) return;
+      let item;
+      if (TIMER_TYPES.includes(type)) {
+        // Timer libre : on y inscrit un preset par défaut (2 × 1.0 s)
+        item = { type, addr: firstFreeElement("T4", timersT4.length), param: 2, base: 1.0 };
+        const t = timersT4[elemIdx(item.addr)];
+        t.pre = 2; t.base = 1.0;
+      } else if (type === "CTU") {
+        item = { type, addr: firstFreeElement("C5", countersC5.length), param: 3 };
+        const c = countersC5[elemIdx(item.addr)];
+        c.pre = 3; c.dn = c.acc >= c.pre;
+      } else if (type === "CTD") {
+        // CTD partage en général le compteur d'un CTU : on garde son preset
+        item = { type, addr: "C5:0", param: countersC5[0].pre };
+      } else if (type === "RES") {
+        item = { type, addr: "T4:0" };
+      } else if (type === "MOV") {
+        item = { type, addr: "N7:2", srcB: "", param: 5 };
+      } else if (type === "CLR") {
+        item = { type, addr: "N7:2" };
+      } else {
+        item = { type, addr: "O:0/0", param: 2.0 };
+      }
+      item.sym = type + "_OUT";
+      rung.outputs.push(item);
+      renderLadderRungs();
+    }
+
+    // Premier timer / compteur non utilisé par une instruction du programme
+    function firstFreeElement(prefix, count) {
+      const used = new Set();
+      ladderRungs.forEach((r) => r.outputs.forEach((o) => used.add(o.addr)));
+      for (let i = 0; i < count; i++) {
+        if (!used.has(`${prefix}:${i}`)) return `${prefix}:${i}`;
+      }
+      return `${prefix}:0`;
+    }
+
+    function addNewRung() {
+      ladderRungs.push({
+        comment: `Rung ${String(ladderRungs.length).padStart(4, "0")} : Nouveau barreau Ladder`,
+        conditions: [{ type: "XIC", addr: "I:1/0", sym: "BTN_E1" }],
+        outputs: [{ type: "OTE", addr: "O:0/0", sym: "MOTEUR_M1" }]
+      });
+      selectedRungIdx = ladderRungs.length - 1;
+      selectedLegPath = "";
+      updateSelectionLabel();
+      renderLadderRungs();
+    }
+
+    function deleteSelectedRung() {
+      if (ladderRungs.length <= 1) return;
+      ladderRungs.splice(selectedRungIdx, 1);
+      if (selectedRungIdx >= ladderRungs.length) selectedRungIdx = ladderRungs.length - 1;
+      selectedLegPath = "";
+      updateSelectionLabel();
+      renderLadderRungs();
+    }
+
+    // --- Modale d'édition d'une instruction ---
+    let editingTarget = null;
+    function openEditModal(side, rIdx, eIdx) {
+      const rung = ladderRungs[rIdx];
+      const item = side === "cond" ? resolveItem(rung, eIdx) : rung.outputs[eIdx];
+      if (!item || item.type === "BRANCH") return;
+      editingTarget = { side, rIdx, eIdx, item };
+
+      document.getElementById("editSymInput").value = item.sym || "";
+
+      const typeSel = document.getElementById("editTypeSelect");
+      typeSel.innerHTML = side === "cond" ? `
+          <option value="XIC">—] [— XIC (Contact Normalement Ouvert)</option>
+          <option value="XIO">—]/[— XIO (Contact Normalement Fermé)</option>
+          <option value="ONS">—[ONS]— One Shot (Front Montant, bit = mémoire)</option>
+          <option value="OSR">—[OSR]— One-Shot Rising (Front Montant)</option>
+          <option value="OSF">—[OSF]— One-Shot Falling (Front Descendant)</option>
+          <option value="EQU">[EQU] Equal (A = B)</option>
+          <option value="NEQ">[NEQ] Not Equal (A ≠ B)</option>
+          <option value="GRT">[GRT] Greater Than (A &gt; B)</option>
+          <option value="GEQ">[GEQ] Greater Than or Equal (A ≥ B)</option>
+          <option value="LES">[LES] Less Than (A &lt; B)</option>
+          <option value="LEQ">[LEQ] Less Than or Equal (A ≤ B)</option>
+          <option value="LIM">[LIM] Limit Test (Low ≤ Test ≤ High)</option>
+        ` : `
+          <option value="OTE">—( )— OTE (Bobine Normale)</option>
+          <option value="OTL">—(L)— OTL (Bobine Latch / Maintien Set)</option>
+          <option value="OTU">—(U)— OTU (Bobine Unlatch / Reset)</option>
+          <option value="TON">[TON] Timer On-Delay</option>
+          <option value="TOF">[TOF] Timer Off-Delay</option>
+          <option value="RTO">[RTO] Retentive Timer On</option>
+          <option value="CTU">[CTU] Count Up</option>
+          <option value="CTD">[CTD] Count Down</option>
+          <option value="RES">—(RES)— Reset Timer / Compteur</option>
+          <option value="MOV">[MOV] Move (Source → Dest)</option>
+          <option value="CLR">[CLR] Clear (Dest = 0)</option>
+        `;
+      typeSel.value = item.type;
+      typeSel.onchange = () => configureModalForType(typeSel.value, document.getElementById("editAddrSelect").value);
+
+      // Source B / Source / Low et High : constante ou adresse mot
+      const fillWordSources = (sel) => {
+        sel.innerHTML = '<option value="">Constante (valeur ci-dessous)</option>';
+        ADDRESS_CATALOG.filter((a) => addrKind(a.addr) === "word").forEach((a) => {
+          const opt = document.createElement("option");
+          opt.value = a.addr;
+          opt.textContent = a.label;
+          sel.appendChild(opt);
+        });
+        sel.onchange = () => configureModalForType(typeSel.value, document.getElementById("editAddrSelect").value);
+      };
+      const srcSel = document.getElementById("editSrcBSelect");
+      const src2Sel = document.getElementById("editSrc2Select");
+      fillWordSources(srcSel);
+      fillWordSources(src2Sel);
+      srcSel.value = (item.type === "LIM" ? item.lowSrc : item.srcB) || "";
+      src2Sel.value = item.highSrc || "";
+
+      document.getElementById("editParamInput").value = item.param !== undefined ? item.param : 2;
+      document.getElementById("editParam2Input").value = item.param2 !== undefined ? item.param2 : 700;
+      document.getElementById("editAddrSelect").onchange = () => loadElementPresetIntoModal(typeSel.value);
+      configureModalForType(item.type, item.addr);
+      loadElementPresetIntoModal(item.type);
+      document.getElementById("editModal").style.display = "flex";
+    }
+
+    // Timer / compteur : PRE et base de temps sont lus dans le fichier de données (source unique)
+    function loadElementPresetIntoModal(type) {
+      const addr = document.getElementById("editAddrSelect").value;
+      if (TIMER_TYPES.includes(type)) {
+        const t = timersT4[elemIdx(addr)];
+        if (t) {
+          document.getElementById("editParamInput").value = t.pre;
+          document.getElementById("editBaseSelect").value = String(t.base);
+        }
+      } else if (COUNTER_TYPES.includes(type)) {
+        const c = countersC5[elemIdx(addr)];
+        if (c) document.getElementById("editParamInput").value = c.pre;
+      }
+    }
+
+    // Adresses et champs proposés selon la famille d'instruction
+    function allowedKinds(type) {
+      if (TIMER_TYPES.includes(type)) return ["timer"];
+      if (COUNTER_TYPES.includes(type)) return ["counter"];
+      if (type === "RES") return ["timer", "counter"];
+      if (CMP_TYPES.includes(type) || ["LIM", "MOV", "CLR"].includes(type)) return ["word"];
+      return ["bit"];
+    }
+
+    function configureModalForType(type, currentAddr) {
+      const kinds = allowedKinds(type);
+      const addrSel = document.getElementById("editAddrSelect");
+      addrSel.innerHTML = "";
+      const list = ADDRESS_CATALOG.filter((a) => kinds.includes(addrKind(a.addr)));
+      list.forEach((a) => {
+        const opt = document.createElement("option");
+        opt.value = a.addr;
+        opt.textContent = a.label;
+        addrSel.appendChild(opt);
+      });
+      const prevAddr = addrSel.dataset.prev;
+      addrSel.value = list.some((a) => a.addr === currentAddr) ? currentAddr : (list[0] ? list[0].addr : "");
+      if (prevAddr !== addrSel.value) loadElementPresetIntoModal(type);
+      addrSel.dataset.prev = addrSel.value;
+
+      const isCmp = CMP_TYPES.includes(type);
+      const isLim = type === "LIM";
+      const usesSrcB = isCmp || type === "MOV" || isLim;
+      const srcIsConst = document.getElementById("editSrcBSelect").value === "";
+      const src2IsConst = document.getElementById("editSrc2Select").value === "";
+      const show = (id, on) => { document.getElementById(id).style.display = on ? "flex" : "none"; };
+      const setText = (id, txt) => { document.getElementById(id).textContent = txt; };
+
+      setText("editAddrLabel",
+        isCmp ? "Source A :" : type === "LIM" ? "Test :" : (type === "MOV" || type === "CLR") ? "Destination :"
+          : TIMER_TYPES.includes(type) ? "Timer :" : COUNTER_TYPES.includes(type) ? "Compteur :" : "Adresse Allen-Bradley :");
+      show("editSrcBRow", usesSrcB);
+      setText("editSrcBLabel", isCmp ? "Source B :" : isLim ? "Low (source) :" : "Source :");
+
+      const showParam = TIMER_TYPES.includes(type) || COUNTER_TYPES.includes(type) || (usesSrcB && srcIsConst);
+      show("editParamRow", showParam);
+      setText("editParamLabel",
+        TIMER_TYPES.includes(type) ? "Preset (ticks) :" : COUNTER_TYPES.includes(type) ? "Preset :"
+          : isLim ? "Low :" : isCmp ? "Constante B :" : "Constante source :");
+      show("editSrc2Row", isLim);
+      show("editParam2Row", isLim && src2IsConst);
+      show("editBaseRow", TIMER_TYPES.includes(type));
+    }
+
+    function closeModal() {
+      document.getElementById("editModal").style.display = "none";
+      editingTarget = null;
+    }
+
+    function saveModalChanges() {
+      if (!editingTarget) return;
+      const { item } = editingTarget;
+      item.sym = document.getElementById("editSymInput").value.trim() || item.addr;
+      item.type = document.getElementById("editTypeSelect").value;
+      item.addr = document.getElementById("editAddrSelect").value;
+      item.param = Number(document.getElementById("editParamInput").value);
+      if (CMP_TYPES.includes(item.type) || item.type === "MOV") {
+        item.srcB = document.getElementById("editSrcBSelect").value;
+      } else {
+        delete item.srcB;
+      }
+      if (item.type === "LIM") {
+        item.lowSrc = document.getElementById("editSrcBSelect").value;
+        item.highSrc = document.getElementById("editSrc2Select").value;
+        item.param2 = Number(document.getElementById("editParam2Input").value);
+      } else {
+        delete item.lowSrc;
+        delete item.highSrc;
+      }
+      // Timer / compteur : écriture directe dans le fichier de données (PRE, base de temps)
+      if (TIMER_TYPES.includes(item.type)) {
+        const t = timersT4[elemIdx(item.addr)];
+        item.param = Math.max(0, Math.round(item.param));
+        item.base = Number(document.getElementById("editBaseSelect").value);
+        if (t) { t.pre = item.param; t.base = item.base; t.frac = 0; }
+      } else if (COUNTER_TYPES.includes(item.type)) {
+        const c = countersC5[elemIdx(item.addr)];
+        item.param = Math.round(item.param);
+        if (c) { c.pre = item.param; c.dn = c.acc >= c.pre; }
+      } else {
+        delete item.base;
+      }
+      closeModal();
+      renderLadderRungs();
+    }
+
+    function deleteCurrentElement() {
+      if (!editingTarget) return;
+      const { side, rIdx, eIdx } = editingTarget;
+      const rung = ladderRungs[rIdx];
+      if (side === "cond") {
+        const steps = parsePath(eIdx);
+        const listSteps = steps.slice(0, -1);
+        const list = resolveList(rung, listSteps);
+        const idx = steps[steps.length - 1];
+        if (listSteps.length === 0) {
+          if (list.length > 1) list.splice(idx, 1);
+        } else {
+          // Dans une jambe : la jambe vide disparaît, une branche à 1 jambe redevient série
+          list.splice(idx, 1);
+          afterRemoval(rung, listSteps);
+          selectedLegPath = "";
+          updateSelectionLabel();
+        }
+      } else {
+        const list = rung.outputs;
+        if (list.length > 1) list.splice(eIdx, 1);
+      }
+      closeModal();
+      renderLadderRungs();
+    }
+
+    // =========================================================================
+    // 6. COMMUNICATION WEB SERIAL AVEC LE 30 402 (9600 BAUDS 8N1)
+    // =========================================================================
+    const CMD_ONLY_DIGITAL = 0xC1;
+    const CMD_READ_EX = 0xC5;
+    const CMD_READ_EY = 0xC9;
+
+    let port = null, reader = null, writer = null;
+    let isSerialConnected = false, isPolling = false, toggleAnalog = false;
+
+    function buildMotorByteFromO0() {
+      // Pour chaque moteur M1..M4 : O:0/(2m) = Droite (2), O:0/(2m+1) = Gauche (1)
+      let byte = 0;
+      for (let m = 0; m < 4; m++) {
+        const right = outputsO0[m * 2];
+        const left = outputsO0[m * 2 + 1];
+        let code = 0;
+        if (right && !left) code = 2;
+        else if (left && !right) code = 1;
+        else if (right && left) code = 3;
+        byte |= (code << (m * 2));
+      }
+      return byte;
+    }
+
+    async function toggleSerialConnection() {
+      if (isSerialConnected) await disconnectSerial();
+      else await connectSerial();
+    }
+
+    async function connectSerial() {
+      if (!("serial" in navigator)) {
+        alert("Utilisez Google Chrome ou Microsoft Edge pour connecter le câble USB-Série en Web Serial.");
+        return;
+      }
+      try {
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 9600, dataBits: 8, stopBits: 1, parity: "none", flowControl: "none" });
+        writer = port.writable.getWriter();
+        reader = port.readable.getReader();
+        isSerialConnected = true;
+        document.getElementById("serialBox").textContent = "ONLINE 30402";
+        document.getElementById("serialBox").className = "rs-box serial-ok";
+        document.getElementById("btnConnect").textContent = "🔌 Déconnecter";
+        startSerialPolling();
+      } catch (err) {
+        if (err.name !== "NotFoundError") alert("Erreur port COM : " + err.message);
+        await disconnectSerial();
+      }
+    }
+
+    async function disconnectSerial() {
+      isPolling = false;
+      try { if (writer) { await writer.write(new Uint8Array([CMD_ONLY_DIGITAL, 0x00])); writer.releaseLock(); } } catch (_) {}
+      try { if (reader) { await reader.cancel(); reader.releaseLock(); } } catch (_) {}
+      try { if (port) await port.close(); } catch (_) {}
+      writer = null; reader = null; port = null;
+      isSerialConnected = false;
+      for (let i = 0; i < 8; i++) hwInputsI1[i] = false;
+      document.getElementById("serialBox").textContent = "SIMULATION";
+      document.getElementById("serialBox").className = "rs-box";
+      document.getElementById("btnConnect").textContent = "🔌 Connecter COM";
+    }
+
+    async function readBytesWithTimeout(expectedCount, timeoutMs = 150) {
+      const buffer = new Uint8Array(expectedCount);
+      let offset = 0;
+      const start = performance.now();
+      while (offset < expectedCount) {
+        if (performance.now() - start > timeoutMs) return null;
+        const timeoutPromise = new Promise((r) => setTimeout(() => r({ timeout: true }), timeoutMs));
+        const res = await Promise.race([reader.read(), timeoutPromise]);
+        if (res.timeout || res.done) return null;
+        if (res.value) {
+          for (let i = 0; i < res.value.length && offset < expectedCount; i++) {
+            buffer[offset++] = res.value[i];
+          }
+        }
+      }
+      return buffer;
+    }
+
+    async function startSerialPolling() {
+      if (isPolling) return;
+      isPolling = true;
+      while (isPolling && isSerialConnected && writer && reader) {
+        try {
+          const chIdx = toggleAnalog ? 0 : 1;
+          toggleAnalog = !toggleAnalog;
+          const cmd = chIdx === 0 ? CMD_READ_EX : CMD_READ_EY;
+          await writer.write(new Uint8Array([cmd, buildMotorByteFromO0()]));
+          const resp = await readBytesWithTimeout(3, 150);
+          if (resp && resp.length === 3) {
+            for (let i = 0; i < 8; i++) {
+              hwInputsI1[i] = Boolean(resp[0] & (1 << i));
+            }
+            analogN7[chIdx] = (resp[1] << 8) | resp[2];
+            document.getElementById(chIdx === 0 ? "exRange" : "eyRange").value = analogN7[chIdx];
+          }
+        } catch (err) {
+          if (err.name === "NetworkError" || err.name === "InvalidStateError") {
+            await disconnectSerial();
+            break;
+          }
+        }
+        await new Promise((r) => setTimeout(r, 45));
+      }
+    }
+
+    // =========================================================================
+    // 7. PALETTE D'INSTRUCTIONS PAR ONGLETS (familles RSLogix 500)
+    // =========================================================================
+    const C = (t) => () => addConditionToSelectedRung(t);
+    const O = (t) => () => addOutputToSelectedRung(t);
+    const PALETTE_INSTR = {
+      BST: { label: "—⊐ BST", title: "Branch Start : insère une branche parallèle (OU logique) à 2 jambes", run: () => addBranchToSelectedTarget() },
+      NXB: { label: "⊐ NXB", title: "Next Branch : ajoute une jambe à la branche sélectionnée", run: () => addLegFromPalette() },
+      XIC: { label: "—] [— XIC", title: "Examine If Closed : vrai si le bit est à 1 (contact NO)", run: C("XIC") },
+      XIO: { label: "—]/[— XIO", title: "Examine If Open : vrai si le bit est à 0 (contact NF)", run: C("XIO") },
+      ONS: { label: "—[ONS]—", title: "One Shot : laisse passer un seul scan sur front montant (le bit adressé sert de mémoire)", run: C("ONS") },
+      OSR: { label: "—[OSR]—", title: "One-Shot Rising : impulsion sur front montant", run: C("OSR") },
+      OSF: { label: "—[OSF]—", title: "One-Shot Falling : impulsion sur front descendant", run: C("OSF") },
+      OTE: { label: "—( )— OTE", title: "Output Energize : bit à 1 tant que le barreau est vrai", run: O("OTE") },
+      OTL: { label: "—(L)— OTL", title: "Output Latch : verrouille le bit à 1", run: O("OTL") },
+      OTU: { label: "—(U)— OTU", title: "Output Unlatch : remet le bit à 0", run: O("OTU") },
+      TON: { label: "—[TON]—", title: "Timer On-Delay : DN = 1 après PRE secondes de barreau vrai ; RAZ quand le barreau est faux", run: O("TON") },
+      TOF: { label: "—[TOF]—", title: "Timer Off-Delay : DN = 1 dès que le barreau est vrai, retombe PRE secondes après qu'il devient faux", run: O("TOF") },
+      RTO: { label: "—[RTO]—", title: "Retentive Timer On : ACC conservé quand le barreau est faux ; RAZ par RES", run: O("RTO") },
+      CTU: { label: "—[CTU]—", title: "Count Up : +1 à chaque front montant ; DN si ACC ≥ PRE", run: O("CTU") },
+      CTD: { label: "—[CTD]—", title: "Count Down : −1 à chaque front montant (même adresse C5 que le CTU associé)", run: O("CTD") },
+      RES: { label: "—(RES)—", title: "Reset : remet à zéro ACC et les bits d'un timer ou d'un compteur", run: O("RES") },
+      EQU: { label: "—[EQU =]—", title: "Equal : vrai si A = B", run: C("EQU") },
+      NEQ: { label: "—[NEQ ≠]—", title: "Not Equal : vrai si A ≠ B", run: C("NEQ") },
+      GRT: { label: "—[GRT >]—", title: "Greater Than : vrai si A > B", run: C("GRT") },
+      GEQ: { label: "—[GEQ ≥]—", title: "Greater Than or Equal : vrai si A ≥ B", run: C("GEQ") },
+      LES: { label: "—[LES <]—", title: "Less Than : vrai si A < B", run: C("LES") },
+      LEQ: { label: "—[LEQ ≤]—", title: "Less Than or Equal : vrai si A ≤ B", run: C("LEQ") },
+      LIM: { label: "—[LIM]—", title: "Limit Test : vrai si Low ≤ Test ≤ High", run: C("LIM") },
+      MOV: { label: "—[MOV]—", title: "Move : copie la Source (constante ou adresse) dans la Destination", run: O("MOV") },
+      CLR: { label: "—[CLR]—", title: "Clear : met la Destination à 0", run: O("CLR") }
+    };
+
+    // "|" = séparateur visuel
+    const PALETTE_TABS = [
+      { name: "User",          items: ["BST", "NXB", "|", "XIC", "XIO", "|", "OTE", "OTL", "OTU"] },
+      { name: "Bit",           items: ["XIC", "XIO", "|", "OTE", "OTL", "OTU", "|", "ONS", "OSR", "OSF"] },
+      { name: "Branch",        items: ["BST", "NXB"] },
+      { name: "Timer/Counter", items: ["TON", "TOF", "RTO", "|", "CTU", "CTD", "|", "RES"] },
+      { name: "Compare",       items: ["EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ", "|", "LIM"] },
+      { name: "Move/Logical",  items: ["MOV", "CLR"] }
+    ];
+    let activePaletteTab = "User";
+
+    function renderPaletteTab() {
+      const btnZone = document.getElementById("paletteTabButtons");
+      btnZone.innerHTML = "";
+      const tab = PALETTE_TABS.find((t) => t.name === activePaletteTab) || PALETTE_TABS[0];
+      tab.items.forEach((key) => {
+        if (key === "|") {
+          const sep = document.createElement("span");
+          sep.style.cssText = "border-left:2px groove #fff; margin:0 2px;";
+          btnZone.appendChild(sep);
+          return;
+        }
+        const def = PALETTE_INSTR[key];
+        const btn = document.createElement("button");
+        btn.className = "win-btn";
+        btn.textContent = def.label;
+        btn.title = def.title;
+        btn.onclick = def.run;
+        btnZone.appendChild(btn);
+      });
+
+      const tabZone = document.getElementById("paletteTabs");
+      tabZone.innerHTML = "";
+      PALETTE_TABS.forEach((t) => {
+        const tabEl = document.createElement("div");
+        tabEl.className = "palette-tab" + (t.name === tab.name ? " active" : "");
+        tabEl.textContent = t.name;
+        tabEl.dataset.text = t.name;
+        tabEl.onclick = () => { activePaletteTab = t.name; renderPaletteTab(); };
+        tabZone.appendChild(tabEl);
+      });
+    }
+
+    // Initialisation au démarrage
+    renderPaletteTab();
+    initDataTreeUI();
+    loadPreset("osr_toggle");
+  </script>
+</body>
+</html>

@@ -1,0 +1,836 @@
+/* ============================================================================
+ * CODESYS Educatif v2.3 — Look Rétro Windows Classic / CODESYS v2
+ * ============================================================================ */
+* { box-sizing: border-box; }
+
+:root {
+  --win-face: #d4d0c8;
+  --win-light: #ffffff;
+  --win-hi: #f4f1ea;
+  --win-shadow: #808080;
+  --win-dark: #404040;
+  --win-title-l: #0a246a;
+  --win-title-r: #a6caf0;
+  --win-sel-bg: #0a246a;
+  --win-sel-fg: #ffffff;
+  --mono: "Consolas", "Courier New", monospace;
+}
+
+body {
+  margin: 0;
+  font-family: "Tahoma", "MS Sans Serif", "Segoe UI", sans-serif;
+  font-size: 12px;
+  background: var(--win-face);
+  color: #000000;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* --- Fenêtre principale & Barre de titre Windows 2000 --- */
+.win-titlebar {
+  background: linear-gradient(90deg, var(--win-title-l) 0%, var(--win-title-r) 100%);
+  color: #ffffff;
+  font-weight: bold;
+  padding: 4px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  user-select: none;
+  flex-shrink: 0;
+}
+.win-titlebar-left { display: flex; align-items: center; gap: 7px; }
+.win-titlebar-right { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+
+.win-menubar {
+  background: var(--win-face);
+  border-bottom: 1px solid var(--win-shadow);
+  padding: 2px 6px;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  user-select: none;
+  flex-shrink: 0;
+}
+.menu-item {
+  padding: 2px 7px;
+  cursor: pointer;
+  position: relative;
+}
+.menu-item:hover { background: var(--win-sel-bg); color: var(--win-sel-fg); }
+
+/* --- Barre d'outils rétro 3D --- */
+.win-toolbar {
+  background: var(--win-face);
+  border-top: 1px solid var(--win-light);
+  border-bottom: 2px groove var(--win-light);
+  padding: 4px 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.tb-sep {
+  width: 2px;
+  height: 22px;
+  border-left: 1px solid var(--win-shadow);
+  border-right: 1px solid var(--win-light);
+  margin: 0 2px;
+}
+
+.win-btn, .win-btn-sm, select.win-select {
+  font-family: inherit;
+  font-size: 11.5px;
+  background: var(--win-face);
+  color: #000000;
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-dark);
+  border-bottom: 2px solid var(--win-dark);
+  padding: 3px 8px;
+  cursor: pointer;
+  user-select: none;
+}
+.win-btn-sm { padding: 2px 6px; font-size: 11px; }
+.win-btn:active, .win-btn-sm:active, .win-btn.active {
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  background: #c6c1b8;
+}
+.win-btn:disabled { color: #777; cursor: default; }
+select.win-select {
+  background: #ffffff;
+  border: 2px inset var(--win-light);
+  padding: 2px 4px;
+}
+
+.btn-run-active { background: #15803d !important; color: #ffffff !important; font-weight: bold; }
+.btn-stop-hl { color: #991b1b; font-weight: bold; }
+.btn-serial-on { background: #0f766e !important; color: #ffffff !important; font-weight: bold; }
+.btn-active-warn { background: #fde047 !important; font-weight: bold; }
+.btn-active-ok { background: #86efac !important; font-weight: bold; }
+
+/* --- Cadre MDI Workspace (3 colonnes) --- */
+.mdi-workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 225px 1fr 346px;
+  gap: 5px;
+  padding: 5px;
+  background: #808080;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* --- Sous-fenêtres MDI style CODESYS v2 --- */
+.mdi-win {
+  background: var(--win-face);
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-dark);
+  border-bottom: 2px solid var(--win-dark);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+.mdi-title {
+  background: linear-gradient(90deg, #0a246a 0%, #5b89c8 100%);
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 11.5px;
+  padding: 3px 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  user-select: none;
+  flex-shrink: 0;
+}
+.mdi-title > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.mdi-title.inactive {
+  background: linear-gradient(90deg, #64748b 0%, #94a3b8 100%);
+}
+.mdi-title-btns { display: flex; gap: 3px; align-items: center; }
+.mdi-mini-btn {
+  background: var(--win-face);
+  color: #000;
+  border: 1px outset #fff;
+  font-size: 10px;
+  padding: 0 5px;
+  line-height: 15px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.mdi-mini-btn:active { border-style: inset; }
+
+/* --- Colonne Gauche : Organisateur d'objets (POU Tree) --- */
+.pou-toolbar {
+  padding: 4px;
+  border-bottom: 1px solid var(--win-shadow);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.pou-tree {
+  flex: 1;
+  background: #ffffff;
+  border: 2px inset var(--win-light);
+  margin: 4px;
+  padding: 4px;
+  overflow-y: auto;
+  user-select: none;
+}
+.tree-group {
+  font-weight: bold;
+  color: #334155;
+  margin-top: 6px;
+  margin-bottom: 2px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tree-item {
+  padding: 2px 5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  border: 1px solid transparent;
+  font-size: 11.5px;
+}
+.tree-item:hover { background: #e2e8f0; }
+.tree-item.selected {
+  background: var(--win-sel-bg);
+  color: var(--win-sel-fg);
+}
+.tree-item.child { padding-left: 20px; font-size: 11px; }
+.tree-badge {
+  font-size: 9.5px;
+  font-family: var(--mono);
+  padding: 0 3px;
+  background: #e2e8f0;
+  color: #0f172a;
+  border: 1px solid #94a3b8;
+}
+.tree-item.selected .tree-badge { background: #1e40af; color: #fff; border-color: #93c5fd; }
+
+.level-hint-box {
+  margin: 0 4px 4px 4px;
+  padding: 5px 6px;
+  background: #ffffe1;
+  border: 1px solid #808080;
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+/* --- Colonne Centrale : Éditeur Double Panneau + Console/Watch --- */
+.center-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 0;
+  overflow: hidden;
+}
+.editor-win { flex: 1; min-height: 0; }
+.bottom-win { height: 175px; flex-shrink: 0; }
+
+.editor-header-bar {
+  background: var(--win-face);
+  border-bottom: 1px solid var(--win-shadow);
+  padding: 3px 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.snippet-bar {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.snippet-btn {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 1px 5px;
+  background: #f8fafc;
+  border: 1px outset #fff;
+  cursor: pointer;
+}
+.snippet-btn:hover { background: #dbeafe; }
+
+/* Panneaux Déclaration (haut) + Implémentation (bas) */
+.split-editor {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 4px;
+  gap: 4px;
+}
+.pane-decl {
+  height: 36%;
+  min-height: 95px;
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+.pane-code {
+  flex: 1;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+}
+.pane-subtabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 2px;
+}
+.win-tab {
+  padding: 2px 9px;
+  font-size: 11px;
+  background: #c4c0b8;
+  border: 2px outset #fff;
+  border-bottom: none;
+  cursor: pointer;
+  user-select: none;
+}
+.win-tab.active {
+  background: #ffffff;
+  font-weight: bold;
+  position: relative;
+  top: 1px;
+}
+
+/* Éditeur de code avec coloration syntaxique superposée */
+.code-box {
+  flex: 1;
+  position: relative;
+  display: flex;
+  background: #ffffff;
+  border: 2px inset var(--win-light);
+  overflow: hidden;
+  min-height: 0;
+}
+.line-gutter {
+  width: 34px;
+  background: #ece9d8;
+  border-right: 1px solid #c0bcb4;
+  color: #64748b;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 18px;
+  padding: 5px 4px;
+  text-align: right;
+  white-space: pre;
+  user-select: none;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.code-stage {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+}
+.code-highlight, .code-textarea {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 5px 7px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 18px;
+  tab-size: 2;
+  white-space: pre;
+  word-wrap: normal;
+  overflow: auto;
+  border: 0;
+  outline: none;
+}
+.code-highlight {
+  pointer-events: none;
+  color: #000000;
+  background: #ffffff;
+  z-index: 1;
+}
+.code-textarea {
+  background: transparent;
+  color: transparent;
+  caret-color: #000000;
+  resize: none;
+  z-index: 2;
+}
+.code-textarea::selection { background: rgba(10, 36, 106, 0.25); }
+
+/* Couleurs syntaxiques authentiques CODESYS */
+.st-kw { color: #0000cc; font-weight: bold; }
+.st-type { color: #0e7490; font-weight: bold; }
+.st-cmt { color: #008000; font-style: italic; }
+.st-num { color: #9333ea; }
+.st-time { color: #b45309; font-weight: bold; }
+.st-str { color: #be123c; }
+.st-io { color: #0369a1; font-weight: bold; }
+
+/* Colonne Online Monitoring à droite des déclarations */
+.online-decl-box {
+  width: 220px;
+  background: #f8fafc;
+  border: 2px inset var(--win-light);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.online-decl-title {
+  background: #e2e8f0;
+  border-bottom: 1px solid #94a3b8;
+  padding: 2px 6px;
+  font-size: 10.5px;
+  font-weight: bold;
+  color: #1e293b;
+}
+.online-decl-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 3px 5px;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.od-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  border-bottom: 1px dotted #cbd5e1;
+  padding: 1px 0;
+}
+.od-name { color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.od-val { font-weight: bold; color: #0f766e; white-space: nowrap; }
+.od-val.v-true { color: #15803d; background: #dcfce7; padding: 0 3px; }
+.od-val.v-false { color: #64748b; }
+
+/* Panneau Bas : Messages Compilateur & Watch */
+.bottom-tabs {
+  display: flex;
+  background: var(--win-face);
+  border-bottom: 1px solid var(--win-shadow);
+  padding: 2px 4px 0 4px;
+  gap: 3px;
+}
+.bottom-body {
+  flex: 1;
+  background: #ffffff;
+  border: 2px inset var(--win-light);
+  margin: 4px;
+  overflow-y: auto;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  padding: 4px 6px;
+}
+.msg-ok { color: #15803d; font-weight: bold; }
+.msg-err { color: #b91c1c; cursor: pointer; padding: 2px 3px; }
+.msg-err:hover { background: #fee2e2; text-decoration: underline; }
+.msg-info { color: #334155; }
+
+.watch-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.watch-table th {
+  background: var(--win-face);
+  border: 1px outset #fff;
+  text-align: left;
+  padding: 2px 5px;
+  position: sticky;
+  top: 0;
+}
+.watch-table td { border-bottom: 1px solid #e2e8f0; padding: 2px 5px; }
+.watch-val-true { color: #15803d; font-weight: bold; background: #dcfce7; }
+.watch-val-false { color: #64748b; }
+
+/* --- Colonne Droite : PLC_Visu (HMI) + Maquette Virtuelle / Bornier --- */
+.right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 0;
+  overflow: hidden;
+}
+.hmi-win { flex: 0 0 auto; }
+.sim-win { flex: 1; min-height: 0; }
+
+/* Fenêtre PLC_Visu (identique au look de la capture CODESYS v2) */
+.hmi-canvas {
+  position: relative;
+  width: 100%;
+  height: 254px;
+  background: #ffffff;
+  border: 2px inset var(--win-light);
+  margin: 4px;
+  width: calc(100% - 8px);
+  overflow: hidden;
+  user-select: none;
+}
+.hmi-canvas.hmi-edit-mode {
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+.hmi-widget {
+  position: absolute;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.hmi-edit-mode .hmi-widget {
+  cursor: move;
+  outline: 1px dashed #64748b;
+}
+.hmi-edit-mode .hmi-widget.selected {
+  outline: 2px solid #0a246a;
+  background: rgba(10, 36, 106, 0.06);
+  z-index: 10;
+}
+
+.hmi-gauge-svg { width: 100%; height: 100%; display: block; }
+.hmi-alarm-box {
+  width: 100%;
+  height: 100%;
+  background: #9ca3af;
+  color: #f1f5f9;
+  font-weight: bold;
+  font-size: 13px;
+  letter-spacing: 0.6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px inset #ffffff;
+  border-radius: 3px;
+  text-align: center;
+  padding: 2px 4px;
+}
+.hmi-alarm-box.active {
+  background: #dc2626;
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(220, 38, 38, 0.65);
+}
+.hmi-lamp-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #94a3b8;
+  border: 2px inset #cbd5e1;
+}
+.hmi-lamp-circle.on { background: #22c55e; }
+.hmi-lamp-label { font-size: 11px; font-weight: bold; margin-top: 3px; color: #111; }
+.hmi-tiny-label { font-size: 10px; font-weight: bold; color: #1e293b; margin-top: 2px; text-align: center; }
+
+/* Interrupteur à bascule industriel (identique capture CODESYS v2) */
+.hmi-rocker {
+  width: 42px;
+  height: 74px;
+  background: #94a3b8;
+  border: 3px outset #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  padding: 2px;
+  box-shadow: inset 0 0 0 1px #475569;
+}
+.hmi-rocker-top, .hmi-rocker-bot {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hmi-rocker.off .hmi-rocker-top { background: linear-gradient(180deg, #64748b, #94a3b8); }
+.hmi-rocker.off .hmi-rocker-bot { background: linear-gradient(180deg, #cbd5e1, #e2e8f0); border-top: 2px solid #475569; }
+.hmi-rocker.on .hmi-rocker-top { background: linear-gradient(180deg, #e2e8f0, #cbd5e1); border-bottom: 2px solid #475569; }
+.hmi-rocker.on .hmi-rocker-bot { background: linear-gradient(180deg, #94a3b8, #64748b); }
+.hmi-rocker-led { width: 22px; height: 6px; border-radius: 1px; display: block; }
+.hmi-rocker-led.red { background: #dc2626; box-shadow: 0 0 4px #ef4444; }
+.hmi-rocker-led.green { background: #16a34a; box-shadow: 0 0 4px #22c55e; }
+
+/* Bargraphe vertical */
+.hmi-bargraph-wrap { display: flex; align-items: stretch; gap: 3px; height: 96px; }
+.hmi-bargraph-tube {
+  position: relative;
+  width: 20px;
+  height: 100%;
+  background: #e2e8f0;
+  border: 2px inset #fff;
+  overflow: hidden;
+}
+.hmi-bargraph-green { position: absolute; left: 0; right: 0; bottom: 0; background: #2e9e2e; }
+.hmi-bargraph-red { position: absolute; left: 0; right: 0; background: #dc2626; }
+.hmi-bargraph-mark { position: absolute; left: 0; right: 0; height: 1px; background: #000; }
+.hmi-bargraph-ticks {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 8.5px;
+  color: #334155;
+}
+
+/* Bouton Windows OK */
+.hmi-win-btn {
+  width: 100%;
+  height: 100%;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: bold;
+  background: var(--win-face);
+  border-top: 2px solid #fff;
+  border-left: 2px solid #fff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  cursor: pointer;
+}
+.hmi-win-btn.active {
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  background: #bfdbfe;
+}
+
+/* Curseur vertical ▲/▼ */
+.hmi-slider-box {
+  width: 24px;
+  height: 98px;
+  background: #ece9d8;
+  border: 1px solid #808080;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hmi-scroll-arrow {
+  width: 22px;
+  height: 15px;
+  font-size: 8.5px;
+  padding: 0;
+  background: var(--win-face);
+  border: 1px outset #fff;
+  cursor: pointer;
+}
+.hmi-slider-track {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.hmi-vrange {
+  width: 62px;
+  transform: rotate(-90deg);
+  margin: 0;
+  cursor: pointer;
+}
+
+/* Afficheur numérique LCD */
+.hmi-value-box {
+  width: 100%;
+  height: 100%;
+  background: var(--win-face);
+  border: 2px groove #fff;
+  padding: 2px 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.hmi-value-lbl { font-size: 9.5px; font-weight: bold; color: #334155; }
+.hmi-value-lcd {
+  background: #0f172a;
+  color: #4ade80;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: bold;
+  text-align: right;
+  padding: 1px 5px;
+  border: 1px inset #fff;
+}
+
+/* Panneau d'édition HMI */
+.hmi-props {
+  background: #ece9d8;
+  border-top: 1px solid #808080;
+  padding: 5px;
+  font-size: 11px;
+  max-height: 155px;
+  overflow-y: auto;
+}
+.hmi-edit-title { font-weight: bold; margin-bottom: 3px; }
+.hmi-palette-row { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 5px; }
+.hmi-hint { color: #475569; font-style: italic; font-size: 10.5px; }
+.hmi-prop-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.hmi-prop-grid label { display: flex; flex-direction: column; font-size: 10.5px; font-weight: bold; }
+.hmi-prop-grid input { font-size: 11px; padding: 1px 3px; border: 1px inset #fff; }
+.hmi-prop-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+.btn-del-w { color: #b91c1c; font-weight: bold; }
+
+/* --- Maquette Virtuelle & Bornier 30 402 --- */
+.sim-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.vm-selector-bar {
+  display: flex;
+  width: 100%;
+}
+.vm-selector-bar select {
+  width: 100%;
+  max-width: 100%;
+  font-size: 11px;
+}
+.vm-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 2px inset var(--win-light);
+  background: #fff;
+}
+.vm-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.io-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+}
+.io-btn {
+  padding: 4px 2px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: bold;
+  text-align: center;
+  background: var(--win-face);
+  border: 2px outset #fff;
+  cursor: pointer;
+}
+.io-btn.on { background: #22c55e; color: #fff; border-style: inset; }
+
+.io-motor-row {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 3px;
+  font-size: 11px;
+}
+.io-motor-pill {
+  padding: 2px 6px;
+  border: 1px inset #fff;
+  background: #ffffff;
+  font-family: var(--mono);
+  font-weight: bold;
+}
+.io-motor-pill.m-right { background: #dcfce7; color: #15803d; }
+.io-motor-pill.m-left { background: #dbeafe; color: #1d4ed8; }
+.io-motor-pill.m-brake { background: #fef3c7; color: #b45309; }
+
+.spy-strip {
+  background: #0f172a;
+  color: #38bdf8;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 4px 6px;
+  border: 2px inset #fff;
+}
+
+/* --- Barre d'état Windows en bas --- */
+.win-statusbar {
+  background: var(--win-face);
+  border-top: 1px solid var(--win-light);
+  padding: 2px 5px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 11px;
+  flex-shrink: 0;
+  user-select: none;
+}
+.sb-cell {
+  border: 1px inset var(--win-light);
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+.sb-cell.grow { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.sb-run { background: #15803d; color: #fff; font-weight: bold; }
+.sb-stop { background: #991b1b; color: #fff; font-weight: bold; }
+.sb-sim { background: #1d4ed8; color: #fff; font-weight: bold; }
+.sb-online { background: #0f766e; color: #fff; font-weight: bold; }
+
+/* --- Modale rétro Windows (Aide & Création POU) --- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.42);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+.modal-backdrop.open { display: flex; }
+.modal-win {
+  width: 560px;
+  max-width: 94vw;
+  max-height: 86vh;
+  background: var(--win-face);
+  border: 2px outset #fff;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+}
+.modal-body {
+  padding: 10px 12px;
+  overflow-y: auto;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.modal-body pre {
+  background: #ffffff;
+  border: 1px inset #fff;
+  padding: 6px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  overflow-x: auto;
+}
+.modal-footer {
+  padding: 6px 10px;
+  border-top: 1px solid #808080;
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.form-row { margin-bottom: 8px; display: flex; flex-direction: column; gap: 3px; }
+.form-row label { font-weight: bold; font-size: 11.5px; }
+.form-row input, .form-row select {
+  padding: 3px 5px;
+  border: 2px inset #fff;
+  font-family: inherit;
+  font-size: 12px;
+}

@@ -8,9 +8,14 @@
 
 | Fichier | Description |
 | :--- | :--- |
-| [`ft30402_turbowarp.js`](./ft30402_turbowarp.js) | **Extension Scratch / TurboWarp** autonome (Web Serial) avec **Modules Mécatroniques combinés** et **Blocs GRAFCET**. |
-| [`grafcet_studio_30402.html`](./grafcet_studio_30402.html) | **Studio GRAFCET / SFC Web (CEI 61131-3)** : éditeur et superviseur d'automate séquentiel en temps réel dans le navigateur (Web Serial + Mode Simulation). |
-| [`ladder_studio_30402.html`](./ladder_studio_30402.html) | **🪜 Studio Ladder RSLogix 500 Pro (SLC 500 / Allen-Bradley)** : émulateur d'automate à contacts (`] [`, `]/[`, `[OSR]`, `( )`, `(L)`, `(U)`, `TON`, `CTU`) connecté en direct au `30 402` ! |
+| [`ft30402_turbowarp.js`](./ft30402_turbowarp.js) | **Extension Scratch / TurboWarp** autonome (Web Serial + **Passerelle WebSocket SCADA** bidirectionnelle + **Bibliothèque flottante de 16 objets industriels SVG**) avec **Modules Mécatroniques combinés** et **Blocs GRAFCET**. |
+| [`scratch_library/`](./scratch_library/README.md) | **🎨 Pack d'Objets Industriels Scratch / TurboWarp** : **16 sprites `.sprite3`**, **54 costumes SVG** multi-états (Cuve, Pompe, Vanne, Convoyeur, Barrière, Ascenseur, Vérin, Voyant...) et le projet boîte à outils [`kit_industriel_30402.sb3`](./scratch_library/kit_industriel_30402.sb3). |
+| [`codesys_studio_30402.html`](./codesys_studio_30402.html) | **🖥️ Studio CODESYS Educatif v2.3 (ST & POO — CEI 61131-3)** : compilateur Structured Text, POO, mini-HMI `PLC_Visu`, maquettes SVG (Web Serial + Serveur SCADA). |
+| [`fbd_studio_30402.html`](./fbd_studio_30402.html) | **🧩 Studio FBD / Logigramme & PID (CEI 61131-3)** : éditeur graphique de blocs câblés (`AND`, `SR/RS`, `TON/CTU`, `HYST`, `MOV_AVG`, **`PID`**), animation de flux et générateur de code ST (Web Serial + Serveur SCADA). |
+| [`grafcet_studio_30402.html`](./grafcet_studio_30402.html) | **Studio GRAFCET / SFC Web (CEI 61131-3)** : éditeur et superviseur d'automate séquentiel en temps réel dans le navigateur (Web Serial + Serveur SCADA + Mode Simulation). |
+| [`ladder_studio_30402.html`](./ladder_studio_30402.html) | **🪜 Studio Ladder RSLogix 500 Pro (SLC 500 / Allen-Bradley)** : émulateur d'automate à contacts (symboles SVG à fil continu, palette à 6 onglets, fenêtre **Data File** `O0/I1/B3/T4/C5/N7` avec Radix binaire/déc/hex & forçages, poussage de mots entiers `MOV → O:0`, vérificateur d'intégrité, Export/Import `.rss.json` et 7 programmes démo + projet vierge), connecté au `30 402` ou au Serveur SCADA ! |
+| [`lancer_scada.py`](./lancer_scada.py) / [`scada_server/`](./scada_server/server.py) | **🏭 Serveur SCADA ISA-101, Éditeur FT-View & Passerelle Temps Réel** : supervision sombre multi-vues, **éditeur de synoptiques SVG industriel FT-View** (22 composants Process & Mécatronique, tuyaux orthogonaux, popups Trend/Faceplate, thèmes ISA-101 / Moderne / Rétro RSView 98), alarmes **ISA-18.2**, historien **SQLite** + oscilloscope Δt, matrice **GEMMA**, forçage E/S, recettes et serveur **Modbus TCP** intégré. |
+| [`mcp_server/ft30402_mcp.py`](./mcp_server/ft30402_mcp.py) | **🤖 Serveur MCP (Model Context Protocol — Industrie 5.0)** : connecte un agent IA au SCADA (diagnostic, pilotage moteur borné en sécurité, tests HIL) et aux moteurs CEI 61131-3 (compilation ST & validation FBD). Voir [`mcp_server/README_MCP.md`](./mcp_server/README_MCP.md). |
 | [`ft30402.py`](./ft30402.py) | **Bibliothèque Python** avec thread d'arrière-plan intégré et commandes en français pour **Thonny**. |
 | [`exemple_thonny.py`](./exemple_thonny.py) | Script de démarrage rapide pour Thonny (commutateur télérupteur `E1` → LED en `M2`). |
 | [`exemples/tableau_de_bord_30402.sb3`](./exemples/tableau_de_bord_30402.sb3) | **Projet TurboWarp `.sb3` clé en main** avec tableau de bord graphique IHM, voyant `E1` et jauges temps réel. |
@@ -22,6 +27,7 @@
 | [`exemples/06_regulation_plotter_thonny.py`](./exemples/06_regulation_plotter_thonny.py) | **Régulation en boucle fermée & Serial Plotter** : asservissement 3-points, thermostat à hystérésis et tracé de courbes temps réel dans Thonny. |
 | [`exemples/07_jumeau_numerique_predictif.py`](./exemples/07_jumeau_numerique_predictif.py) | **🔮 Game Changer Industrie 4.0 : Jumeau Numérique & Maintenance Prédictive** (apprentissage automatique des temps de trajet, détection de friction et arrêt anti-casse). |
 | [`exemples/08_capteur_ia_decisions_api.py`](./exemples/08_capteur_ia_decisions_api.py) | **⚡ Gouvernance IA Temps Réel (`gemini-decision-1`)** : utilise la *Gemini Decisions API* (`noul` Yes/No & `score`, 150–250 ms, 0 output token) comme garde-fou et routeur cyber-physique. |
+| [`docs/GUIDE_FTVIEW_SCADA.md`](./docs/GUIDE_FTVIEW_SCADA.md) | **Guide FT-View, Bus SCADA & Pont TurboWarp** (éditeur de synoptiques, tuyaux orthogonaux, tags `TW.*` et bibliothèque Scratch). |
 | [`docs/CATALOGUE_PROJETS_30402.md`](./docs/CATALOGUE_PROJETS_30402.md) | **Répertoire de 8 Projets Calibrés pour le `30 402`** (avec plans de câblage complets des E/S et astuces d'ingénierie). |
 | [`docs/FICHE_MEMO_ATELIER.md`](./docs/FICHE_MEMO_ATELIER.md) | **Fiche Mémo Recto-Verso CoderDojo** (et sa version prête à imprimer [`docs/fiche_memo_imprimable.html`](./docs/fiche_memo_imprimable.html)). |
 
@@ -241,7 +247,49 @@ while True:
 
 ---
 
-## 🎓 6. Ressources & Pistes Pédagogiques pour un Atelier CoderDojo
+## 🏭 6. Mode 3 : Serveur SCADA ISA-101, Éditeur FT-View & Studios CEI 61131-3
+
+Pour aller jusqu'à une **architecture complète d'automatisme industriel** (Automate ↔ Supervision SCADA ↔ IA MCP), lancez le serveur temps réel :
+
+```bash
+pip install -r requirements.txt
+python lancer_scada.py
+```
+
+Ouvrez ensuite **`http://127.0.0.1:8402`** dans votre navigateur *(et utilisez `--com COM20` pour le boîtier physique, `--modbus` pour activer Modbus TCP `:5020`, ou `--host 0.0.0.0` pour accéder au SCADA depuis une tablette)*.
+
+```mermaid
+flowchart LR
+    TW["🐱 TurboWarp / Scratch<br/>(WebSocket + 16 Sprites SVG)"] <--> BUS
+    PLC["🧩 Studios CEI 61131-3<br/>Ladder • GRAFCET • FBD • CODESYS"] <--> BUS
+    HW["🧱 30 402 (RS-232)<br/>ou Simulateur 20 Hz"] <--> BUS["🏭 scada_server (:8402)<br/>Tags • SQLite • Alarmes ISA-18.2 • GEMMA"]
+    BUS <--> FTV["🎨 FT-View (Onglet Synoptique)<br/>Éditeur SVG • Multi-vues • Trend • Faceplates"]
+    BUS <--> EXT["📡 Modbus TCP (:5020) & 🤖 MCP (:8403)"]
+```
+
+### Ce qui est intégré
+* **🎨 Éditeur & Runtime de Synoptiques FT-View (onglet `Synoptique`) :**
+  * **22 composants SVG paramétriques** (Procédé continu : cuves, trémies, tuyaux orthogonaux à flux animé, pompes, vannes, agitateurs, vis sans fin, échangeurs ; Mécatronique `30 402` : convoyeur, barrière, ascenseur, vérin, capteurs, moteurs `M1..M4` ; Instrumentation : boîtiers `PV/SP`, bargraphes, jauges, curseurs, mini-courbes).
+  * **3 thèmes commutables en direct** : *ISA-101 Sombre*, *Moderne Clair* et *Rétro RSView 98*.
+  * **Popups flottants déplaçables** (*Historical Trend* SQLite & *Faceplate Équipement* avec forçage maintenance), **multi-vues**, persistance SQLite (`/api/synoptics`), export/import `.ftview.json` et mode **Plein Écran / Kiosque**.
+  * **3 modèles prêts à l'emploi** : *Process Cuve & Batch*, *Atelier Mécatronique 30 402* et *Distributeur Boissons (Démo TurboWarp)*.
+* **🐱 Pont TurboWarp ↔ SCADA & Bibliothèque d'Objets Industriels :**
+  * Dans [`ft30402_turbowarp.js`](./ft30402_turbowarp.js), connectez Scratch au bus WebSocket (`ws://localhost:8402/ws`) pour piloter le `30 402` **sans conflit de port COM** et partager des tags (`TW.*`) avec FT-View.
+  * Ouvrez la palette flottante **`bibliothèque d'objets industriels : [AFFICHER]`** pour injecter en 1 clic l'un des **16 sprites SVG multi-costumes** sur la scène (également disponibles en `.sprite3`, `.svg` et `.sb3` dans [`scratch_library/`](./scratch_library/README.md)).
+* **📖 Guide complet :** voir [`docs/GUIDE_FTVIEW_SCADA.md`](./docs/GUIDE_FTVIEW_SCADA.md) et [`mcp_server/README_MCP.md`](./mcp_server/README_MCP.md).
+
+### 📦 Packaging & Distribution Atelier
+Pour générer des archives propres prêtes à distribuer sur clé USB (dans `dist/`) :
+
+```bash
+python package_release.py
+```
+
+Cela régénère la bibliothèque Scratch, reconstruit les studios autonomes et produit `dist/ft30402-scratch-library.zip` ainsi que `dist/ft30402-kit-complet.zip`. L'installation Python en mode éditable est également supportée via `pyproject.toml` (`pip install -e .`).
+
+---
+
+## 🎓 7. Ressources & Pistes Pédagogiques pour un Atelier CoderDojo
 
 1. **Imprimer la Fiche Mémo A4 Recto-Verso ([`docs/fiche_memo_imprimable.html`](./docs/fiche_memo_imprimable.html)) :**
    * Ouvrez ce fichier dans votre navigateur et appuyez sur `Ctrl+P` : vous obtenez une fiche A4 Recto-Verso aux couleurs fischertechnik à plastifier et poser sur les tables de l'atelier (avec le schéma visuel du bornier, les blocs TurboWarp, les fonctions Python et les 4 défis).

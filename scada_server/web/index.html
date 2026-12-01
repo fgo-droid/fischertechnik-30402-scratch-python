@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FT-30402 SCADA — Supervision Industrielle ISA-101</title>
+  <link rel="stylesheet" href="/static/scada.css?v=ftview2">
+  <link rel="stylesheet" href="/static/ftview.css?v=ftview2">
+</head>
+<body>
+  <div class="file-protocol-warn" style="background:#7f1d1d;color:#fff;padding:12px 16px;font-family:sans-serif;border-bottom:3px solid #ef4444;">
+    ⚠️ <strong>Vous avez ouvert ce fichier directement en local (file://).</strong>
+    Pour afficher le SCADA et FT-View, lancez <code>python lancer_scada.py</code> puis ouvrez
+    <a href="http://127.0.0.1:8402" style="color:#7dd3fc;">http://127.0.0.1:8402</a>.
+  </div>
+  <!-- =================================================================== -->
+  <!-- BANDEAU SUPÉRIEUR PERSISTANT (ISA-101 / ISA-18.2)                   -->
+  <!-- =================================================================== -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-mark">FT</div>
+      <div>
+        <div class="brand-title">30 402 SCADA</div>
+        <div class="brand-sub">Supervision ISA-101 • Bus Temps Réel</div>
+      </div>
+    </div>
+
+    <div class="topbar-pills">
+      <button id="btnConnDrawer" class="pill pill-mode" title="Configurer le matériel COM, le simulateur ou Modbus TCP">
+        <span class="dot" id="dotMode"></span>
+        <span id="lblMode">SIMULATEUR</span>
+      </button>
+      <div class="pill pill-scan" title="Fréquence de scrutation temps réel">
+        <span id="lblScanHz">20.0 Hz</span>
+      </div>
+      <div class="pill pill-clients" id="pillClients" title="Automates / Studios connectés sur le bus WebSocket">
+        PLC: <span id="lblClients">Aucun</span>
+      </div>
+      <div class="pill pill-force hidden" id="pillForces" title="Forçage E/S ou panne active">
+        FORCED I/O
+      </div>
+      <div class="pill pill-modbus hidden" id="pillModbus" title="Passerelle Modbus TCP active">
+        MODBUS :5020
+      </div>
+    </div>
+
+    <!-- Bannière d'alarme persistante ISA-18.2 -->
+    <div class="alarm-banner normal" id="alarmBanner">
+      <div class="alarm-banner-info">
+        <span class="alarm-badge" id="bannerSeverity">OK</span>
+        <span class="alarm-text" id="bannerText">Système nominal — Aucune alarme active</span>
+      </div>
+      <div class="alarm-banner-actions">
+        <span class="alarm-count" id="bannerCount">0</span>
+        <button id="btnBannerAck" class="btn btn-sm btn-warn hidden">ACK</button>
+      </div>
+    </div>
+
+    <!-- Arrêt d'urgence, MCP & Lanceur Studios -->
+    <div class="topbar-right">
+      <button id="btnMcpModal" class="btn btn-ghost" title="Serveur MCP Industrie 5.0 : capacités, config client IA et commandes">
+        🤖 MCP
+      </button>
+      <div class="studio-launcher">
+        <button id="btnLauncher" class="btn btn-ghost">🧩 Studios ▾</button>
+        <div id="launcherMenu" class="dropdown hidden">
+          <a href="/studios/codesys_studio_30402.html" target="_blank">🖥️ CODESYS Studio (ST / POO)</a>
+          <a href="/studios/fbd_studio_30402.html" target="_blank">🧩 FBD Studio (Logigramme &amp; PID)</a>
+          <a href="/studios/grafcet_studio_30402.html" target="_blank">📐 GRAFCET Studio (SFC)</a>
+          <a href="/studios/grafcet_classic_30402.html" target="_blank">📋 GRAFCET Classique</a>
+          <a href="/studios/ladder_studio_30402.html" target="_blank">🪜 Ladder Studio (RSLogix)</a>
+        </div>
+      </div>
+      <button id="btnEstop" class="btn-estop" title="Arrêt d'Urgence Général (Mode GEMMA D1)">
+        ⏻ ARRÊT D'URGENCE
+      </button>
+    </div>
+  </header>
+
+  <!-- Tiroir Connexion Matériel / Simulateur / Modbus -->
+  <section id="connDrawer" class="conn-drawer hidden">
+    <div class="drawer-grid">
+      <div class="drawer-block">
+        <h4>🔌 Interface Physique 30 402 (RS-232)</h4>
+        <div class="row">
+          <select id="selComPort" class="input"></select>
+          <button id="btnRefreshPorts" class="btn btn-ghost btn-sm" title="Actualiser les ports COM">↻</button>
+          <button id="btnHwConnect" class="btn btn-primary btn-sm">Connecter COM</button>
+          <button id="btnHwDisconnect" class="btn btn-ghost btn-sm">Mode Simulateur</button>
+        </div>
+        <div id="hwStatusMsg" class="muted small"></div>
+      </div>
+
+      <div class="drawer-block">
+        <h4>🧪 Modèle du Simulateur Physique</h4>
+        <div class="row">
+          <select id="selSimModel" class="input">
+            <option value="tank">Station de Cuve (M1 Pompe, M2 Vanne, EX)</option>
+            <option value="barrier">Barrière de Parking (M1, E2/E3, EX Optique)</option>
+            <option value="elevator">Ascenseur 2 Étages (M1, E1/E2)</option>
+            <option value="bench">Banc d'Essai Libre (E1..E8 / EX / EY)</option>
+          </select>
+          <button id="btnSimReset" class="btn btn-ghost btn-sm">Réinitialiser</button>
+        </div>
+      </div>
+
+      <div class="drawer-block">
+        <h4>📡 Passerelle Modbus TCP (Clients Pro)</h4>
+        <div class="row">
+          <input id="inpModbusPort" type="number" class="input input-sm" value="5020" min="1024" max="65535">
+          <button id="btnToggleModbus" class="btn btn-primary btn-sm">Activer Modbus TCP</button>
+          <span id="lblModbusStats" class="muted small">Arrêté</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- NAVIGATION PRINCIPALE (5 VUES SCADA)                                -->
+  <!-- =================================================================== -->
+  <nav class="navtabs">
+    <button class="tab-btn active" data-tab="process">🏭 Process &amp; GEMMA</button>
+    <button class="tab-btn" data-tab="synoptic">🎨 Synoptique (FT-View)</button>
+    <button class="tab-btn" data-tab="trends">📈 Tendances &amp; Oscilloscope</button>
+    <button class="tab-btn" data-tab="alarms">🚨 Alarmes ISA-18.2 <span id="tabAlarmBadge" class="tab-badge hidden">0</span></button>
+    <button class="tab-btn" data-tab="ops">🔧 Forçage, Recettes &amp; KPI</button>
+  </nav>
+
+  <!-- =================================================================== -->
+  <!-- CONTENU PRINCIPAL                                                   -->
+  <!-- =================================================================== -->
+  <main class="workspace">
+
+    <!-- ===================== VUE 1 : PROCESS & GEMMA ===================== -->
+    <section id="tab-process" class="tab-panel active">
+      <div class="grid-process">
+        <!-- Colonne Gauche : Synoptique Process SVG + Contrôles Rapides -->
+        <div class="card card-synoptic">
+          <div class="card-header">
+            <div>
+              <h3>Synoptique Process Temps Réel</h3>
+              <span class="muted small" id="lblSynopticSubtitle">Station de Cuve — Mode Simulateur</span>
+            </div>
+            <div class="row">
+              <span class="chip mono" id="chipEX">EX: 0</span>
+              <span class="chip mono" id="chipEY">EY: 0</span>
+              <span class="chip mono" id="chipMasks">E:00000000 M:00</span>
+            </div>
+          </div>
+          <div id="synopticStage" class="synoptic-stage"></div>
+
+          <!-- Barre de commande manuelle / simulation terrain -->
+          <div class="sim-controls-bar" id="simControlsBar">
+            <div class="sim-bar-group">
+              <span class="muted small">Entrées terrain (Sim) :</span>
+              <div id="quickInputs" class="quick-io-row"></div>
+            </div>
+            <div class="sim-bar-group">
+              <span class="muted small">Perturbations :</span>
+              <button id="btnSimLeak" class="btn btn-ghost btn-xs">💧 Fuite Cuve</button>
+              <button id="btnSimCar" class="btn btn-ghost btn-xs">🚗 Voiture Barrière</button>
+            </div>
+          </div>
+
+          <!-- Bandeau Bornier Sorties M1..M4 + Commande directe -->
+          <div class="motors-strip" id="motorsStrip"></div>
+        </div>
+
+        <!-- Colonne Droite : GEMMA + Watch Tags Automate -->
+        <div class="col-stack">
+          <!-- Matrice GEMMA -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Modes de Marche — GEMMA</h3>
+              <span class="chip chip-gemma" id="chipGemmaActive">F1</span>
+            </div>
+            <div class="gemma-grid">
+              <div class="gemma-group">
+                <div class="gemma-group-title">A — Procédures d'Arrêt</div>
+                <button class="gemma-box" data-gemma="A1">
+                  <span class="gemma-code">A1</span>
+                  <span class="gemma-name">Arrêt dans l'état initial</span>
+                </button>
+                <button class="gemma-box" data-gemma="A6">
+                  <span class="gemma-code">A6</span>
+                  <span class="gemma-name">Mise en PO état initial</span>
+                </button>
+              </div>
+              <div class="gemma-group">
+                <div class="gemma-group-title">F — Fonctionnement</div>
+                <button class="gemma-box" data-gemma="F1">
+                  <span class="gemma-code">F1</span>
+                  <span class="gemma-name">Production normale (AUTO)</span>
+                </button>
+                <button class="gemma-box" data-gemma="F4">
+                  <span class="gemma-code">F4</span>
+                  <span class="gemma-name">Vérification / Pas-à-pas</span>
+                </button>
+              </div>
+              <div class="gemma-group gemma-group-full">
+                <div class="gemma-group-title">D — Défaillances</div>
+                <button class="gemma-box gemma-d1" data-gemma="D1">
+                  <span class="gemma-code">D1</span>
+                  <span class="gemma-name">Arrêt d'Urgence (Coupure matérielle M1..M4)</span>
+                </button>
+              </div>
+            </div>
+            <div id="interlockTripBox" class="trip-box hidden"></div>
+          </div>
+
+          <!-- Table de Tags Partagés (PLC <-> SCADA) -->
+          <div class="card card-grow">
+            <div class="card-header">
+              <h3>Table de Tags Automate (Live)</h3>
+              <span class="muted small">Écriture directe vers CODESYS / GRAFCET / Ladder</span>
+            </div>
+            <div class="tag-add-row">
+              <input id="inpNewTagKey" class="input input-sm mono" placeholder="Nom du tag (ex: PLC_PRG.nConsigne)">
+              <input id="inpNewTagVal" class="input input-sm mono" style="width:95px" placeholder="Valeur">
+              <button id="btnWriteTag" class="btn btn-primary btn-sm">Écrire</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table mono">
+                <thead>
+                  <tr><th>Tag</th><th>Valeur</th><th>Action</th></tr>
+                </thead>
+                <tbody id="tagsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== VUE 2 : TENDANCES & OSCILLOSCOPE ===================== -->
+    <section id="tab-trends" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>Historien Analogique (EX / EY) &amp; Analyseur Logique (E1..E8, M1..M4)</h3>
+            <span class="muted small">Cliquez deux fois sur la courbe analogique pour mesurer un intervalle Δt</span>
+          </div>
+          <div class="row">
+            <select id="selTrendWindow" class="input input-sm">
+              <option value="30">30 secondes</option>
+              <option value="120" selected>2 minutes</option>
+              <option value="600">10 minutes</option>
+              <option value="3600">1 heure</option>
+            </select>
+            <button id="btnTrendPause" class="btn btn-ghost btn-sm">⏸ Pause</button>
+            <button id="btnClearMeasure" class="btn btn-ghost btn-sm">✕ Effacer Δt</button>
+            <a id="btnExportCsv" href="/api/history/export.csv?seconds=600" class="btn btn-primary btn-sm">⬇ Export CSV</a>
+          </div>
+        </div>
+
+        <div class="trend-legend">
+          <span><i class="swatch" style="background:#38bdf8"></i> EX (0..1000)</span>
+          <span><i class="swatch" style="background:#f59e0b"></i> EY (0..1000)</span>
+          <span><i class="swatch swatch-dash" style="border-color:#ef4444"></i> Seuil Haut EX (850)</span>
+          <span class="mono muted" id="lblTrendReadout">Survol : —</span>
+          <span class="mono accent" id="lblTrendDelta"></span>
+        </div>
+
+        <div class="canvas-box">
+          <canvas id="analogCanvas" height="250"></canvas>
+        </div>
+
+        <div class="logic-title">Chronogramme Logique Synchronisé (Entrées E1..E8 &amp; Sorties M1..M4)</div>
+        <div class="canvas-box">
+          <canvas id="logicCanvas" height="230"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== VUE 3 : ALARMES ISA-18.2 ===================== -->
+    <section id="tab-alarms" class="tab-panel">
+      <div class="grid-alarms">
+        <div class="col-stack">
+          <div class="card">
+            <div class="card-header">
+              <h3>Alarmes Actives (Cycle ISA-18.2)</h3>
+              <button id="btnAckAll" class="btn btn-warn btn-sm">✓ Tout acquitter</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Gravité</th><th>État ISA-18.2</th><th>Alarme</th><th>Message</th><th>Apparition</th><th>Action</th></tr>
+                </thead>
+                <tbody id="activeAlarmsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card card-grow">
+            <div class="card-header">
+              <h3>Journal Historique des Alarmes</h3>
+              <button id="btnClearAlarmHist" class="btn btn-ghost btn-sm">Purger résolues</button>
+            </div>
+            <div class="table-wrap" style="max-height:290px;">
+              <table class="data-table small">
+                <thead>
+                  <tr><th>Apparition</th><th>Gravité</th><th>État</th><th>Alarme</th><th>Acquittée</th><th>Disparue</th></tr>
+                </thead>
+                <tbody id="alarmHistoryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-stack">
+          <div class="card">
+            <div class="card-header">
+              <h3>Pareto des Pannes (Top Fréquence)</h3>
+            </div>
+            <canvas id="paretoCanvas" height="190"></canvas>
+          </div>
+
+          <div class="card card-grow">
+            <div class="card-header">
+              <h3>Règles d'Alarme Configurables</h3>
+            </div>
+            <div id="alarmRulesList" class="rules-list"></div>
+            <form id="formNewRule" class="rule-form">
+              <div class="rule-form-title">+ Ajouter une règle d'alarme</div>
+              <div class="row">
+                <input id="ruleName" class="input input-sm" placeholder="Nom (ex: Surchauffe EY)" required>
+                <select id="ruleSeverity" class="input input-sm" style="width:110px">
+                  <option value="CRITICAL">CRITICAL</option>
+                  <option value="HIGH" selected>HIGH</option>
+                  <option value="MEDIUM">MEDIUM</option>
+                  <option value="INFO">INFO</option>
+                </select>
+              </div>
+              <div class="row">
+                <select id="ruleKind" class="input input-sm">
+                  <option value="analog_gt">Analogique &gt; Seuil</option>
+                  <option value="analog_lt">Analogique &lt; Seuil</option>
+                  <option value="input_true">Entrée digitale = 1</option>
+                  <option value="tag_true">Tag automate = TRUE</option>
+                </select>
+                <input id="ruleTarget" class="input input-sm mono" style="width:110px" value="EX" placeholder="EX / E1 / Tag">
+                <input id="ruleThreshold" class="input input-sm mono" style="width:75px" type="number" value="750" title="Seuil">
+                <input id="ruleDelay" class="input input-sm mono" style="width:75px" type="number" value="500" title="Délai ms">
+                <button type="submit" class="btn btn-primary btn-sm">Ajouter</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== VUE 4 : EXPLOITATION (FORÇAGE, RECETTES, KPI) ===================== -->
+    <section id="tab-ops" class="tab-panel">
+      <div class="grid-ops">
+        <!-- Forçage E/S & Injecteur de Pannes -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Forçage E/S &amp; Injecteur de Pannes (Formateur)</h3>
+              <span class="muted small">Forcez des capteurs ou injectez des défauts pour tester la résilience des programmes</span>
+            </div>
+            <button id="btnClearForces" class="btn btn-warn btn-sm">Tout déforcer</button>
+          </div>
+
+          <div class="sub-title">Forçage Entrées Digitales E1..E8</div>
+          <div id="forceInputsGrid" class="force-grid"></div>
+
+          <div class="sub-title">Forçage Sorties Moteurs M1..M4</div>
+          <div id="forceMotorsGrid" class="force-motors-grid"></div>
+
+          <div class="sub-title">Injection de Défauts Capteurs Analogiques &amp; Mécanique</div>
+          <div class="faults-panel">
+            <label class="fault-row">
+              <span>Bruit aléatoire EX (±)</span>
+              <input id="faultExNoise" type="range" min="0" max="150" value="0">
+              <span class="mono" id="lblExNoise">0</span>
+            </label>
+            <label class="fault-row">
+              <span>Dérive constante EX</span>
+              <input id="faultExDrift" type="range" min="-300" max="300" value="0">
+              <span class="mono" id="lblExDrift">0</span>
+            </label>
+            <div class="row" style="gap:14px; margin-top:8px; flex-wrap:wrap;">
+              <label class="chk"><input id="faultExBreak" type="checkbox"> Rupture fil EX (= 0)</label>
+              <label class="chk"><input id="faultEyBreak" type="checkbox"> Rupture fil EY (= 0)</label>
+              <label class="chk"><input id="faultJam" type="checkbox"> Blocage mécanique (Sim)</label>
+            </div>
+          </div>
+
+          <div class="sub-title">Verrouillages Sécurité Matérielle (Interlocks non contournables)</div>
+          <div class="faults-panel">
+            <label class="chk"><input id="ilkM1RightE2" type="checkbox"> Bloquer M1 Droite si fin de course E2 actif</label>
+            <label class="chk"><input id="ilkM1LeftE3" type="checkbox"> Bloquer M1 Gauche si fin de course E3 actif</label>
+            <div class="row" style="margin-top:8px;">
+              <span class="small">Coupure sécurité si moteur actif en continu &gt;</span>
+              <input id="ilkMaxRun" type="number" class="input input-sm mono" style="width:72px" min="0" max="300" value="0">
+              <span class="small muted">sec (0 = désactivé)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Colonne Droite : KPI + Recettes + Carte Modbus -->
+        <div class="col-stack">
+          <div class="card">
+            <div class="card-header">
+              <h3>KPI Production &amp; Disponibilité (OEE / TRS)</h3>
+              <button id="btnResetKpi" class="btn btn-ghost btn-sm">Remise à zéro</button>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi-tile">
+                <div class="kpi-label">Cycles complétés</div>
+                <div class="kpi-val mono" id="kpiCycles">0</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="kpi-label">Temps cycle moy.</div>
+                <div class="kpi-val mono" id="kpiAvgCycle">0.0 s</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="kpi-label">Cadence estimée</div>
+                <div class="kpi-val mono" id="kpiCadence">0.0 /min</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="kpi-label">Disponibilité</div>
+                <div class="kpi-val mono" id="kpiAvail">100.0 %</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Gestionnaire de Recettes (Profils Consignes)</h3>
+              <span class="muted small" id="lblLastRecipe">Aucune appliquée</span>
+            </div>
+            <div id="recipesList" class="recipes-list"></div>
+            <form id="formNewRecipe" class="rule-form">
+              <div class="rule-form-title">+ Créer / Modifier une recette</div>
+              <div class="row">
+                <input id="recName" class="input input-sm" placeholder="Nom recette" required>
+                <input id="recDesc" class="input input-sm" placeholder="Description courte">
+              </div>
+              <div class="row">
+                <input id="recTags" class="input input-sm mono" placeholder='JSON ex: {"PLC_PRG.nConsigne": 520, "PLC_PRG.bAuto": true}' required>
+                <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Table d'Adressage Modbus TCP</h3>
+              <span class="muted small mono" id="lblModbusMapStatus">Port 5020</span>
+            </div>
+            <table class="data-table mono small">
+              <thead>
+                <tr><th>Zone</th><th>Adresses</th><th>Signification 30 402</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>FC1 / FC5 Coils</td><td>0..3 / 4..7 / 8</td><td>M1..M4 Droite / M1..M4 Gauche / E-Stop</td></tr>
+                <tr><td>FC2 Discrete In</td><td>0..7</td><td>Entrées digitales E1..E8</td></tr>
+                <tr><td>FC4 Input Regs</td><td>0 / 1 / 2..6</td><td>EX / EY / e_mask, m_mask, alarms, GEMMA, Hz</td></tr>
+                <tr><td>FC3 / FC6 Hold</td><td>0..3 / 4 / 5..6</td><td>M1..M4 (0..3) / GEMMA / nConsigne, nSeuilHaut</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>🤖 Serveur MCP (Agent IA / Industrie 5.0)</h3>
+              <button id="btnOpenMcpFromOps" class="btn btn-primary btn-xs">Voir capacités &amp; config</button>
+            </div>
+            <div class="muted small">
+              Connectez Antigravity, Claude Desktop ou Cursor à ce SCADA sans conflit de port COM : diagnostic ISA-18.2, impulsions moteur sécurisées, tests HIL, compilation ST et validation FBD.
+            </div>
+            <div class="mono small" style="color:var(--accent)">python -m mcp_server.ft30402_mcp</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VUE 5 : ÉDITEUR & RUNTIME SYNOPTIQUES INDUSTRIELS (FT-VIEW)         -->
+    <!-- =================================================================== -->
+    <section id="tab-synoptic" class="tab-panel">
+      <div id="ftviewMount"></div>
+    </section>
+  </main>
+
+  <!-- MODALE SERVEUR MCP (CAPACITÉS & CONFIGURATION CLIENT IA) -->
+  <div id="mcpModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <strong>🤖 Serveur MCP — fischertechnik 30 402 &amp; SCADA</strong>
+          <span class="muted small" id="mcpSubtitle" style="margin-left:8px;">Chargement des capacités...</span>
+        </div>
+        <button id="btnCloseMcp" class="btn btn-ghost btn-sm">✕ Fermer</button>
+      </div>
+      <div class="modal-body">
+        <div class="mcp-grid-top">
+          <div>
+            <div class="sub-title" style="margin-top:0">Configuration Client IA (Antigravity / Claude / Cursor)</div>
+            <pre id="mcpConfigPre" class="code-block mono"></pre>
+            <div class="row" style="margin-top:6px;">
+              <button id="btnCopyMcpConfig" class="btn btn-primary btn-xs">📋 Copier JSON</button>
+              <a href="/studios/mcp_server/README_MCP.md" target="_blank" class="btn btn-ghost btn-xs">📖 Ouvrir README_MCP.md</a>
+            </div>
+          </div>
+          <div>
+            <div class="sub-title" style="margin-top:0">Commandes de lancement rapide</div>
+            <div class="cmd-list">
+              <div class="cmd-item">
+                <span class="muted small">Mode stdio (standard)</span>
+                <div class="row">
+                  <code id="mcpCmdStdio" class="mono small">python -m mcp_server.ft30402_mcp</code>
+                  <button class="btn btn-ghost btn-xs" data-copy-el="mcpCmdStdio">📋</button>
+                </div>
+              </div>
+              <div class="cmd-item">
+                <span class="muted small">Mode HTTP (Streamable HTTP :8403)</span>
+                <div class="row">
+                  <code id="mcpCmdHttp" class="mono small">python -m mcp_server.ft30402_mcp --transport streamable-http --port 8403</code>
+                  <button class="btn btn-ghost btn-xs" data-copy-el="mcpCmdHttp">📋</button>
+                </div>
+              </div>
+              <div class="cmd-item">
+                <span class="muted small">Test interactif (MCP Inspector Web)</span>
+                <div class="row">
+                  <code id="mcpCmdInsp" class="mono small">npx @modelcontextprotocol/inspector python -m mcp_server.ft30402_mcp</code>
+                  <button class="btn btn-ghost btn-xs" data-copy-el="mcpCmdInsp">📋</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-title">Capacités exposées en direct par le serveur MCP</div>
+        <div class="mcp-caps-grid">
+          <div class="mcp-cap-box">
+            <div class="mcp-cap-title">🛠️ Tools (<span id="mcpToolsCount">0</span>)</div>
+            <div id="mcpToolsList" class="mcp-cap-list"></div>
+          </div>
+          <div class="mcp-cap-box">
+            <div class="mcp-cap-title">📦 Resources (<span id="mcpResCount">0</span>)</div>
+            <div id="mcpResList" class="mcp-cap-list"></div>
+            <div class="mcp-cap-title" style="margin-top:10px;">💬 Prompts (<span id="mcpPromptsCount">0</span>)</div>
+            <div id="mcpPromptsList" class="mcp-cap-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/industrial_symbols.js?v=ftview2"></script>
+  <script src="/static/synoptic_presets.js?v=ftview2"></script>
+  <script src="/static/ftview_editor.js?v=ftview2"></script>
+  <script src="/static/scada.js?v=ftview2"></script>
+</body>
+</html>

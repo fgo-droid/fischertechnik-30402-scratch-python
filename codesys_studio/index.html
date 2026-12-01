@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CODESYS Educatif v2.3 — Studio ST & POO [fischertechnik 30 402]</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- Barre de titre Windows Classic / CODESYS v2.3 -->
+  <div class="win-titlebar">
+    <div class="win-titlebar-left">
+      <span>🖥️</span>
+      <span>CODESYS Educatif v2.3 — Studio Structured Text &amp; POO [fischertechnik 30 402]</span>
+    </div>
+    <div class="win-titlebar-right">
+      <span>Atelier CoderDojo (11–17 ans)</span>
+    </div>
+  </div>
+
+  <!-- Barre de menus rétro -->
+  <div class="win-menubar">
+    <span class="menu-item" id="menuNew" title="Créer un nouveau projet vide (Bac à sable)">📄 Nouveau</span>
+    <span class="menu-item" id="menuExport" title="Exporter le projet (.json)">💾 Exporter</span>
+    <span class="menu-item" id="menuImport" title="Importer un projet (.json)">📂 Importer</span>
+    <span class="menu-item" id="menuCompile" title="Compiler le projet (F11)">🔨 Compiler (F11)</span>
+    <span class="menu-item" id="menuRun" title="Démarrer / Arrêter (F5)">▶ Run/Stop (F5)</span>
+    <span class="menu-item" id="menuStep" title="Exécuter 1 cycle automate (F8)">⏭ Pas-à-Pas (F8)</span>
+    <span class="menu-item" id="menuHelp" title="Mémo Structured Text & POO">❓ Mémo ST &amp; POO</span>
+    <input type="file" id="fileImportInput" accept=".json" style="display:none">
+  </div>
+
+  <!-- Barre d'outils principale -->
+  <div class="win-toolbar">
+    <button type="button" class="win-btn" id="btnSerial" title="Connecter l'interface fischertechnik 30 402 en Web Serial">🔌 30 402 (SIM)</button>
+    <button type="button" class="win-btn" id="btnScadaBridge" title="Connecter au Serveur SCADA Python (ws://127.0.0.1:8402/ws)">🌐 Serveur SCADA</button>
+    <div class="tb-sep"></div>
+    <button type="button" class="win-btn" id="btnCompile" title="Vérifier la syntaxe et compiler (F11)">🔨 Compiler</button>
+    <button type="button" class="win-btn" id="btnRun" title="Lancer l'automate cyclique (F5)">▶ RUN</button>
+    <button type="button" class="win-btn btn-stop-hl" id="btnStop" title="Arrêter l'automate et couper les moteurs">⏹ STOP</button>
+    <button type="button" class="win-btn" id="btnStep" title="Exécuter un seul cycle de scan (F8)">⏭ PAS</button>
+    <button type="button" class="win-btn" id="btnReset" title="Réinitialiser toutes les variables et la maquette">🔄 RESET</button>
+    <button type="button" class="win-btn" id="btnSound" title="Activer / Couper le buzzer sonore Web Audio">🔊 Son</button>
+    <div class="tb-sep"></div>
+    <label style="font-weight:bold;">📂 Exemple :</label>
+    <select class="win-select" id="presetSelect"></select>
+    <div class="tb-sep"></div>
+    <label style="font-weight:bold;">🎓 Niveau :</label>
+    <select class="win-select" id="levelSelect" title="Adapte les boutons d'atelier à l'âge des jeunes sans limiter le compilateur">
+      <option value="1">🟢 Niv. 1 — Bases ST</option>
+      <option value="2">🟡 Niv. 2 — Classes (FB)</option>
+      <option value="3">🔴 Niv. 3 — POO Complète</option>
+    </select>
+  </div>
+
+  <!-- Workspace MDI 3 colonnes -->
+  <div class="mdi-workspace">
+
+    <!-- COLONNE GAUCHE : Organisateur d'objets (POU Tree) -->
+    <section class="mdi-win">
+      <div class="mdi-title">
+        <span>📁 Organisateur d'objets</span>
+      </div>
+      <div class="pou-toolbar" id="pouToolbar"></div>
+      <div class="pou-tree" id="pouTree"></div>
+      <div class="level-hint-box" id="levelHintBox"></div>
+    </section>
+
+    <!-- COLONNE CENTRALE : Éditeur POU + Messages/Watch -->
+    <div class="center-col">
+      <!-- Fenêtre Éditeur POU -->
+      <section class="mdi-win editor-win">
+        <div class="mdi-title">
+          <span id="editorWinTitle">📄 PLC_PRG (PRG)</span>
+          <div class="mdi-title-btns">
+            <button type="button" class="mdi-mini-btn" id="btnDeletePou" title="Supprimer cet objet">🗑️ Suppr.</button>
+          </div>
+        </div>
+        <div class="editor-header-bar">
+          <div class="snippet-bar" id="snippetBar"></div>
+        </div>
+        <div class="split-editor">
+          <!-- Zone Déclarations + Monitoring en ligne -->
+          <div class="pane-decl" id="declPaneWrap">
+            <div class="code-box" style="flex:1;">
+              <div class="line-gutter" id="declGutter">1</div>
+              <div class="code-stage">
+                <pre class="code-highlight" id="declHighlight"></pre>
+                <textarea class="code-textarea" id="declEditor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+              </div>
+            </div>
+            <div class="online-decl-box">
+              <div class="online-decl-title">📡 Valeurs en direct (Online)</div>
+              <div class="online-decl-list" id="onlineDeclList"></div>
+            </div>
+          </div>
+
+          <!-- Zone Code ST (ou GET / SET pour une PROPERTY) -->
+          <div class="pane-code" id="bodyPaneWrap">
+            <div class="pane-subtabs" id="propSubTabs" style="display:none;">
+              <div class="win-tab active" data-proptab="get">GET (Lecture)</div>
+              <div class="win-tab" data-proptab="set">SET (Écriture)</div>
+            </div>
+            <div class="code-box">
+              <div class="line-gutter" id="bodyGutter">1</div>
+              <div class="code-stage">
+                <pre class="code-highlight" id="bodyHighlight"></pre>
+                <textarea class="code-textarea" id="bodyEditor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Fenêtre Bas : Messages Compilateur & Inspecteur Watch -->
+      <section class="mdi-win bottom-win">
+        <div class="mdi-title">
+          <span>📋 Messages &amp; Inspecteur Watch</span>
+          <div class="mdi-title-btns">
+            <button type="button" class="mdi-mini-btn" id="btnClearLog">Effacer</button>
+          </div>
+        </div>
+        <div class="bottom-tabs">
+          <div class="win-tab active" data-btab="messages">Messages Compilateur</div>
+          <div class="win-tab" data-btab="watch">Inspecteur Watch (Objets &amp; FB)</div>
+        </div>
+        <div class="bottom-body" id="bottomMessages"></div>
+        <div class="bottom-body" id="bottomWatch" style="display:none;"></div>
+      </section>
+    </div>
+
+    <!-- COLONNE DROITE : Mini-HMI PLC_Visu + Maquette Virtuelle / Bornier 30 402 -->
+    <div class="right-col">
+      <!-- Fenêtre PLC_Visu (Mini HMI) -->
+      <section class="mdi-win hmi-win">
+        <div class="mdi-title">
+          <span>🎛️ PLC_Visu</span>
+          <div class="mdi-title-btns">
+            <button type="button" class="mdi-mini-btn" id="btnToggleHmiEdit">🛠️ Éditer HMI</button>
+          </div>
+        </div>
+        <div class="hmi-canvas" id="hmiCanvas"></div>
+        <div class="hmi-props" id="hmiProps" style="display:none;"></div>
+      </section>
+
+      <!-- Fenêtre Maquette Virtuelle / Bornier 30 402 -->
+      <section class="mdi-win sim-win">
+        <div class="mdi-title">
+          <span class="mdi-title-text">🏭 Maquette &amp; Bornier 30 402</span>
+        </div>
+        <div class="bottom-tabs">
+          <div class="win-tab active" data-rtab="vm">Maquette Virtuelle</div>
+          <div class="win-tab" data-rtab="io">Bornier E/S 30 402</div>
+        </div>
+        <div class="sim-body" id="tabVmBody">
+          <div class="vm-selector-bar">
+            <select class="win-select" id="vmModelSelect"></select>
+          </div>
+          <div id="vmContainer"></div>
+        </div>
+        <div class="sim-body" id="tabIoBody" style="display:none;">
+          <div style="font-weight:bold; font-size:11px;">Entrées E1..E8 (clic = simuler) :</div>
+          <div class="io-grid" id="ioInputsGrid"></div>
+          <div style="font-weight:bold; font-size:11px; margin-top:4px;">Entrées Analogiques EX / EY (0..1000) :</div>
+          <div style="display:flex; align-items:center; gap:6px; font-size:11px;">
+            <b style="width:46px;">EX: <span id="lblEX">500</span></b>
+            <input type="range" id="sliderEX" min="0" max="1000" value="500" style="flex:1;">
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; font-size:11px;">
+            <b style="width:46px;">EY: <span id="lblEY">500</span></b>
+            <input type="range" id="sliderEY" min="0" max="1000" value="500" style="flex:1;">
+          </div>
+          <div style="font-weight:bold; font-size:11px; margin-top:4px;">Sorties Moteurs / Lampes M1..M4 :</div>
+          <div id="ioMotorsBox"></div>
+          <div class="spy-strip" id="serialSpyBox">TX: [0xC5, 0b00000000] | RX: [0b00000000]</div>
+        </div>
+      </section>
+    </div>
+
+  </div>
+
+  <!-- Barre d'état Windows Classic -->
+  <footer class="win-statusbar">
+    <div class="sb-cell sb-sim" id="sbConn">SIMULATION</div>
+    <div class="sb-cell sb-stop" id="sbRun">STOP</div>
+    <div class="sb-cell" id="sbCycle">Cycle: 50ms (#0)</div>
+    <div class="sb-cell" id="sbErr">Erreurs: 0</div>
+    <div class="sb-cell grow" id="sbMsg">Prêt — Cliquez sur ▶ RUN pour démarrer la simulation.</div>
+  </footer>
+
+  <!-- Modale Création d'objet (POU / Méthode / Propriété) -->
+  <div class="modal-backdrop" id="createModal">
+    <div class="modal-win" style="width:400px;">
+      <div class="mdi-title">
+        <span id="createModalTitle">➕ Ajouter un objet</span>
+        <button type="button" class="mdi-mini-btn" id="btnCloseCreateModal">✕</button>
+      </div>
+      <div class="modal-body" id="createModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="win-btn" id="btnCancelCreate">Annuler</button>
+        <button type="button" class="win-btn" id="btnConfirmCreate" style="font-weight:bold;">Créer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale Mémo ST & POO (CoderDojo) -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="modal-win">
+      <div class="mdi-title">
+        <span>📘 Mémo Rapide Structured Text (ST) &amp; POO — CoderDojo</span>
+        <button type="button" class="mdi-mini-btn" id="btnCloseHelp">✕</button>
+      </div>
+      <div class="modal-body">
+        <b>1. Pilotage de l'interface fischertechnik 30 402 :</b>
+        <pre>IO.E1 .. IO.E8   (* Entrées digitales BOOL : TRUE si pressé *)
+IO.EX, IO.EY     (* Entrées analogiques INT : 0 à 1000 *)
+IO.M1 .. IO.M4   (* Sorties : M_STOP, M_DROITE, M_GAUCHE, M_FREIN ou TRUE/FALSE *)</pre>
+
+        <b>2. Syntaxe Structured Text (Niveau 1) :</b>
+        <pre>(* Affectation := et comparaison = ou &lt;&gt; *)
+IF IO.E1 AND NOT bSecurite THEN
+  IO.M1 := M_DROITE;
+ELSIF IO.E2 THEN
+  IO.M1 := M_STOP;
+END_IF;
+
+(* Temporisation TON et Front montant R_TRIG *)
+tempo(IN := bActif, PT := T#2s);
+IF tempo.Q THEN etat := 20; END_IF;</pre>
+
+        <b>3. Blocs Fonctionnels / Classes (Niveau 2) :</b>
+        <pre>(* Créez un FUNCTION_BLOCK FB_Moteur puis instanciez-le plusieurs fois : *)
+VAR
+  moteurA : FB_Moteur;
+  moteurB : FB_Moteur;
+END_VAR
+moteurA(bStart := IO.E1);</pre>
+
+        <b>4. POO Industrielle (Niveau 3) :</b>
+        <pre>(* Héritage, surcharge avec SUPER^, visibilité PRIVATE/PROTECTED et INTERFACE *)
+FUNCTION_BLOCK FB_Fille EXTENDS FB_Mere IMPLEMENTS I_Poste
+METHOD PUBLIC Agir : INT
+  Agir := SUPER^.Agir() + 1;
+END_METHOD</pre>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="win-btn" id="btnOkHelp">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts modulaires (ordre respecté, compatibles file:// sans CORS) -->
+  <script src="./st_engine.js"></script>
+  <script src="./hmi_visu.js"></script>
+  <script src="./virtual_models.js"></script>
+  <script src="./ft30402_serial.js"></script>
+  <script src="./presets.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

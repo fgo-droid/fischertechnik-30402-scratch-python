@@ -40,6 +40,14 @@
   const COLOR_REG_2 = "#945420";
   const COLOR_REG_3 = "#703E16";
 
+  const COLOR_SCADA_1 = "#0E7490"; // Cyan-pétrole industriel (Passerelle Serveur SCADA)
+  const COLOR_SCADA_2 = "#0A586D";
+  const COLOR_SCADA_3 = "#083D4D";
+
+  const COLOR_LIB_1 = "#6D28D9";   // Violet industriel (Bibliothèque d'Objets SVG)
+  const COLOR_LIB_2 = "#5B21B6";
+  const COLOR_LIB_3 = "#4C1D95";
+
   // Icône SVG fischertechnik adoucie
   const ICON_SVG =
     "data:image/svg+xml;utf8," +
@@ -108,6 +116,20 @@
       this.twinHealthScore = 100;
       this.twinDiagnostic = "CALIBRATION";
 
+      // Passerelle WebSocket vers Serveur SCADA (ft30402 SCADA)
+      this.scadaWs = null;
+      this.scadaConnected = false;
+      this.scadaUrl = "ws://localhost:8402/ws";
+      this.scadaSyncTimer = null;
+      this.scadaTags = {};
+      this.scadaPublishedTags = {};
+      this.scadaPendingAcks = [];
+      this.scadaGemma = "A1";
+      this.scadaEstop = false;
+
+      // Palette flottante Bibliothèque d'Objets Industriels SVG
+      this.libraryPanel = null;
+
       this._toggleAnalog = false;
 
       // Boucle d'échantillonnage du Plotter (même en mode hors-ligne pour tester)
@@ -154,6 +176,115 @@
             opcode: "isInterfaceConnected",
             blockType: Scratch.BlockType.BOOLEAN,
             text: "interface 30 402 connectée ?",
+          },
+          "---",
+          {
+            blockType: Scratch.BlockType.LABEL,
+            text: "🏭 Passerelle Serveur SCADA (WebSocket)",
+          },
+          {
+            opcode: "connectScada",
+            blockType: Scratch.BlockType.COMMAND,
+            color1: COLOR_SCADA_1,
+            color2: COLOR_SCADA_2,
+            color3: COLOR_SCADA_3,
+            text: "connecter au serveur SCADA [URL]",
+            arguments: {
+              URL: { type: Scratch.ArgumentType.STRING, defaultValue: "ws://localhost:8402/ws" },
+            },
+          },
+          {
+            opcode: "disconnectScada",
+            blockType: Scratch.BlockType.COMMAND,
+            color1: COLOR_SCADA_1,
+            color2: COLOR_SCADA_2,
+            color3: COLOR_SCADA_3,
+            text: "déconnecter du serveur SCADA",
+          },
+          {
+            opcode: "isScadaConnected",
+            blockType: Scratch.BlockType.BOOLEAN,
+            color1: COLOR_SCADA_1,
+            color2: COLOR_SCADA_2,
+            color3: COLOR_SCADA_3,
+            text: "serveur SCADA connecté ?",
+          },
+          {
+            opcode: "publishScadaTag",
+            blockType: Scratch.BlockType.COMMAND,
+            color1: COLOR_SCADA_1,
+            color2: COLOR_SCADA_2,
+            color3: COLOR_SCADA_3,
+            text: "publier tag SCADA [KEY] = [VAL]",
+            arguments: {
+              KEY: { type: Scratch.ArgumentType.STRING, defaultValue: "TW.Consigne" },
+              VAL: { type: Scratch.ArgumentType.STRING, defaultValue: "500" },
+            },
+          },
+          {
+            opcode: "getScadaTag",
+            blockType: Scratch.BlockType.REPORTER,
+            color1: COLOR_SCADA_1,
+            color2: COLOR_SCADA_2,
+            color3: COLOR_SCADA_3,
+            text: "valeur du tag SCADA [KEY]",
+            arguments: {
+              KEY: { type: Scratch.ArgumentType.STRING, defaultValue: "PLC_PRG.nConsigne" },
+            },
+          },
+          {
+            opcode: "isScadaTagTrue",
+            blockType: Scratch.BlockType.BOOLEAN,
+            color1: COLOR_SCADA_1,
+            color2: COLOR_SCADA_2,
+            color3: COLOR_SCADA_3,
+            text: "le tag SCADA [KEY] est vrai ?",
+            arguments: {
+              KEY: { type: Scratch.ArgumentType.STRING, defaultValue: "PLC_PRG.bAuto" },
+            },
+          },
+          {
+            opcode: "getScadaGemma",
+            blockType: Scratch.BlockType.REPORTER,
+            color1: COLOR_SCADA_1,
+            color2: COLOR_SCADA_2,
+            color3: COLOR_SCADA_3,
+            text: "mode GEMMA du SCADA",
+          },
+          {
+            opcode: "isScadaEstop",
+            blockType: Scratch.BlockType.BOOLEAN,
+            color1: COLOR_SCADA_1,
+            color2: COLOR_SCADA_2,
+            color3: COLOR_SCADA_3,
+            text: "arrêt d'urgence SCADA actif ?",
+          },
+          "---",
+          {
+            blockType: Scratch.BlockType.LABEL,
+            text: "🎨 Bibliothèque d'Objets Industriels (Sprites SVG)",
+          },
+          {
+            opcode: "toggleIndustrialLibrary",
+            blockType: Scratch.BlockType.COMMAND,
+            color1: COLOR_LIB_1,
+            color2: COLOR_LIB_2,
+            color3: COLOR_LIB_3,
+            text: "bibliothèque d'objets industriels : [STATE]",
+            arguments: {
+              STATE: { type: Scratch.ArgumentType.STRING, menu: "showHideMenu", defaultValue: "SHOW" },
+            },
+          },
+          {
+            opcode: "addIndustrialSprite",
+            blockType: Scratch.BlockType.COMMAND,
+            color1: COLOR_LIB_1,
+            color2: COLOR_LIB_2,
+            color3: COLOR_LIB_3,
+            text: "ajouter l'objet industriel [OBJ] sur la scène",
+            arguments: {
+              OBJ: { type: Scratch.ArgumentType.STRING, menu: "industrialObjMenu", defaultValue: "Cuve_Industrielle" },
+            },
           },
           "---",
           {
@@ -644,6 +775,27 @@
             acceptReporters: true,
             items: ["EX", "EY"],
           },
+          industrialObjMenu: {
+            acceptReporters: true,
+            items: [
+              { text: "🛢️ Cuve Industrielle (6 costumes)", value: "Cuve_Industrielle" },
+              { text: "🔻 Trémie / Silo (4 costumes)", value: "Tremie_Silo" },
+              { text: "⚙️ Pompe Centrifuge (4 costumes)", value: "Pompe_Centrifuge" },
+              { text: "🚰 Vanne Industrielle (3 costumes)", value: "Vanne_Industrielle" },
+              { text: "🌀 Agitateur (3 costumes)", value: "Agitateur" },
+              { text: "〰️ Tuyau Droit (3 costumes)", value: "Tuyau_Droit" },
+              { text: "↪️ Tuyau Coude (3 costumes)", value: "Tuyau_Coude" },
+              { text: "🛤️ Convoyeur FT (3 costumes)", value: "Convoyeur_FT" },
+              { text: "🚧 Barrière Parking (3 costumes)", value: "Barriere_Parking" },
+              { text: "🛗 Ascenseur FT (3 costumes)", value: "Ascenseur_FT" },
+              { text: "↔️ Vérin Linéaire (2 costumes)", value: "Verin_Lineaire" },
+              { text: "📡 Capteur TOR (2 costumes)", value: "Capteur_TOR" },
+              { text: "⚡ Moteur FT M1-M4 (4 costumes)", value: "Moteur_FT_M1_M4" },
+              { text: "🚨 Voyant Alarme (4 costumes)", value: "Voyant_Alarme" },
+              { text: "🛑 Bouton Urgence E-Stop (2 costumes)", value: "Bouton_Urgence_ESTOP" },
+              { text: "🧭 Jauge Analogique (5 costumes)", value: "Jauge_Analogique" },
+            ],
+          },
         },
       };
     }
@@ -791,9 +943,9 @@
       this.isConnected = false;
     }
 
-    _buildMotorByte() {
+    _computeMotorStates() {
       const now = performance.now();
-      let byte = 0;
+      const out = [0, 0, 0, 0];
       for (let i = 0; i < 4; i++) {
         let state = this.motors[i];
         const period = this.blinkPeriodsMs[i];
@@ -802,7 +954,16 @@
           const phaseOn = Math.floor(now / (period / 2)) % 2 === 0;
           state = phaseOn ? MOTOR_RIGHT : MOTOR_STOP;
         }
-        byte |= (state & 0b11) << (i * 2);
+        out[i] = state & 0b11;
+      }
+      return out;
+    }
+
+    _buildMotorByte() {
+      const states = this._computeMotorStates();
+      let byte = 0;
+      for (let i = 0; i < 4; i++) {
+        byte |= (states[i] & 0b11) << (i * 2);
       }
       return byte;
     }
@@ -915,7 +1076,228 @@
     // --- Blocs de Base ---
 
     isInterfaceConnected() {
-      return this.isConnected;
+      return this.isConnected || this.scadaConnected;
+    }
+
+    // --- Passerelle Serveur SCADA (WebSocket 20 Hz bidirectionnelle) ---
+
+    _parseScadaValue(raw) {
+      if (typeof raw === "boolean" || typeof raw === "number") return raw;
+      const s = String(raw ?? "").trim();
+      if (s.toLowerCase() === "true") return true;
+      if (s.toLowerCase() === "false") return false;
+      if (s !== "" && !Number.isNaN(Number(s))) return Number(s);
+      return s;
+    }
+
+    async connectScada(args) {
+      const url = String((args && args.URL) || this.scadaUrl || "ws://localhost:8402/ws").trim();
+      this.scadaUrl = url;
+
+      // Ferme une éventuelle connexion WebSocket précédente
+      this.disconnectScada();
+
+      // Si le port série local était ouvert, on évite le double pilotage
+      if (this.isConnected) {
+        await this.disconnectPort();
+      }
+
+      return new Promise((resolve) => {
+        let settled = false;
+        const finish = () => {
+          if (!settled) {
+            settled = true;
+            resolve();
+          }
+        };
+
+        try {
+          const ws = new WebSocket(url);
+          this.scadaWs = ws;
+
+          const timeout = setTimeout(finish, 2500);
+
+          ws.onopen = () => {
+            clearTimeout(timeout);
+            this.scadaConnected = true;
+            try {
+              ws.send(JSON.stringify({ type: "hello", name: "TurboWarp (Scratch)", role: "plc" }));
+            } catch (_) {}
+
+            if (this.scadaSyncTimer) clearInterval(this.scadaSyncTimer);
+            this.scadaSyncTimer = setInterval(() => this._sendScadaSync(), 50);
+            this._sendScadaSync();
+            finish();
+          };
+
+          ws.onmessage = (ev) => {
+            try {
+              const msg = JSON.parse(ev.data);
+              if ((msg.type === "state" || msg.type === "hello") && msg.data) {
+                this._onScadaSnapshot(msg.data);
+              }
+            } catch (_) {}
+          };
+
+          ws.onerror = () => {
+            clearTimeout(timeout);
+            finish();
+          };
+
+          ws.onclose = () => {
+            clearTimeout(timeout);
+            if (this.scadaWs === ws) {
+              this.scadaConnected = false;
+              this.scadaWs = null;
+              if (this.scadaSyncTimer) {
+                clearInterval(this.scadaSyncTimer);
+                this.scadaSyncTimer = null;
+              }
+            }
+            finish();
+          };
+        } catch (err) {
+          console.error("Erreur connexion SCADA WebSocket :", err);
+          finish();
+        }
+      });
+    }
+
+    disconnectScada() {
+      if (this.scadaSyncTimer) {
+        clearInterval(this.scadaSyncTimer);
+        this.scadaSyncTimer = null;
+      }
+      if (this.scadaWs) {
+        try {
+          if (this.scadaWs.readyState === WebSocket.OPEN) {
+            this.scadaWs.send(JSON.stringify({ type: "plc_sync", motors: [0, 0, 0, 0] }));
+          }
+          this.scadaWs.close();
+        } catch (_) {}
+        this.scadaWs = null;
+      }
+      this.scadaConnected = false;
+      this.motors = [MOTOR_STOP, MOTOR_STOP, MOTOR_STOP, MOTOR_STOP];
+    }
+
+    isScadaConnected() {
+      return this.scadaConnected;
+    }
+
+    _onScadaSnapshot(snap) {
+      if (!snap) return;
+
+      // 1. Synchronise E1..E8 + compteurs d'impulsions / encodeurs
+      if (snap.inputs) {
+        let mask = 0;
+        for (let i = 0; i < 8; i++) {
+          const key = `E${i + 1}`;
+          const current = Boolean(snap.inputs[key]);
+          if (current) mask |= (1 << i);
+          if (current && !this.prevInputs[key]) {
+            this.pulseCounts[key] = (this.pulseCounts[key] || 0) + 1;
+            const mappedMotor = this.encoderMap[key];
+            if (mappedMotor !== undefined) {
+              const dir = this.motors[mappedMotor];
+              if (dir === MOTOR_LEFT) {
+                this.axisPositions[mappedMotor] -= 1;
+              } else {
+                this.axisPositions[mappedMotor] += 1;
+              }
+            }
+          }
+          this.prevInputs[key] = current;
+          this.inputs[key] = current;
+        }
+        this.digitalByte = mask;
+      }
+
+      // 2. Synchronise EX / EY
+      if (snap.analog) {
+        if (snap.analog.EX !== undefined) this.analog.EX = Number(snap.analog.EX) || 0;
+        if (snap.analog.EY !== undefined) this.analog.EY = Number(snap.analog.EY) || 0;
+      }
+
+      // 3. Synchronise GEMMA / E-Stop / Tags
+      if (snap.gemma) this.scadaGemma = String(snap.gemma);
+      this.scadaEstop = Boolean(snap.estop);
+      if (snap.tags && typeof snap.tags === "object") {
+        this.scadaTags = { ...snap.tags };
+      }
+
+      // 4. Consomme les écritures SCADA/Recettes/Synoptique destinées à l'automate
+      if (snap.pending_plc_writes && typeof snap.pending_plc_writes === "object") {
+        const keys = Object.keys(snap.pending_plc_writes);
+        if (keys.length > 0) {
+          for (const k of keys) {
+            const val = snap.pending_plc_writes[k];
+            this.scadaTags[k] = val;
+            if (k in this.scadaPublishedTags) {
+              this.scadaPublishedTags[k] = val;
+            }
+            if (!this.scadaPendingAcks.includes(k)) {
+              this.scadaPendingAcks.push(k);
+            }
+          }
+        }
+      }
+    }
+
+    _sendScadaSync() {
+      if (!this.scadaWs || this.scadaWs.readyState !== WebSocket.OPEN) return;
+      const payload = {
+        type: "plc_sync",
+        motors: this._computeMotorStates(),
+        tags: {
+          ...this.scadaPublishedTags,
+          "TW.GrafcetStep": this.grafcetStep,
+          "TW.TwinHealth": this.twinHealthScore,
+        },
+      };
+      if (this.scadaPendingAcks.length > 0) {
+        payload.ack_writes = this.scadaPendingAcks.splice(0);
+      }
+      try {
+        this.scadaWs.send(JSON.stringify(payload));
+      } catch (_) {}
+    }
+
+    publishScadaTag(args) {
+      const key = String((args && args.KEY) || "").trim();
+      if (!key) return;
+      const val = this._parseScadaValue(args.VAL);
+      this.scadaPublishedTags[key] = val;
+      this.scadaTags[key] = val;
+      if (this.scadaWs && this.scadaWs.readyState === WebSocket.OPEN) {
+        try {
+          this.scadaWs.send(JSON.stringify({ type: "plc_sync", tags: { [key]: val } }));
+        } catch (_) {}
+      }
+    }
+
+    getScadaTag(args) {
+      const key = String((args && args.KEY) || "").trim();
+      if (!key) return "";
+      if (key in this.scadaTags) return this.scadaTags[key];
+      if (key in this.scadaPublishedTags) return this.scadaPublishedTags[key];
+      return "";
+    }
+
+    isScadaTagTrue(args) {
+      const v = this.getScadaTag(args);
+      if (typeof v === "boolean") return v;
+      if (typeof v === "number") return v !== 0;
+      const s = String(v).toLowerCase().trim();
+      return s === "true" || s === "1" || s === "on" || s === "oui";
+    }
+
+    getScadaGemma() {
+      return this.scadaGemma || "A1";
+    }
+
+    isScadaEstop() {
+      return Boolean(this.scadaEstop);
     }
 
     setMotorDirection(args) {
@@ -1534,6 +1916,509 @@
 
     getTwinDiagnostic() {
       return this.twinDiagnostic;
+    }
+
+    // =========================================================================
+    // BIBLIOTHÈQUE D'OBJETS INDUSTRIELS SVG INTEGRÉE (INJECTION .sprite3 LIVE)
+    // =========================================================================
+
+    _svgWrap(w, h, body) {
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
+    }
+
+    _getIndustrialLibraryCatalog() {
+      if (this._cachedIndCatalog) return this._cachedIndCatalog;
+      const W = (w, h, b) => this._svgWrap(w, h, b);
+
+      const mkTank = (pct, alarm = false) => {
+        const fluid = alarm ? "#ef4444" : "#0284c7";
+        const stroke = alarm ? "#ef4444" : "#64748b";
+        const fillH = +(92 * (pct / 100)).toFixed(1);
+        const fillY = +(24 + (92 - fillH)).toFixed(1);
+        return W(110, 150, `
+          <defs><linearGradient id="m" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#475569"/><stop offset="35%" stop-color="#cbd5e1"/><stop offset="70%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#334155"/></linearGradient></defs>
+          <ellipse cx="55" cy="20" rx="44" ry="11" fill="url(#m)" stroke="${stroke}" stroke-width="${alarm ? 2.5 : 1.8}"/>
+          <ellipse cx="55" cy="120" rx="44" ry="11" fill="url(#m)" stroke="${stroke}" stroke-width="${alarm ? 2.5 : 1.8}"/>
+          <rect x="11" y="20" width="88" height="100" fill="url(#m)" stroke="${stroke}" stroke-width="${alarm ? 2.5 : 1.8}"/>
+          <rect x="20" y="24" width="70" height="92" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+          <rect x="21" y="${fillY}" width="68" height="${fillH}" rx="2" fill="${fluid}"/>
+          <line x1="12" y1="38" x2="26" y2="38" stroke="#ef4444" stroke-width="2.5"/>
+          <line x1="12" y1="104" x2="26" y2="104" stroke="#f59e0b" stroke-width="2.5"/>
+          <text x="55" y="75" text-anchor="middle" font-size="13" font-weight="bold" font-family="monospace" fill="#ffffff">${alarm ? "ALARME" : pct + "%"}</text>
+          <text x="55" y="145" text-anchor="middle" font-size="11" font-weight="bold" font-family="sans-serif" fill="#e2e8f0">CUVE</text>
+        `);
+      };
+
+      const mkHopper = (pct, pour = false) => {
+        const fh = +(46 * (pct / 100)).toFixed(1);
+        const fy = +(10 + (46 - fh)).toFixed(1);
+        return W(120, 110, `
+          <rect x="10" y="8" width="100" height="50" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+          <rect x="12" y="${fy}" width="96" height="${fh}" fill="#f97316"/>
+          <polygon points="10,58 110,58 76,92 44,92" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+          ${pour ? '<rect x="54" y="92" width="12" height="18" fill="#f97316"/>' : ""}
+          <text x="60" y="38" text-anchor="middle" font-size="12" font-weight="bold" font-family="monospace" fill="#ffffff">${pct}%</text>
+        `);
+      };
+
+      const mkPump = (st, ang = 0) => {
+        const col = st === "run" ? "#10b981" : (st === "fault" ? "#ef4444" : "#475569");
+        const mcol = st === "run" ? "#10b981" : (st === "fault" ? "#ef4444" : "#334155");
+        return W(90, 76, `
+          <rect x="4" y="20" width="28" height="28" rx="4" fill="${mcol}" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="32" y="30" width="10" height="8" fill="#64748b"/>
+          <rect x="58" y="10" width="26" height="14" rx="2" fill="#475569" stroke="#94a3b8" stroke-width="1.8"/>
+          <circle cx="58" cy="34" r="22" fill="${col}" stroke="#cbd5e1" stroke-width="2.2"/>
+          <g transform="rotate(${ang} 58 34)">
+            <line x1="43" y1="34" x2="73" y2="34" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="58" y1="19" x2="58" y2="49" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="58" cy="34" r="5" fill="#1e293b"/>
+          </g>
+          <text x="45" y="72" text-anchor="middle" font-size="11" font-weight="bold" font-family="sans-serif" fill="#e2e8f0">POMPE</text>
+        `);
+      };
+
+      const mkValve = (st) => {
+        const col = st === "open" ? "#10b981" : (st === "fault" ? "#ef4444" : "#475569");
+        return W(84, 72, `
+          <line x1="42" y1="38" x2="42" y2="16" stroke="#94a3b8" stroke-width="4"/>
+          <rect x="24" y="6" width="36" height="14" rx="3" fill="${col}" stroke="#cbd5e1" stroke-width="1.8"/>
+          <polygon points="10,24 10,54 42,39" fill="${col}" stroke="#cbd5e1" stroke-width="2"/>
+          <polygon points="74,24 74,54 42,39" fill="${col}" stroke="#cbd5e1" stroke-width="2"/>
+          <circle cx="42" cy="39" r="5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="42" y="69" text-anchor="middle" font-size="11" font-weight="bold" font-family="sans-serif" fill="#e2e8f0">VANNE</text>
+        `);
+      };
+
+      const mkAgitator = (ph) => {
+        const col = ph > 0 ? "#10b981" : "#475569";
+        const rx = ph === 2 ? 6 : 16;
+        return W(80, 110, `
+          <rect x="22" y="6" width="36" height="24" rx="5" fill="${col}" stroke="#cbd5e1" stroke-width="2"/>
+          <line x1="40" y1="30" x2="40" y2="86" stroke="#94a3b8" stroke-width="4"/>
+          <ellipse cx="${40 - rx - 2}" cy="86" rx="${rx}" ry="6" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+          <ellipse cx="${40 + rx + 2}" cy="86" rx="${rx}" ry="6" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+          <circle cx="40" cy="86" r="4" fill="#1e293b"/>
+          <text x="40" y="106" text-anchor="middle" font-size="10" font-weight="bold" font-family="sans-serif" fill="#e2e8f0">AGITATEUR</text>
+        `);
+      };
+
+      const mkPipeS = (ph) => W(140, 26, `
+        <rect x="2" y="4" width="136" height="18" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+        <rect x="4" y="7" width="132" height="12" rx="2" fill="${ph > 0 ? "#38bdf8" : "#475569"}"/>
+        ${ph > 0 ? `<line x1="8" y1="13" x2="132" y2="13" stroke="#ffffff" stroke-width="4" stroke-dasharray="10 14" stroke-dashoffset="${ph === 1 ? 0 : 12}" stroke-linecap="round"/>` : ""}
+      `);
+
+      const mkPipeE = (ph) => W(76, 76, `
+        <path d="M 10 20 H 56 V 66" fill="none" stroke="#94a3b8" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 10 20 H 56 V 66" fill="none" stroke="${ph > 0 ? "#38bdf8" : "#475569"}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+        ${ph > 0 ? `<path d="M 10 20 H 56 V 66" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="10 14" stroke-dashoffset="${ph === 1 ? 0 : 12}" stroke-linecap="round" stroke-linejoin="round"/>` : ""}
+      `);
+
+      const mkConv = (ph) => {
+        const col = ph > 0 ? "#10b981" : "#64748b";
+        const off = ph === 1 ? 0 : 9;
+        return W(180, 56, `
+          <rect x="20" y="8" width="140" height="28" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+          <circle cx="20" cy="22" r="14" fill="#475569" stroke="#cbd5e1" stroke-width="2"/>
+          <circle cx="160" cy="22" r="14" fill="#475569" stroke="#cbd5e1" stroke-width="2"/>
+          <line x1="20" y1="12" x2="160" y2="12" stroke="${col}" stroke-width="4.5" stroke-dasharray="10 8" stroke-dashoffset="${off}"/>
+          <line x1="20" y1="32" x2="160" y2="32" stroke="${col}" stroke-width="4" stroke-dasharray="10 8" stroke-dashoffset="${9 - off}"/>
+          <text x="90" y="52" text-anchor="middle" font-size="11" font-weight="bold" font-family="sans-serif" fill="#e2e8f0">CONVOYEUR</text>
+        `);
+      };
+
+      const mkBarrier = (ang) => W(160, 104, `
+        <line x1="6" y1="90" x2="154" y2="90" stroke="#64748b" stroke-width="3"/>
+        <g transform="translate(30, 68) rotate(${ang})">
+          <rect x="0" y="-5" width="114" height="10" rx="3" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+          <rect x="16" y="-5" width="16" height="10" fill="#ef4444"/>
+          <rect x="50" y="-5" width="16" height="10" fill="#ef4444"/>
+          <rect x="84" y="-5" width="16" height="10" fill="#ef4444"/>
+        </g>
+        <rect x="14" y="56" width="32" height="34" rx="4" fill="${ang < 0 ? "#10b981" : "#475569"}" stroke="#cbd5e1" stroke-width="2"/>
+        <circle cx="30" cy="68" r="5" fill="#0f172a"/>
+      `);
+
+      const mkElev = (pct) => {
+        const cy = +(14 + 110 * (1 - pct / 100)).toFixed(1);
+        return W(96, 164, `
+          <rect x="16" y="10" width="60" height="144" rx="4" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+          <line x1="46" y1="10" x2="46" y2="${cy}" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="22" y="${cy}" width="48" height="34" rx="4" fill="#0284c7" stroke="#cbd5e1" stroke-width="1.8"/>
+          <text x="46" y="${cy + 21}" text-anchor="middle" font-size="11" font-weight="bold" font-family="monospace" fill="#ffffff">${pct}%</text>
+          <circle cx="86" cy="24" r="6" fill="${pct >= 90 ? "#10b981" : "#475569"}"/>
+          <circle cx="86" cy="140" r="6" fill="${pct <= 10 ? "#38bdf8" : "#475569"}"/>
+        `);
+      };
+
+      const mkCyl = (ext) => {
+        const rod = ext ? 56 : 12;
+        return W(150, 52, `
+          <rect x="6" y="10" width="76" height="28" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="82" y="20" width="${rod}" height="8" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/>
+          <rect x="${82 + rod}" y="12" width="10" height="24" rx="2" fill="${ext ? "#10b981" : "#475569"}" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="44" y="28" text-anchor="middle" font-size="10" font-weight="bold" font-family="sans-serif" fill="#e2e8f0">VÉRIN</text>
+        `);
+      };
+
+      const mkSensor = (on) => W(76, 48, `
+        <rect x="4" y="6" width="68" height="36" rx="7" fill="#1e293b" stroke="${on ? "#10b981" : "#475569"}" stroke-width="2.2"/>
+        <circle cx="20" cy="24" r="7" fill="${on ? "#10b981" : "#475569"}" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="48" y="28" text-anchor="middle" font-size="12" font-weight="bold" font-family="monospace" fill="${on ? "#10b981" : "#94a3b8"}">${on ? "ON" : "OFF"}</text>
+      `);
+
+      const mkMotor = (lbl, col, ang) => W(104, 62, `
+        <rect x="4" y="4" width="96" height="54" rx="7" fill="#1e293b" stroke="${col}" stroke-width="2.2"/>
+        <circle cx="26" cy="31" r="14" fill="${col}" stroke="#cbd5e1" stroke-width="1.8"/>
+        <g transform="rotate(${ang} 26 31)">
+          <line x1="17" y1="31" x2="35" y2="31" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+          <line x1="26" y1="22" x2="26" y2="40" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <text x="68" y="26" text-anchor="middle" font-size="11" font-weight="bold" font-family="sans-serif" fill="#e2e8f0">MOTEUR</text>
+        <text x="68" y="42" text-anchor="middle" font-size="10" font-weight="bold" font-family="monospace" fill="${col}">${lbl}</text>
+      `);
+
+      const mkLamp = (col, txt) => W(76, 86, `
+        <circle cx="38" cy="36" r="28" fill="#1e293b" stroke="#94a3b8" stroke-width="2.5"/>
+        <circle cx="38" cy="36" r="21" fill="${col}" stroke="#0f172a" stroke-width="1.5"/>
+        <circle cx="31" cy="28" r="6" fill="#ffffff" opacity="0.35"/>
+        <text x="38" y="80" text-anchor="middle" font-size="11" font-weight="bold" font-family="sans-serif" fill="#e2e8f0">${txt}</text>
+      `);
+
+      const mkEstop = (pr) => W(84, 84, `
+        <rect x="4" y="4" width="76" height="76" rx="10" fill="#facc15" stroke="#1e293b" stroke-width="3"/>
+        <circle cx="42" cy="42" r="${pr ? 22 : 26}" fill="${pr ? "#dc2626" : "#ef4444"}" stroke="#7f1d1d" stroke-width="3"/>
+        <text x="42" y="46" text-anchor="middle" font-size="11" font-weight="bold" font-family="sans-serif" fill="#ffffff">STOP</text>
+      `);
+
+      const mkGauge = (pct) => {
+        const ang = Math.PI * (1 - pct / 100);
+        const nx = (62 + Math.cos(ang) * 34).toFixed(1);
+        const ny = (66 - Math.sin(ang) * 34).toFixed(1);
+        return W(124, 96, `
+          <rect x="3" y="3" width="118" height="90" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+          <path d="M 22 66 A 40 40 0 0 1 94 42" fill="none" stroke="#10b981" stroke-width="9"/>
+          <path d="M 94 42 A 40 40 0 0 1 102 66" fill="none" stroke="#ef4444" stroke-width="9"/>
+          <line x1="62" y1="66" x2="${nx}" y2="${ny}" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="62" cy="66" r="5" fill="#94a3b8"/>
+          <text x="62" y="86" text-anchor="middle" font-size="12" font-weight="bold" font-family="monospace" fill="${pct >= 85 ? "#ef4444" : "#38bdf8"}">${pct}%</text>
+        `);
+      };
+
+      this._cachedIndCatalog = [
+        { name: "Cuve_Industrielle", label: "Cuve", cat: "Procédé Continu", w: 110, h: 150, costumes: [["Niveau_0", mkTank(0)], ["Niveau_25", mkTank(25)], ["Niveau_50", mkTank(50)], ["Niveau_75", mkTank(75)], ["Niveau_100", mkTank(100)], ["Alarme_Haut", mkTank(95, true)]] },
+        { name: "Tremie_Silo", label: "Trémie / Silo", cat: "Procédé Continu", w: 120, h: 110, costumes: [["Vide", mkHopper(0)], ["Moitie", mkHopper(50)], ["Pleine", mkHopper(95)], ["Versement", mkHopper(70, true)]] },
+        { name: "Pompe_Centrifuge", label: "Pompe", cat: "Procédé Continu", w: 90, h: 76, costumes: [["Arret", mkPump("stop", 0)], ["Marche_1", mkPump("run", 0)], ["Marche_2", mkPump("run", 45)], ["Defaut", mkPump("fault", 0)]] },
+        { name: "Vanne_Industrielle", label: "Vanne", cat: "Procédé Continu", w: 84, h: 72, costumes: [["Fermee", mkValve("closed")], ["Ouverte", mkValve("open")], ["Defaut", mkValve("fault")]] },
+        { name: "Agitateur", label: "Agitateur", cat: "Procédé Continu", w: 80, h: 110, costumes: [["Arret", mkAgitator(0)], ["Rotation_1", mkAgitator(1)], ["Rotation_2", mkAgitator(2)]] },
+        { name: "Tuyau_Droit", label: "Tuyau Droit", cat: "Procédé Continu", w: 140, h: 26, costumes: [["Vide", mkPipeS(0)], ["Flux_1", mkPipeS(1)], ["Flux_2", mkPipeS(2)]] },
+        { name: "Tuyau_Coude", label: "Tuyau Coude", cat: "Procédé Continu", w: 76, h: 76, costumes: [["Vide", mkPipeE(0)], ["Flux_1", mkPipeE(1)], ["Flux_2", mkPipeE(2)]] },
+        { name: "Convoyeur_FT", label: "Convoyeur", cat: "Mécatronique 30 402", w: 180, h: 56, costumes: [["Arret", mkConv(0)], ["Avance_1", mkConv(1)], ["Avance_2", mkConv(2)]] },
+        { name: "Barriere_Parking", label: "Barrière", cat: "Mécatronique 30 402", w: 160, h: 104, costumes: [["Fermee", mkBarrier(0)], ["Mi_Ouverte", mkBarrier(-40)], ["Ouverte", mkBarrier(-80)]] },
+        { name: "Ascenseur_FT", label: "Ascenseur", cat: "Mécatronique 30 402", w: 96, h: 164, costumes: [["RDC", mkElev(0)], ["Milieu", mkElev(50)], ["Etage_1", mkElev(100)]] },
+        { name: "Verin_Lineaire", label: "Vérin", cat: "Mécatronique 30 402", w: 150, h: 52, costumes: [["Rentre", mkCyl(false)], ["Sorti", mkCyl(true)]] },
+        { name: "Capteur_TOR", label: "Capteur TOR", cat: "Mécatronique 30 402", w: 76, h: 48, costumes: [["OFF", mkSensor(false)], ["ON", mkSensor(true)]] },
+        { name: "Moteur_FT_M1_M4", label: "Moteur M1-M4", cat: "Mécatronique 30 402", w: 104, h: 62, costumes: [["Arret", mkMotor("ARRET", "#64748b", 0)], ["Droite_1", mkMotor("DROITE", "#10b981", 0)], ["Droite_2", mkMotor("DROITE", "#10b981", 45)], ["Gauche_1", mkMotor("GAUCHE", "#38bdf8", 22)]] },
+        { name: "Voyant_Alarme", label: "Voyant / Alarme", cat: "Instrumentation SCADA", w: 76, h: 86, costumes: [["Eteint", mkLamp("#334155", "OFF")], ["Vert_OK", mkLamp("#10b981", "OK")], ["Jaune_Warn", mkLamp("#f59e0b", "WARN")], ["Rouge_Alarme", mkLamp("#ef4444", "ALARME")]] },
+        { name: "Bouton_Urgence_ESTOP", label: "Arrêt Urgence", cat: "Instrumentation SCADA", w: 84, h: 84, costumes: [["Relache", mkEstop(false)], ["Enfonce", mkEstop(true)]] },
+        { name: "Jauge_Analogique", label: "Jauge", cat: "Instrumentation SCADA", w: 124, h: 96, costumes: [["0_pct", mkGauge(0)], ["25_pct", mkGauge(25)], ["50_pct", mkGauge(50)], ["75_pct", mkGauge(75)], ["100_Alarme", mkGauge(95)]] },
+      ];
+      return this._cachedIndCatalog;
+    }
+
+    _crc32(bytes) {
+      if (!this._crcTable) {
+        const tbl = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let j = 0; j < 8; j++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          tbl[i] = c >>> 0;
+        }
+        this._crcTable = tbl;
+      }
+      let crc = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = this._crcTable[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    _hexHash32(bytes) {
+      // Empreinte 128 bits déterministe (32 car. hexa) pour nommer les assets dans le ZIP .sprite3
+      let h1 = 0x811c9dc5, h2 = 0x9e3779b9, h3 = 0x85ebca6b, h4 = 0xc2b2ae35;
+      for (let i = 0; i < bytes.length; i++) {
+        const b = bytes[i];
+        h1 = Math.imul(h1 ^ b, 0x01000193) >>> 0;
+        h2 = Math.imul(h2 ^ (b + i), 0x27d4eb2d) >>> 0;
+        h3 = Math.imul(h3 ^ (b ^ 0x5a), 0x165667b1) >>> 0;
+        h4 = Math.imul(h4 ^ ((b << 3) ^ i), 0x85ebca6b) >>> 0;
+      }
+      const hx = (n) => n.toString(16).padStart(8, "0");
+      return hx(h1) + hx(h2) + hx(h3) + hx(h4);
+    }
+
+    _buildStoreZip(files) {
+      // Crée une archive ZIP standard (méthode Store = 0) compatible JSZip / Scratch VM
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const f of files) {
+        const nameBytes = enc.encode(f.name);
+        const data = f.data;
+        const crc = this._crc32(data);
+        const size = data.length;
+
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0, true);
+        lv.setUint16(8, 0, true); // Store
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lh.set(nameBytes, 30);
+
+        const ch = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        ch.set(nameBytes, 46);
+
+        localParts.push(lh, data);
+        centralParts.push(ch);
+        offset += lh.length + data.length;
+      }
+
+      const centralSize = centralParts.reduce((s, a) => s + a.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+
+      const total = offset + centralSize + eocd.length;
+      const out = new Uint8Array(total);
+      let pos = 0;
+      for (const part of localParts) { out.set(part, pos); pos += part.length; }
+      for (const part of centralParts) { out.set(part, pos); pos += part.length; }
+      out.set(eocd, pos);
+      return out;
+    }
+
+    _makeSprite3Bytes(obj) {
+      const enc = new TextEncoder();
+      const files = [];
+      const costumes = [];
+      for (const [cname, svgText] of obj.costumes) {
+        const bytes = enc.encode(svgText);
+        const assetId = this._hexHash32(bytes);
+        const md5ext = `${assetId}.svg`;
+        costumes.push({
+          name: cname,
+          bitmapResolution: 1,
+          dataFormat: "svg",
+          assetId,
+          md5ext,
+          rotationCenterX: obj.w / 2,
+          rotationCenterY: obj.h / 2,
+        });
+        files.push({ name: md5ext, data: bytes });
+      }
+
+      const spriteJson = {
+        isStage: false,
+        name: obj.name,
+        variables: {},
+        lists: {},
+        broadcasts: {},
+        blocks: {},
+        comments: {},
+        currentCostume: 0,
+        costumes,
+        sounds: [],
+        volume: 100,
+        visible: true,
+        x: 0,
+        y: 0,
+        size: 85,
+        direction: 90,
+        draggable: true,
+        rotationStyle: "all around",
+      };
+      files.unshift({ name: "sprite.json", data: enc.encode(JSON.stringify(spriteJson)) });
+      return this._buildStoreZip(files);
+    }
+
+    _downloadSprite3(obj) {
+      const bytes = this._makeSprite3Bytes(obj);
+      const blob = new Blob([bytes], { type: "application/zip" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${obj.name}.sprite3`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    }
+
+    async addIndustrialSprite(args) {
+      const targetName = String((args && args.OBJ) || "Cuve_Industrielle");
+      const cat = this._getIndustrialLibraryCatalog();
+      const obj = cat.find((o) => o.name === targetName) || cat[0];
+      if (!obj) return;
+
+      const bytes = this._makeSprite3Bytes(obj);
+      if (Scratch && Scratch.vm && typeof Scratch.vm.addSprite === "function") {
+        try {
+          await Scratch.vm.addSprite(bytes);
+          return true;
+        } catch (err) {
+          console.warn("addSprite VM fallback téléchargement :", err);
+        }
+      }
+      this._downloadSprite3(obj);
+      return false;
+    }
+
+    toggleIndustrialLibrary(args) {
+      const show = String((args && args.STATE) || "SHOW").toUpperCase() === "SHOW";
+      if (!show) {
+        if (this.libraryPanel) this.libraryPanel.style.display = "none";
+        return;
+      }
+      this._ensureIndustrialLibraryPanel();
+      this.libraryPanel.style.display = "flex";
+    }
+
+    _ensureIndustrialLibraryPanel() {
+      if (this.libraryPanel) return;
+
+      const panel = document.createElement("div");
+      panel.style.cssText = `
+        position: fixed; right: 18px; top: 58px; width: 410px; max-height: 82vh;
+        background: #0f172a; color: #e2e8f0; border: 2px solid #6D28D9; border-radius: 10px;
+        box-shadow: 0 14px 36px rgba(0,0,0,0.55); z-index: 99999;
+        display: flex; flex-direction: column; font-family: "Segoe UI", system-ui, sans-serif;
+        overflow: hidden;
+      `;
+
+      const head = document.createElement("div");
+      head.style.cssText = `
+        background: linear-gradient(90deg, #4C1D95, #6D28D9); color: #fff;
+        padding: 9px 12px; font-weight: 700; font-size: 13px;
+        display: flex; align-items: center; justify-content: space-between; cursor: move; user-select: none;
+      `;
+      head.innerHTML = `<span>🏭 Bibliothèque d'Objets Industriels (SVG)</span>`;
+      const closeBtn = document.createElement("button");
+      closeBtn.textContent = "✕";
+      closeBtn.style.cssText = "background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:4px;padding:2px 8px;cursor:pointer;font-weight:700;";
+      closeBtn.onclick = () => { panel.style.display = "none"; };
+      head.appendChild(closeBtn);
+
+      // Drag du panneau
+      let drag = null;
+      head.addEventListener("pointerdown", (e) => {
+        if (e.target === closeBtn) return;
+        const r = panel.getBoundingClientRect();
+        drag = { sx: e.clientX, sy: e.clientY, l: r.left, t: r.top };
+        head.setPointerCapture(e.pointerId);
+      });
+      head.addEventListener("pointermove", (e) => {
+        if (!drag) return;
+        panel.style.right = "auto";
+        panel.style.left = `${Math.max(8, drag.l + e.clientX - drag.sx)}px`;
+        panel.style.top = `${Math.max(8, drag.t + e.clientY - drag.sy)}px`;
+      });
+      head.addEventListener("pointerup", () => { drag = null; });
+
+      const body = document.createElement("div");
+      body.style.cssText = "padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;";
+
+      const status = document.createElement("div");
+      status.style.cssText = "background:#1e293b;border-top:1px solid #334155;padding:7px 12px;font-size:11.5px;color:#94a3b8;";
+      status.textContent = "Cliquez sur un objet pour l'ajouter directement sur la scène (avec ses costumes multi-états).";
+
+      const catalog = this._getIndustrialLibraryCatalog();
+      const cats = ["Procédé Continu", "Mécatronique 30 402", "Instrumentation SCADA"];
+
+      for (const catName of cats) {
+        const secTitle = document.createElement("div");
+        secTitle.textContent = catName;
+        secTitle.style.cssText = "font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:#a78bfa;";
+        body.appendChild(secTitle);
+
+        const grid = document.createElement("div");
+        grid.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:7px;";
+
+        for (const obj of catalog.filter((o) => o.cat === catName)) {
+          const card = document.createElement("div");
+          card.style.cssText = `
+            background:#1e293b;border:1px solid #334155;border-radius:7px;padding:6px;
+            display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;
+          `;
+          card.onmouseenter = () => { card.style.borderColor = "#a78bfa"; };
+          card.onmouseleave = () => { card.style.borderColor = "#334155"; };
+
+          const thumb = document.createElement("img");
+          const previewSvg = obj.costumes[Math.min(1, obj.costumes.length - 1)][1];
+          thumb.src = "data:image/svg+xml;utf8," + encodeURIComponent(previewSvg);
+          thumb.style.cssText = "width:62px;height:52px;object-fit:contain;pointer-events:none;";
+
+          const lbl = document.createElement("div");
+          lbl.textContent = obj.label;
+          lbl.style.cssText = "font-size:11px;font-weight:600;text-align:center;color:#f1f5f9;";
+
+          const sub = document.createElement("div");
+          sub.style.cssText = "display:flex;align-items:center;gap:4px;width:100%;justify-content:center;";
+          const badge = document.createElement("span");
+          badge.textContent = `${obj.costumes.length} ét.`;
+          badge.style.cssText = "font-size:10px;color:#94a3b8;";
+          const dlBtn = document.createElement("button");
+          dlBtn.textContent = "⬇";
+          dlBtn.title = `Télécharger ${obj.name}.sprite3`;
+          dlBtn.style.cssText = "background:#334155;color:#e2e8f0;border:none;border-radius:4px;padding:1px 5px;font-size:10px;cursor:pointer;";
+          dlBtn.onclick = (ev) => {
+            ev.stopPropagation();
+            this._downloadSprite3(obj);
+            status.textContent = `⬇ Téléchargé : ${obj.name}.sprite3`;
+            status.style.color = "#38bdf8";
+          };
+          sub.appendChild(badge);
+          sub.appendChild(dlBtn);
+
+          card.appendChild(thumb);
+          card.appendChild(lbl);
+          card.appendChild(sub);
+
+          card.onclick = async () => {
+            const injected = await this.addIndustrialSprite({ OBJ: obj.name });
+            status.textContent = injected
+              ? `✅ "${obj.name}" ajouté sur la scène (${obj.costumes.length} costumes SVG) !`
+              : `⬇ "${obj.name}.sprite3" téléchargé (importez-le dans Scratch).`;
+            status.style.color = "#34d399";
+          };
+
+          grid.appendChild(card);
+        }
+        body.appendChild(grid);
+      }
+
+      panel.appendChild(head);
+      panel.appendChild(body);
+      panel.appendChild(status);
+      document.body.appendChild(panel);
+      this.libraryPanel = panel;
     }
   }
 

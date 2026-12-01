@@ -1,0 +1,2769 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FBD Studio CEI 61131-3 — Logigramme & PID [fischertechnik 30 402]</title>
+  <style>
+/* ==========================================================================
+   FBD Studio CEI 61131-3 — Design Industriel Sombre (cohérent SCADA ISA-101)
+   ========================================================================== */
+
+:root {
+  --bg: #0d1117;
+  --panel: #141a23;
+  --elev: #1c2432;
+  --border: #2a3648;
+  --text: #e2e8f0;
+  --muted: #8b9bb4;
+  --accent: #38bdf8;
+  --ok: #10b981;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.hidden { display: none !important; }
+.row { display: flex; align-items: center; gap: 6px; }
+
+/* ---------------- TOPBAR ---------------- */
+.topbar {
+  background: #10151e;
+  border-bottom: 1px solid var(--border);
+  padding: 7px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand { display: flex; align-items: center; gap: 9px; }
+.brand-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #0ea5e9, #6366f1);
+  color: #fff;
+  font-weight: 800;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+}
+.brand-title { font-weight: 700; font-size: 13.5px; }
+.brand-sub { font-size: 11px; color: var(--muted); }
+
+.toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sep { width: 1px; height: 22px; background: var(--border); margin: 0 2px; }
+
+.btn {
+  border: 1px solid var(--border);
+  background: var(--elev);
+  color: var(--text);
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover { background: #263246; border-color: var(--accent); }
+.btn-primary { background: #0369a1; border-color: #0284c7; color: #fff; }
+.btn-primary:hover { background: #0284c7; }
+.btn-ok { background: #065f46; border-color: #10b981; color: #ecfdf5; }
+.btn-ok.active { background: #10b981; color: #052e16; }
+.btn-danger { background: #7f1d1d; border-color: #ef4444; color: #fff; }
+.btn-online { background: rgba(16, 185, 129, 0.22); border-color: var(--ok); color: #34d399; }
+.btn-sm { padding: 4px 8px; font-size: 11.5px; }
+
+.input {
+  background: #0f141c;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+  max-width: 280px;
+}
+
+.status-pills { display: flex; gap: 6px; }
+.pill {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--elev);
+  border: 1px solid var(--border);
+  min-width: 72px;
+  text-align: center;
+}
+.pill.run { border-color: var(--ok); color: #34d399; background: rgba(16, 185, 129, 0.14); }
+.pill.bridge { border-color: var(--accent); color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+
+/* ---------------- WORKSPACE ---------------- */
+.workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 225px 1fr 275px;
+  min-height: 0;
+}
+
+.panel {
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.panel-right { border-right: none; border-left: 1px solid var(--border); }
+
+.panel-head {
+  padding: 8px 10px;
+  font-weight: 700;
+  font-size: 12px;
+  border-bottom: 1px solid var(--border);
+  background: #11161f;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.panel-hint {
+  padding: 7px 10px;
+  font-size: 11px;
+  color: var(--muted);
+  border-bottom: 1px solid #1e2736;
+}
+
+.palette-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 10px; }
+.pal-cat-title {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+.pal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.pal-item {
+  background: var(--elev);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 5px;
+  padding: 6px 7px;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+.pal-item:hover { background: #263348; transform: translateY(-1px); }
+
+/* ---------------- CANVAS FBD ---------------- */
+.canvas-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.preset-banner {
+  background: #131b26;
+  border-bottom: 1px solid var(--border);
+  padding: 6px 12px;
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+.canvas-viewport {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+  background-color: #0b0f15;
+  background-image:
+    radial-gradient(#1f2a3c 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.canvas-board {
+  position: relative;
+  width: 1500px;
+  height: 920px;
+}
+
+.wire-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.wire-path {
+  fill: none;
+  stroke: #475569;
+  stroke-width: 2.5;
+  pointer-events: stroke;
+  cursor: pointer;
+  transition: stroke 0.08s;
+}
+.wire-path.hit {
+  stroke: transparent;
+  stroke-width: 12;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.wire-path.bool-on { stroke: #10b981; stroke-width: 3.2; filter: drop-shadow(0 0 4px rgba(16,185,129,0.5)); }
+.wire-path.num { stroke: #38bdf8; stroke-width: 2.6; }
+.wire-path.selected { stroke: #f59e0b !important; stroke-width: 3.8; }
+.wire-preview { fill: none; stroke: #f59e0b; stroke-width: 2.5; stroke-dasharray: 6 4; }
+
+.wire-pill-bg { fill: #0d1117; stroke: #38bdf8; stroke-width: 1; rx: 4; }
+.wire-pill-txt { fill: #7dd3fc; font-family: var(--mono); font-size: 10.5px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+
+.block-layer { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+
+/* ---------------- BLOC FBD ---------------- */
+.fbd-block {
+  position: absolute;
+  min-width: 156px;
+  background: #161d28;
+  border: 1.5px solid #334155;
+  border-radius: 7px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+  user-select: none;
+}
+.fbd-block.selected {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3), 0 8px 20px rgba(0, 0, 0, 0.5);
+}
+.fbd-block.active-out { border-color: #10b981; }
+
+.blk-head {
+  padding: 5px 8px;
+  border-radius: 5px 5px 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  cursor: grab;
+  background: #1d2636;
+  border-bottom: 1px solid #2b384d;
+}
+.blk-head:active { cursor: grabbing; }
+.blk-type {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: #fff;
+}
+.blk-title { font-size: 11px; font-weight: 600; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 115px; }
+
+.blk-body {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  gap: 10px;
+}
+.blk-col { display: flex; flex-direction: column; gap: 5px; }
+.blk-col-out { align-items: flex-end; }
+
+.port-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: #cbd5e1;
+  position: relative;
+}
+.port-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #334155;
+  border: 2px solid #94a3b8;
+  cursor: crosshair;
+  transition: transform 0.1s, background 0.1s;
+}
+.port-dot:hover { transform: scale(1.25); border-color: #f59e0b; }
+.port-dot.pin-in { margin-left: -7px; }
+.port-dot.pin-out { margin-right: -7px; }
+.port-dot.bool-on { background: #10b981; border-color: #6ee7b7; }
+.port-dot.num { background: #0284c7; border-color: #7dd3fc; }
+.port-dot.wiring { background: #f59e0b; border-color: #fef08a; transform: scale(1.3); }
+
+.blk-live {
+  border-top: 1px solid #222e40;
+  padding: 4px 8px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: #94a3b8;
+  background: #11161f;
+  border-radius: 0 0 6px 6px;
+}
+.live-bar-track {
+  height: 5px;
+  background: #1e293b;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 3px;
+}
+.live-bar-fill { height: 100%; background: #38bdf8; width: 0%; transition: width 0.06s; }
+
+.canvas-footer {
+  background: #10151e;
+  border-top: 1px solid var(--border);
+  padding: 5px 12px;
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* ---------------- INSPECTEUR & IO LOCAL ---------------- */
+.inspector-box {
+  padding: 10px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.insp-field { display: flex; flex-direction: column; gap: 3px; }
+.insp-field label { font-size: 11px; color: var(--muted); font-weight: 600; }
+.insp-field input, .insp-field select {
+  background: #0f141c;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 5px 7px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.io-panel { padding: 8px 10px; display: flex; flex-direction: column; gap: 7px; border-top: 1px solid #1e2736; }
+.io-sub { font-size: 10.5px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.io-grid-8 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.io-btn {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--elev);
+  color: var(--muted);
+  cursor: pointer;
+}
+.io-btn.on { background: rgba(16, 185, 129, 0.25); border-color: var(--ok); color: #34d399; }
+
+.slider-row { display: grid; grid-template-columns: 26px 1fr 38px; align-items: center; gap: 6px; font-size: 11.5px; }
+.chk-mini { font-size: 11px; font-weight: 500; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+
+.motors-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.m-badge {
+  background: #0f141c;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+.m-badge.on { border-color: var(--accent); color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+
+/* ---------------- MODALE CODE ST ---------------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  display: grid;
+  place-items: center;
+  z-index: 200;
+}
+.modal-card {
+  width: min(760px, 92vw);
+  max-height: 82vh;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-head {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+}
+.st-pre {
+  margin: 0;
+  padding: 14px;
+  overflow: auto;
+  background: #0b0f15;
+  color: #93c5fd;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+  </style>
+</head>
+<body>
+  <!-- =================================================================== -->
+  <!-- BARRE SUPÉRIEURE                                                    -->
+  <!-- =================================================================== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">FBD</div>
+      <div>
+        <div class="brand-title">FBD Studio — CEI 61131-3</div>
+        <div class="brand-sub">Logigramme, Régulation PID &amp; Générateur ST [30 402]</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button id="btnSerial" class="btn" title="Connecter directement le 30 402 en Web Serial">🔌 30 402 (SIM)</button>
+      <button id="btnScadaBridge" class="btn" title="Connecter au Serveur SCADA Python (ws://127.0.0.1:8402/ws)">🌐 Serveur SCADA</button>
+      <span class="sep"></span>
+      <button id="btnRun" class="btn btn-ok">▶ RUN</button>
+      <button id="btnStop" class="btn btn-danger">⏹ STOP</button>
+      <button id="btnStep" class="btn" title="Exécuter 1 cycle de 50 ms">⏭ PAS</button>
+      <button id="btnReset" class="btn" title="Réinitialiser les mémoires (timers, PID, bascules)">🔄 RESET</button>
+      <span class="sep"></span>
+      <select id="presetSelect" class="input" title="Charger un projet pré-câblé"></select>
+      <span class="sep"></span>
+      <button id="btnShowST" class="btn btn-primary" title="Afficher le code Structured Text IEC 61131-3 équivalent">📜 Voir Code ST</button>
+      <button id="btnExportJson" class="btn" title="Exporter le schéma (.json)">💾</button>
+      <button id="btnImportJson" class="btn" title="Importer un schéma (.json)">📂</button>
+      <button id="btnClear" class="btn" title="Vider la feuille">🗑️</button>
+      <input id="fileImport" type="file" accept=".json" style="display:none">
+    </div>
+
+    <div class="status-pills">
+      <span id="pillRun" class="pill">STOP</span>
+      <span id="pillConn" class="pill">SIM LOCAL</span>
+    </div>
+  </header>
+
+  <!-- =================================================================== -->
+  <!-- ESPACE DE TRAVAIL 3 COLONNES                                        -->
+  <!-- =================================================================== -->
+  <main class="workspace">
+    <!-- COLONNE GAUCHE : PALETTE DE BLOCS -->
+    <aside class="panel panel-left">
+      <div class="panel-head">🧩 Palette de Blocs FBD</div>
+      <div class="panel-hint">Cliquez un bloc pour l'ajouter sur la feuille. Cliquez un port <b>sortie → entrée</b> pour câbler.</div>
+      <div id="paletteList" class="palette-list"></div>
+    </aside>
+
+    <!-- CENTRE : FEUILLE DE CÂBLAGE INTERACTIVE -->
+    <section class="canvas-col">
+      <div id="presetBanner" class="preset-banner"></div>
+      <div id="canvasViewport" class="canvas-viewport">
+        <div id="canvasBoard" class="canvas-board">
+          <svg id="wireLayer" class="wire-layer"></svg>
+          <div id="blockLayer" class="block-layer"></div>
+        </div>
+      </div>
+      <div class="canvas-footer">
+        <span id="wireHint">Astuce : cliquez une sortie (droite) puis une entrée (gauche) pour relier • Double-clic sur un fil pour le supprimer • Touche Suppr pour effacer le bloc sélectionné</span>
+        <span class="mono" id="lblCycleInfo">Cycle: 0 | Blocs: 0 | Fils: 0</span>
+      </div>
+    </section>
+
+    <!-- COLONNE DROITE : INSPECTEUR + SIMULATEUR LOCAL -->
+    <aside class="panel panel-right">
+      <div class="panel-head">🔧 Inspecteur de Bloc</div>
+      <div id="inspectorBox" class="inspector-box">
+        <div class="muted">Sélectionnez un bloc sur la feuille pour éditer ses paramètres (Kp/Ki/Kd, PT, seuil, broche E/S, Tag SCADA...).</div>
+      </div>
+
+      <div class="panel-head" style="margin-top:6px;">
+        <span>🎛️ Bornier 30 402 &amp; Sim. Locale</span>
+        <label class="chk-mini"><input id="chkLocalTank" type="checkbox" checked> Physique Cuve</label>
+      </div>
+      <div class="io-panel">
+        <div class="io-sub">Entrées E1..E8</div>
+        <div id="localInputs" class="io-grid-8"></div>
+
+        <div class="io-sub">Analogiques EX / EY</div>
+        <label class="slider-row">
+          <span class="mono">EX</span>
+          <input id="simExSlider" type="range" min="0" max="1000" value="320">
+          <span class="mono" id="lblSimEx">320</span>
+        </label>
+        <label class="slider-row">
+          <span class="mono">EY</span>
+          <input id="simEySlider" type="range" min="0" max="1000" value="500">
+          <span class="mono" id="lblSimEy">500</span>
+        </label>
+        <label class="slider-row">
+          <span class="mono" title="Tag PLC_PRG.nConsigne (synchronisé avec SCADA si connecté)">SP</span>
+          <input id="simSpSlider" type="range" min="0" max="1000" value="600">
+          <span class="mono" id="lblSimSp">600</span>
+        </label>
+
+        <div class="io-sub">Sorties Moteurs M1..M4</div>
+        <div id="localMotors" class="motors-row"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MODALE CODE ST ÉQUIVALENT -->
+  <div id="stModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>📜 Code Structured Text (IEC 61131-3) généré — Compatible CODESYS Studio</span>
+        <div class="row">
+          <button id="btnCopyST" class="btn btn-primary btn-sm">📋 Copier</button>
+          <button id="btnCloseST" class="btn btn-sm">✕ Fermer</button>
+        </div>
+      </div>
+      <pre id="stCodePre" class="st-pre"></pre>
+    </div>
+  </div>
+
+  <script>
+/**
+ * CODESYS Educatif — Pilote Web Serial pour fischertechnik Intelligent Interface 30 402
+ * Protocole 9600 8N1, Watchdog 300ms (boucle 45ms), 0xC1 / 0xC5 (EX) / 0xC9 (EY)
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) {
+    module.exports = factory();
+  } else {
+    root.FT30402Serial = factory();
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  const CMD_ONLY_DIGITAL = 0xC1;
+  const CMD_READ_EX = 0xC5;
+  const CMD_READ_EY = 0xC9;
+
+  class FT30402Driver {
+    constructor(onStatusChange, onBridgeState) {
+      this.onStatusChange = onStatusChange || (() => {});
+      this.onBridgeState = onBridgeState || (() => {});
+      this.port = null;
+      this.reader = null;
+      this.writer = null;
+      this.ws = null;
+      this.mode = "SIM"; // "SIM" | "SERIAL" | "BRIDGE"
+      this.connected = false;
+      this.polling = false;
+      this.toggleAnalog = false;
+
+      this.hwInputs = { E1: false, E2: false, E3: false, E4: false, E5: false, E6: false, E7: false, E8: false };
+      this.hwAnalog = { EX: 500, EY: 500 };
+      this.motors = [0, 0, 0, 0];
+      this.lastTx = [CMD_READ_EX, 0];
+      this.lastRx = [0, 0, 0];
+      this.bridgeGemma = "F1";
+      this.bridgeEstop = false;
+    }
+
+    buildMotorByte() {
+      return (this.motors[0] & 3) | ((this.motors[1] & 3) << 2) | ((this.motors[2] & 3) << 4) | ((this.motors[3] & 3) << 6);
+    }
+
+    setMotors(m1, m2, m3, m4) {
+      this.motors[0] = m1 & 3;
+      this.motors[1] = m2 & 3;
+      this.motors[2] = m3 & 3;
+      this.motors[3] = m4 & 3;
+    }
+
+    async connect() {
+      if (this.mode === "BRIDGE") this.disconnectBridge();
+      if (typeof navigator === "undefined" || !("serial" in navigator)) {
+        throw new Error("Web Serial indisponible : ouvrez ce fichier dans Google Chrome ou Microsoft Edge.");
+      }
+      this.port = await navigator.serial.requestPort();
+      await this.port.open({ baudRate: 9600, dataBits: 8, stopBits: 1, parity: "none", flowControl: "none" });
+      this.writer = this.port.writable.getWriter();
+      this.reader = this.port.readable.getReader();
+      this.mode = "SERIAL";
+      this.connected = true;
+      this.onStatusChange(true, "SERIAL");
+      this._pollLoop();
+    }
+
+    async disconnect() {
+      if (this.mode === "BRIDGE") {
+        this.disconnectBridge();
+        return;
+      }
+      this.polling = false;
+      try {
+        if (this.writer) {
+          await this.writer.write(new Uint8Array([CMD_ONLY_DIGITAL, 0x00]));
+          this.writer.releaseLock();
+        }
+      } catch (_) {}
+      try {
+        if (this.reader) {
+          await this.reader.cancel();
+          this.reader.releaseLock();
+        }
+      } catch (_) {}
+      try {
+        if (this.port) await this.port.close();
+      } catch (_) {}
+      this.writer = null;
+      this.reader = null;
+      this.port = null;
+      this.mode = "SIM";
+      this.connected = false;
+      for (let i = 1; i <= 8; i++) this.hwInputs[`E${i}`] = false;
+      this.onStatusChange(false, "SIM");
+    }
+
+    connectBridge(wsUrl, clientName = "CODESYS Studio (ST)") {
+      return new Promise((resolve, reject) => {
+        if (this.mode === "SERIAL") {
+          this.disconnect();
+        }
+        const defaultUrl = (typeof location !== "undefined" && location.protocol.startsWith("http"))
+          ? `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/ws`
+          : "ws://127.0.0.1:8402/ws";
+        const url = wsUrl || defaultUrl;
+        let settled = false;
+        const sock = new WebSocket(url);
+        this.ws = sock;
+
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            try { sock.close(); } catch (_) {}
+            reject(new Error(`Serveur SCADA injoignable sur ${url}. Lancez 'python -m scada_server.server'.`));
+          }
+        }, 3500);
+
+        sock.onopen = () => {
+          clearTimeout(timer);
+          this.mode = "BRIDGE";
+          this.connected = true;
+          sock.send(JSON.stringify({ type: "hello", name: clientName, role: "plc" }));
+          this.onStatusChange(true, "BRIDGE");
+          if (!settled) { settled = true; resolve(true); }
+        };
+
+        sock.onmessage = (ev) => {
+          try {
+            const msg = JSON.parse(ev.data);
+            if ((msg.type === "state" || msg.type === "hello") && msg.data) {
+              const d = msg.data;
+              if (d.inputs) {
+                for (let i = 1; i <= 8; i++) {
+                  this.hwInputs[`E${i}`] = Boolean(d.inputs[`E${i}`]);
+                }
+              }
+              if (d.analog) {
+                this.hwAnalog.EX = Number(d.analog.EX || 0);
+                this.hwAnalog.EY = Number(d.analog.EY || 0);
+              }
+              this.lastRx = [Number(d.e_mask || 0), (this.hwAnalog.EX >> 8) & 0xFF, this.hwAnalog.EX & 0xFF];
+              this.lastTx = [CMD_READ_EX, Number(d.m_mask || 0)];
+              this.bridgeGemma = d.gemma || "F1";
+              this.bridgeEstop = Boolean(d.estop);
+              this.onBridgeState(d);
+            }
+          } catch (_) {}
+        };
+
+        sock.onerror = () => {
+          clearTimeout(timer);
+          if (!settled) {
+            settled = true;
+            reject(new Error(`Connexion WebSocket refusée (${url}). Vérifiez que le serveur SCADA Python est lancé.`));
+          }
+        };
+
+        sock.onclose = () => {
+          clearTimeout(timer);
+          if (this.ws === sock) {
+            this.ws = null;
+            if (this.mode === "BRIDGE") {
+              this.mode = "SIM";
+              this.connected = false;
+              for (let i = 1; i <= 8; i++) this.hwInputs[`E${i}`] = false;
+              this.onStatusChange(false, "SIM");
+            }
+          }
+        };
+      });
+    }
+
+    disconnectBridge() {
+      if (this.ws) {
+        try { this.ws.send(JSON.stringify({ type: "plc_sync", motors: [0, 0, 0, 0] })); } catch (_) {}
+        try { this.ws.close(); } catch (_) {}
+        this.ws = null;
+      }
+      if (this.mode === "BRIDGE") {
+        this.mode = "SIM";
+        this.connected = false;
+        for (let i = 1; i <= 8; i++) this.hwInputs[`E${i}`] = false;
+        this.onStatusChange(false, "SIM");
+      }
+    }
+
+    sendPlcSync(tags = null, ackWrites = null) {
+      if (this.mode !== "BRIDGE" || !this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+      const payload = { type: "plc_sync", motors: this.motors.slice(0, 4) };
+      if (tags && typeof tags === "object") payload.tags = tags;
+      if (ackWrites && ackWrites.length) payload.ack_writes = ackWrites;
+      try { this.ws.send(JSON.stringify(payload)); } catch (_) {}
+    }
+
+    async _readBytes(expectedCount, timeoutMs = 150) {
+      const buffer = new Uint8Array(expectedCount);
+      let offset = 0;
+      const start = performance.now();
+      while (offset < expectedCount) {
+        if (performance.now() - start > timeoutMs) return null;
+        const timeoutPromise = new Promise((r) => setTimeout(() => r({ timeout: true }), timeoutMs));
+        const res = await Promise.race([this.reader.read(), timeoutPromise]);
+        if (res.timeout || res.done) return null;
+        if (res.value) {
+          for (let i = 0; i < res.value.length && offset < expectedCount; i++) {
+            buffer[offset++] = res.value[i];
+          }
+        }
+      }
+      return buffer;
+    }
+
+    async _pollLoop() {
+      if (this.polling) return;
+      this.polling = true;
+      while (this.polling && this.connected && this.writer && this.reader) {
+        try {
+          const ch = this.toggleAnalog ? "EX" : "EY";
+          this.toggleAnalog = !this.toggleAnalog;
+          const cmd = ch === "EX" ? CMD_READ_EX : CMD_READ_EY;
+          const mByte = this.buildMotorByte();
+          this.lastTx = [cmd, mByte];
+          await this.writer.write(new Uint8Array(this.lastTx));
+          const resp = await this._readBytes(3, 150);
+          if (resp && resp.length === 3) {
+            this.lastRx = [resp[0], resp[1], resp[2]];
+            for (let i = 0; i < 8; i++) {
+              this.hwInputs[`E${i + 1}`] = Boolean(resp[0] & (1 << i));
+            }
+            this.hwAnalog[ch] = (resp[1] << 8) | resp[2];
+          }
+        } catch (err) {
+          if (err.name === "NetworkError" || err.name === "InvalidStateError") {
+            await this.disconnect();
+            break;
+          }
+        }
+        await new Promise((r) => setTimeout(r, 45));
+      }
+    }
+  }
+
+  return { FT30402Driver };
+});
+
+  </script>
+  <script>
+/**
+ * FBD Studio Educatif & Pro — Moteur Function Block Diagram (CEI 61131-3)
+ * Compatible Navigateur (window.FBDEngine) et Node.js (module.exports)
+ *
+ * Blocs supportés :
+ *  - Entrées/Constantes : IN_BOOL, IN_ANALOG, CONST
+ *  - Sorties            : OUT_MOTOR, OUT_LAMP, OUT_TAG
+ *  - Logique            : AND, OR, XOR, NOT, SR, RS, R_TRIG, F_TRIG
+ *  - Temps / Comptage   : TON, TOF, TP, CTU
+ *  - Analogique / Pro   : CMP, HYST, SCALE, MOV_AVG, PID
+ *
+ * Inclut également un générateur de code Structured Text (IEC 61131-3)
+ * directement compilable par codesys_studio/st_engine.js.
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) {
+    module.exports = factory();
+  } else {
+    root.FBDEngine = factory();
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  const BLOCK_CATALOG = {
+    IN_BOOL: {
+      cat: "Entrées",
+      label: "Entrée Digitale",
+      short: "IN BOOL",
+      color: "#10b981",
+      inputs: [],
+      outputs: [{ id: "Q", label: "Q", type: "BOOL" }],
+      defaultParams: { source: "E1" }, // E1..E8 ou nom de tag SCADA
+    },
+    IN_ANALOG: {
+      cat: "Entrées",
+      label: "Entrée Analogique / Tag",
+      short: "IN NUM",
+      color: "#38bdf8",
+      inputs: [],
+      outputs: [{ id: "VAL", label: "VAL", type: "REAL" }],
+      defaultParams: { source: "EX" }, // EX, EY ou PLC_PRG.nConsigne
+    },
+    CONST: {
+      cat: "Entrées",
+      label: "Constante",
+      short: "CONST",
+      color: "#64748b",
+      inputs: [],
+      outputs: [{ id: "VAL", label: "VAL", type: "REAL" }],
+      defaultParams: { value: 600 },
+    },
+    OUT_MOTOR: {
+      cat: "Sorties",
+      label: "Moteur 30 402 (2 sens)",
+      short: "MOTEUR",
+      color: "#f59e0b",
+      inputs: [
+        { id: "FWD", label: "DROITE", type: "BOOL" },
+        { id: "REV", label: "GAUCHE", type: "BOOL" },
+      ],
+      outputs: [],
+      defaultParams: { target: "M1" }, // M1..M4
+    },
+    OUT_LAMP: {
+      cat: "Sorties",
+      label: "Lampe / Vanne / LED",
+      short: "SORTIE",
+      color: "#f59e0b",
+      inputs: [{ id: "EN", label: "MARCHE", type: "BOOL" }],
+      outputs: [],
+      defaultParams: { target: "M2" }, // M1..M4
+    },
+    OUT_TAG: {
+      cat: "Sorties",
+      label: "Tag SCADA (Publication)",
+      short: "TAG",
+      color: "#a855f7",
+      inputs: [{ id: "IN", label: "IN", type: "ANY" }],
+      outputs: [],
+      defaultParams: { tag: "PLC_PRG.bAlarme" },
+    },
+    AND: {
+      cat: "Logique",
+      label: "Porte ET (AND)",
+      short: "& AND",
+      color: "#3b82f6",
+      inputs: [
+        { id: "IN1", label: "IN1", type: "BOOL" },
+        { id: "IN2", label: "IN2", type: "BOOL" },
+      ],
+      outputs: [{ id: "Q", label: "Q", type: "BOOL" }],
+      defaultParams: {},
+    },
+    OR: {
+      cat: "Logique",
+      label: "Porte OU (OR)",
+      short: "≥1 OR",
+      color: "#3b82f6",
+      inputs: [
+        { id: "IN1", label: "IN1", type: "BOOL" },
+        { id: "IN2", label: "IN2", type: "BOOL" },
+      ],
+      outputs: [{ id: "Q", label: "Q", type: "BOOL" }],
+      defaultParams: {},
+    },
+    XOR: {
+      cat: "Logique",
+      label: "OU Exclusif (XOR)",
+      short: "=1 XOR",
+      color: "#3b82f6",
+      inputs: [
+        { id: "IN1", label: "IN1", type: "BOOL" },
+        { id: "IN2", label: "IN2", type: "BOOL" },
+      ],
+      outputs: [{ id: "Q", label: "Q", type: "BOOL" }],
+      defaultParams: {},
+    },
+    NOT: {
+      cat: "Logique",
+      label: "Inverseur (NOT)",
+      short: "NOT",
+      color: "#3b82f6",
+      inputs: [{ id: "IN", label: "IN", type: "BOOL" }],
+      outputs: [{ id: "Q", label: "Q", type: "BOOL" }],
+      defaultParams: {},
+    },
+    SR: {
+      cat: "Mémoire",
+      label: "Bascule SR (Set prio.)",
+      short: "SR",
+      color: "#6366f1",
+      inputs: [
+        { id: "S1", label: "S1", type: "BOOL" },
+        { id: "R", label: "R", type: "BOOL" },
+      ],
+      outputs: [{ id: "Q1", label: "Q1", type: "BOOL" }],
+      defaultParams: {},
+    },
+    RS: {
+      cat: "Mémoire",
+      label: "Bascule RS (Reset prio.)",
+      short: "RS",
+      color: "#6366f1",
+      inputs: [
+        { id: "S", label: "S", type: "BOOL" },
+        { id: "R1", label: "R1", type: "BOOL" },
+      ],
+      outputs: [{ id: "Q1", label: "Q1", type: "BOOL" }],
+      defaultParams: {},
+    },
+    R_TRIG: {
+      cat: "Mémoire",
+      label: "Front Montant (R_TRIG)",
+      short: "R_TRIG",
+      color: "#6366f1",
+      inputs: [{ id: "CLK", label: "CLK", type: "BOOL" }],
+      outputs: [{ id: "Q", label: "Q", type: "BOOL" }],
+      defaultParams: {},
+    },
+    F_TRIG: {
+      cat: "Mémoire",
+      label: "Front Descendant (F_TRIG)",
+      short: "F_TRIG",
+      color: "#6366f1",
+      inputs: [{ id: "CLK", label: "CLK", type: "BOOL" }],
+      outputs: [{ id: "Q", label: "Q", type: "BOOL" }],
+      defaultParams: {},
+    },
+    TON: {
+      cat: "Temps & Comptage",
+      label: "Temporisateur Retard (TON)",
+      short: "TON",
+      color: "#0ea5e9",
+      inputs: [{ id: "IN", label: "IN", type: "BOOL" }],
+      outputs: [
+        { id: "Q", label: "Q", type: "BOOL" },
+        { id: "ET", label: "ET (ms)", type: "REAL" },
+      ],
+      defaultParams: { ptMs: 2000 },
+    },
+    TOF: {
+      cat: "Temps & Comptage",
+      label: "Tempo Retard Arrêt (TOF)",
+      short: "TOF",
+      color: "#0ea5e9",
+      inputs: [{ id: "IN", label: "IN", type: "BOOL" }],
+      outputs: [
+        { id: "Q", label: "Q", type: "BOOL" },
+        { id: "ET", label: "ET (ms)", type: "REAL" },
+      ],
+      defaultParams: { ptMs: 2000 },
+    },
+    TP: {
+      cat: "Temps & Comptage",
+      label: "Impulsion Calibrée (TP)",
+      short: "TP",
+      color: "#0ea5e9",
+      inputs: [{ id: "IN", label: "IN", type: "BOOL" }],
+      outputs: [
+        { id: "Q", label: "Q", type: "BOOL" },
+        { id: "ET", label: "ET (ms)", type: "REAL" },
+      ],
+      defaultParams: { ptMs: 1500 },
+    },
+    CTU: {
+      cat: "Temps & Comptage",
+      label: "Compteur (CTU)",
+      short: "CTU",
+      color: "#0ea5e9",
+      inputs: [
+        { id: "CU", label: "CU", type: "BOOL" },
+        { id: "R", label: "R", type: "BOOL" },
+      ],
+      outputs: [
+        { id: "Q", label: "Q", type: "BOOL" },
+        { id: "CV", label: "CV", type: "REAL" },
+      ],
+      defaultParams: { pv: 5 },
+    },
+    CMP: {
+      cat: "Analogique & Régul.",
+      label: "Comparateur (CMP)",
+      short: "CMP",
+      color: "#14b8a6",
+      inputs: [
+        { id: "IN1", label: "IN1", type: "REAL" },
+        { id: "IN2", label: "IN2", type: "REAL" },
+      ],
+      outputs: [{ id: "Q", label: "Q", type: "BOOL" }],
+      defaultParams: { op: ">", fallbackIn2: 500 }, // >, >=, <, <=, ==
+    },
+    HYST: {
+      cat: "Analogique & Régul.",
+      label: "Hystérésis / Thermostat",
+      short: "HYST",
+      color: "#14b8a6",
+      inputs: [
+        { id: "PV", label: "PV", type: "REAL" },
+        { id: "SP", label: "SP", type: "REAL" },
+      ],
+      outputs: [
+        { id: "Q_LOW", label: "CHAUFFE/REMPL.", type: "BOOL" },
+        { id: "Q_HIGH", label: "REFROID./VID.", type: "BOOL" },
+      ],
+      defaultParams: { sp: 600, band: 40 },
+    },
+    SCALE: {
+      cat: "Analogique & Régul.",
+      label: "Mise à l'échelle (SCALE)",
+      short: "SCALE",
+      color: "#14b8a6",
+      inputs: [{ id: "IN", label: "IN", type: "REAL" }],
+      outputs: [{ id: "OUT", label: "OUT", type: "REAL" }],
+      defaultParams: { inMin: 0, inMax: 1000, outMin: 0, outMax: 100 },
+    },
+    MOV_AVG: {
+      cat: "Analogique & Régul.",
+      label: "Filtre Moyenne Glissante",
+      short: "MOV_AVG",
+      color: "#14b8a6",
+      inputs: [{ id: "IN", label: "IN", type: "REAL" }],
+      outputs: [{ id: "OUT", label: "OUT", type: "REAL" }],
+      defaultParams: { window: 8 },
+    },
+    PID: {
+      cat: "Analogique & Régul.",
+      label: "Régulateur PID Industriel",
+      short: "PID",
+      color: "#ec4899",
+      inputs: [
+        { id: "SP", label: "SP (Consigne)", type: "REAL" },
+        { id: "PV", label: "PV (Mesure)", type: "REAL" },
+        { id: "EN", label: "AUTO", type: "BOOL" },
+      ],
+      outputs: [
+        { id: "OUT", label: "OUT (%)", type: "REAL" },
+        { id: "UP", label: "CMD +", type: "BOOL" },
+        { id: "DN", label: "CMD -", type: "BOOL" },
+        { id: "ERR", label: "ERR", type: "REAL" },
+      ],
+      defaultParams: {
+        kp: 0.45,
+        ki: 0.08,
+        kd: 0.12,
+        deadband: 12,
+        pwmPeriodMs: 1000,
+        spDefault: 600,
+      },
+    },
+  };
+
+  function clamp(v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  }
+
+  /**
+   * Tri topologique des blocs (tolère les boucles de rétroaction façon automate PLC).
+   */
+  function topologicalOrder(blocks, wires) {
+    const byId = new Map(blocks.map((b) => [b.id, b]));
+    const inDeg = new Map(blocks.map((b) => [b.id, 0]));
+    const adj = new Map(blocks.map((b) => [b.id, []]));
+
+    for (const w of wires) {
+      if (!byId.has(w.fromBlock) || !byId.has(w.toBlock) || w.fromBlock === w.toBlock) continue;
+      adj.get(w.fromBlock).push(w.toBlock);
+      inDeg.set(w.toBlock, (inDeg.get(w.toBlock) || 0) + 1);
+    }
+
+    // Priorité d'ordre visuel (gauche -> droite, haut -> bas) pour un déterminisme total
+    const cmpPos = (a, b) => (a.x - b.x) || (a.y - b.y);
+    const queue = blocks.filter((b) => inDeg.get(b.id) === 0).sort(cmpPos);
+    const order = [];
+    const visited = new Set();
+
+    while (queue.length > 0) {
+      const cur = queue.shift();
+      if (visited.has(cur.id)) continue;
+      visited.add(cur.id);
+      order.push(cur);
+      for (const nxtId of adj.get(cur.id)) {
+        const d = inDeg.get(nxtId) - 1;
+        inDeg.set(nxtId, d);
+        if (d <= 0 && !visited.has(nxtId)) {
+          queue.push(byId.get(nxtId));
+          queue.sort(cmpPos);
+        }
+      }
+    }
+
+    // Blocs restants dans des boucles de rétroaction -> évalués de gauche à droite avec la mémoire t-1
+    if (order.length < blocks.length) {
+      const rest = blocks.filter((b) => !visited.has(b.id)).sort(cmpPos);
+      for (const b of rest) order.push(b);
+    }
+    return order;
+  }
+
+  class FBDRuntime {
+    constructor(graph) {
+      this.setGraph(graph || { blocks: [], wires: [] });
+    }
+
+    setGraph(graph) {
+      this.blocks = (graph.blocks || []).map((b) => ({
+        ...b,
+        params: { ...(BLOCK_CATALOG[b.type]?.defaultParams || {}), ...(b.params || {}) },
+      }));
+      this.wires = (graph.wires || []).map((w) => ({ ...w }));
+      this.order = topologicalOrder(this.blocks, this.wires);
+      this.reset();
+    }
+
+    reset() {
+      this.state = {};     // Mémoire interne par bloc (timers, compteurs, PID, buffers...)
+      this.outputs = {};   // Sorties courantes { [blockId]: { [portId]: value } }
+      this.wireValues = {};// Valeurs courantes par wire.id
+      this.motors = [0, 0, 0, 0];
+      this.publishedTags = {};
+      this.cycleCount = 0;
+
+      for (const b of this.blocks) {
+        this.outputs[b.id] = {};
+        const def = BLOCK_CATALOG[b.type];
+        if (def) {
+          for (const out of def.outputs) {
+            this.outputs[b.id][out.id] = out.type === "BOOL" ? false : 0;
+          }
+        }
+      }
+    }
+
+    _getInputValue(blockId, portId, fallback) {
+      const wire = this.wires.find((w) => w.toBlock === blockId && w.toPort === portId);
+      if (!wire) return fallback;
+      const srcOuts = this.outputs[wire.fromBlock];
+      if (!srcOuts || srcOuts[wire.fromPort] === undefined) return fallback;
+      const val = srcOuts[wire.fromPort];
+      this.wireValues[wire.id] = val;
+      return val;
+    }
+
+    _hasWireTo(blockId, portId) {
+      return this.wires.some((w) => w.toBlock === blockId && w.toPort === portId);
+    }
+
+    /**
+     * Exécute un cycle de scan automate (typiquement dtMs = 50 ms).
+     * @param {number} dtMs
+     * @param {{ inputs: Record<string,boolean>, analog: Record<string,number>, tags?: Record<string,any> }} io
+     */
+    step(dtMs, io) {
+      this.cycleCount += 1;
+      const dt = Math.max(0.001, dtMs / 1000.0);
+      const inputs = (io && io.inputs) || {};
+      const analog = (io && io.analog) || {};
+      const externalTags = (io && io.tags) || {};
+
+      const motorFwd = [false, false, false, false];
+      const motorRev = [false, false, false, false];
+      const pubTags = {};
+
+      for (const b of this.order) {
+        const p = b.params || {};
+        const st = this.state[b.id] || (this.state[b.id] = {});
+        const out = this.outputs[b.id] || (this.outputs[b.id] = {});
+
+        switch (b.type) {
+          case "IN_BOOL": {
+            const src = String(p.source || "E1");
+            if (/^E[1-8]$/.test(src)) out.Q = Boolean(inputs[src]);
+            else out.Q = Boolean(externalTags[src]);
+            break;
+          }
+          case "IN_ANALOG": {
+            const src = String(p.source || "EX");
+            if (src === "EX" || src === "EY") out.VAL = Number(analog[src] ?? 0);
+            else out.VAL = Number(externalTags[src] ?? 0);
+            break;
+          }
+          case "CONST": {
+            out.VAL = Number(p.value ?? 0);
+            break;
+          }
+          case "AND": {
+            const a = Boolean(this._getInputValue(b.id, "IN1", false));
+            const c = Boolean(this._getInputValue(b.id, "IN2", false));
+            out.Q = a && c;
+            break;
+          }
+          case "OR": {
+            const a = Boolean(this._getInputValue(b.id, "IN1", false));
+            const c = Boolean(this._getInputValue(b.id, "IN2", false));
+            out.Q = a || c;
+            break;
+          }
+          case "XOR": {
+            const a = Boolean(this._getInputValue(b.id, "IN1", false));
+            const c = Boolean(this._getInputValue(b.id, "IN2", false));
+            out.Q = a !== c;
+            break;
+          }
+          case "NOT": {
+            const a = Boolean(this._getInputValue(b.id, "IN", false));
+            out.Q = !a;
+            break;
+          }
+          case "SR": {
+            const s1 = Boolean(this._getInputValue(b.id, "S1", false));
+            const r = Boolean(this._getInputValue(b.id, "R", false));
+            if (s1) st.q = true;
+            else if (r) st.q = false;
+            out.Q1 = Boolean(st.q);
+            break;
+          }
+          case "RS": {
+            const s = Boolean(this._getInputValue(b.id, "S", false));
+            const r1 = Boolean(this._getInputValue(b.id, "R1", false));
+            if (r1) st.q = false;
+            else if (s) st.q = true;
+            out.Q1 = Boolean(st.q);
+            break;
+          }
+          case "R_TRIG": {
+            const clk = Boolean(this._getInputValue(b.id, "CLK", false));
+            out.Q = clk && !Boolean(st.prev);
+            st.prev = clk;
+            break;
+          }
+          case "F_TRIG": {
+            const clk = Boolean(this._getInputValue(b.id, "CLK", false));
+            out.Q = !clk && Boolean(st.prev);
+            st.prev = clk;
+            break;
+          }
+          case "TON": {
+            const inp = Boolean(this._getInputValue(b.id, "IN", false));
+            const pt = Math.max(0, Number(p.ptMs ?? 2000));
+            if (inp) {
+              st.et = Math.min(pt, (st.et || 0) + dtMs);
+              out.Q = st.et >= pt;
+            } else {
+              st.et = 0;
+              out.Q = false;
+            }
+            out.ET = Math.round(st.et);
+            break;
+          }
+          case "TOF": {
+            const inp = Boolean(this._getInputValue(b.id, "IN", false));
+            const pt = Math.max(0, Number(p.ptMs ?? 2000));
+            if (inp) {
+              st.et = 0;
+              st.armed = true;
+              out.Q = true;
+            } else if (st.armed) {
+              st.et = Math.min(pt, (st.et || 0) + dtMs);
+              out.Q = st.et < pt;
+              if (st.et >= pt) st.armed = false;
+            } else {
+              out.Q = false;
+            }
+            out.ET = Math.round(st.et || 0);
+            break;
+          }
+          case "TP": {
+            const inp = Boolean(this._getInputValue(b.id, "IN", false));
+            const pt = Math.max(0, Number(p.ptMs ?? 1500));
+            if (inp && !st.prevIn && !st.active) {
+              st.active = true;
+              st.et = 0;
+            }
+            st.prevIn = inp;
+            if (st.active) {
+              st.et = (st.et || 0) + dtMs;
+              if (st.et >= pt) {
+                st.active = false;
+                st.et = pt;
+                out.Q = false;
+              } else {
+                out.Q = true;
+              }
+            } else {
+              if (!inp) st.et = 0;
+              out.Q = false;
+            }
+            out.ET = Math.round(st.et || 0);
+            break;
+          }
+          case "CTU": {
+            const cu = Boolean(this._getInputValue(b.id, "CU", false));
+            const r = Boolean(this._getInputValue(b.id, "R", false));
+            const pv = Math.max(1, Number(p.pv ?? 5));
+            if (r) {
+              st.cv = 0;
+            } else if (cu && !st.prevCu) {
+              st.cv = (st.cv || 0) + 1;
+            }
+            st.prevCu = cu;
+            out.CV = st.cv || 0;
+            out.Q = out.CV >= pv;
+            break;
+          }
+          case "CMP": {
+            const v1 = Number(this._getInputValue(b.id, "IN1", 0));
+            const v2 = this._hasWireTo(b.id, "IN2")
+              ? Number(this._getInputValue(b.id, "IN2", 0))
+              : Number(p.fallbackIn2 ?? 500);
+            const op = p.op || ">";
+            if (op === ">") out.Q = v1 > v2;
+            else if (op === ">=") out.Q = v1 >= v2;
+            else if (op === "<") out.Q = v1 < v2;
+            else if (op === "<=") out.Q = v1 <= v2;
+            else if (op === "==") out.Q = Math.abs(v1 - v2) < 1e-6;
+            else out.Q = v1 > v2;
+            break;
+          }
+          case "HYST": {
+            const pv = Number(this._getInputValue(b.id, "PV", 0));
+            const sp = this._hasWireTo(b.id, "SP")
+              ? Number(this._getInputValue(b.id, "SP", Number(p.sp ?? 600)))
+              : Number(p.sp ?? 600);
+            const band = Math.max(1, Number(p.band ?? 40));
+            const half = band / 2;
+            if (pv < sp - half) {
+              st.low = true;
+              st.high = false;
+            } else if (pv > sp + half) {
+              st.low = false;
+              st.high = true;
+            } else if (st.low && pv >= sp) {
+              st.low = false;
+            } else if (st.high && pv <= sp) {
+              st.high = false;
+            }
+            out.Q_LOW = Boolean(st.low);
+            out.Q_HIGH = Boolean(st.high);
+            break;
+          }
+          case "SCALE": {
+            const v = Number(this._getInputValue(b.id, "IN", 0));
+            const inMin = Number(p.inMin ?? 0);
+            const inMax = Number(p.inMax ?? 1000);
+            const outMin = Number(p.outMin ?? 0);
+            const outMax = Number(p.outMax ?? 100);
+            const span = inMax - inMin || 1;
+            const ratio = (v - inMin) / span;
+            out.OUT = Math.round((outMin + ratio * (outMax - outMin)) * 10) / 10;
+            break;
+          }
+          case "MOV_AVG": {
+            const v = Number(this._getInputValue(b.id, "IN", 0));
+            const win = clamp(Math.round(Number(p.window ?? 8)), 1, 50);
+            if (!Array.isArray(st.buf)) st.buf = [];
+            st.buf.push(v);
+            while (st.buf.length > win) st.buf.shift();
+            const avg = st.buf.reduce((a, c) => a + c, 0) / st.buf.length;
+            out.OUT = Math.round(avg * 10) / 10;
+            break;
+          }
+          case "PID": {
+            const sp = this._hasWireTo(b.id, "SP")
+              ? Number(this._getInputValue(b.id, "SP", Number(p.spDefault ?? 600)))
+              : Number(p.spDefault ?? 600);
+            const pv = Number(this._getInputValue(b.id, "PV", 0));
+            const en = this._hasWireTo(b.id, "EN")
+              ? Boolean(this._getInputValue(b.id, "EN", true))
+              : true;
+
+            const kp = Number(p.kp ?? 0.45);
+            const ki = Number(p.ki ?? 0.08);
+            const kd = Number(p.kd ?? 0.12);
+            const deadband = Math.max(0, Number(p.deadband ?? 12));
+            const pwmPeriod = Math.max(200, Number(p.pwmPeriodMs ?? 1000));
+
+            const err = sp - pv;
+            if (!en) {
+              st.integral = 0;
+              st.prevErr = err;
+              st.pwmPhase = 0;
+              out.OUT = 0;
+              out.UP = false;
+              out.DN = false;
+              out.ERR = Math.round(err * 10) / 10;
+            } else {
+              const pTerm = kp * err;
+              const prevErr = st.prevErr !== undefined ? st.prevErr : err;
+              const dTerm = kd * ((err - prevErr) / dt);
+              st.prevErr = err;
+
+              // Intégrale avec anti-windup (clamping)
+              const nextIntegral = clamp((st.integral || 0) + ki * err * dt, -100, 100);
+              const rawOut = pTerm + nextIntegral + dTerm;
+              const clampedOut = clamp(rawOut, -100, 100);
+              // Anti-windup : on fige l'intégrale si saturé dans le même sens
+              if (Math.abs(rawOut) < 100 || (rawOut * err < 0)) {
+                st.integral = nextIntegral;
+              }
+
+              // Sortie 3-points / PWM temporel pour actionneurs tout-ou-rien 30 402 (pompe / vanne)
+              st.pwmPhase = ((st.pwmPhase || 0) + dtMs) % pwmPeriod;
+              const duty = Math.abs(clampedOut) / 100.0;
+              const pwmHigh = duty >= 0.95 ? true : (duty <= 0.05 ? false : (st.pwmPhase < duty * pwmPeriod));
+
+              out.OUT = Math.round(clampedOut * 10) / 10;
+              out.ERR = Math.round(err * 10) / 10;
+              out.UP = err > deadband && clampedOut > 0 && pwmHigh;
+              out.DN = err < -deadband && clampedOut < 0 && pwmHigh;
+              st.lastP = Math.round(pTerm * 10) / 10;
+              st.lastI = Math.round((st.integral || 0) * 10) / 10;
+              st.lastD = Math.round(dTerm * 10) / 10;
+            }
+            break;
+          }
+          case "OUT_MOTOR": {
+            const idx = Math.max(0, Math.min(3, Number(String(p.target || "M1").replace("M", "")) - 1));
+            const fwd = Boolean(this._getInputValue(b.id, "FWD", false));
+            const rev = Boolean(this._getInputValue(b.id, "REV", false));
+            if (fwd) motorFwd[idx] = true;
+            if (rev) motorRev[idx] = true;
+            break;
+          }
+          case "OUT_LAMP": {
+            const idx = Math.max(0, Math.min(3, Number(String(p.target || "M2").replace("M", "")) - 1));
+            const en = Boolean(this._getInputValue(b.id, "EN", false));
+            if (en) motorFwd[idx] = true;
+            break;
+          }
+          case "OUT_TAG": {
+            const tagName = String(p.tag || "FBD.Out").trim();
+            const val = this._getInputValue(b.id, "IN", false);
+            if (tagName) pubTags[tagName] = val;
+            break;
+          }
+        }
+      }
+
+      // Mettre à jour les valeurs de tous les fils (y compris boucles)
+      for (const w of this.wires) {
+        const src = this.outputs[w.fromBlock];
+        this.wireValues[w.id] = src ? src[w.fromPort] : false;
+      }
+
+      for (let i = 0; i < 4; i++) {
+        if (motorFwd[i] && !motorRev[i]) this.motors[i] = 2;
+        else if (motorRev[i] && !motorFwd[i]) this.motors[i] = 1;
+        else this.motors[i] = 0;
+      }
+
+      this.publishedTags = pubTags;
+      return {
+        motors: this.motors.slice(),
+        tags: pubTags,
+      };
+    }
+  }
+
+  // ===========================================================================
+  // GÉNÉRATEUR DE CODE STRUCTURED TEXT (IEC 61131-3 — COMPATIBLE CODESYS)
+  // ===========================================================================
+  function sanitizeIdent(id) {
+    return String(id).replace(/[^A-Za-z0-9_]/g, "_");
+  }
+
+  function generateStructuredText(graph, programName = "PLC_PRG") {
+    const blocks = (graph.blocks || []).map((b) => ({
+      ...b,
+      params: { ...(BLOCK_CATALOG[b.type]?.defaultParams || {}), ...(b.params || {}) },
+    }));
+    const wires = graph.wires || [];
+    const order = topologicalOrder(blocks, wires);
+
+    const varDecls = [];
+    const bodyLines = [];
+    const wireExprMap = new Map(); // `${blockId}.${portId}` -> ST expression
+
+    const getIn = (blockId, portId, fallback) => {
+      const w = wires.find((x) => x.toBlock === blockId && x.toPort === portId);
+      if (!w) return fallback;
+      return wireExprMap.get(`${w.fromBlock}.${w.fromPort}`) || fallback;
+    };
+
+    // Pré-déclaration des variables d'état et sorties pour supporter l'ordre topologique
+    for (const b of order) {
+      const id = sanitizeIdent(b.id);
+      const p = b.params;
+      if (b.type === "IN_BOOL") {
+        const src = String(p.source || "E1");
+        if (/^E[1-8]$/.test(src)) {
+          wireExprMap.set(`${b.id}.Q`, `IO.${src}`);
+        } else {
+          const v = sanitizeIdent(src.split(".").pop() || id);
+          varDecls.push(`  ${v} : BOOL := TRUE;`);
+          wireExprMap.set(`${b.id}.Q`, v);
+        }
+      } else if (b.type === "IN_ANALOG") {
+        const src = String(p.source || "EX");
+        if (src === "EX" || src === "EY") {
+          wireExprMap.set(`${b.id}.VAL`, `IO.${src}`);
+        } else {
+          const v = sanitizeIdent(src.split(".").pop() || id);
+          varDecls.push(`  ${v} : INT := 600;`);
+          wireExprMap.set(`${b.id}.VAL`, v);
+        }
+      } else if (b.type === "CONST") {
+        wireExprMap.set(`${b.id}.VAL`, String(Number(p.value ?? 0)));
+      } else if (["AND", "OR", "XOR", "NOT", "CMP"].includes(b.type)) {
+        varDecls.push(`  b_${id} : BOOL;`);
+        wireExprMap.set(`${b.id}.Q`, `b_${id}`);
+      } else if (["SR", "RS"].includes(b.type)) {
+        varDecls.push(`  fb_${id} : ${b.type};`);
+        wireExprMap.set(`${b.id}.Q1`, `fb_${id}.Q1`);
+      } else if (["R_TRIG", "F_TRIG"].includes(b.type)) {
+        varDecls.push(`  fb_${id} : ${b.type};`);
+        wireExprMap.set(`${b.id}.Q`, `fb_${id}.Q`);
+      } else if (["TON", "TOF", "TP"].includes(b.type)) {
+        varDecls.push(`  fb_${id} : ${b.type};`);
+        wireExprMap.set(`${b.id}.Q`, `fb_${id}.Q`);
+        wireExprMap.set(`${b.id}.ET`, `fb_${id}.ET`);
+      } else if (b.type === "CTU") {
+        varDecls.push(`  fb_${id} : CTU;`);
+        wireExprMap.set(`${b.id}.Q`, `fb_${id}.Q`);
+        wireExprMap.set(`${b.id}.CV`, `fb_${id}.CV`);
+      } else if (b.type === "HYST") {
+        varDecls.push(`  b_${id}_Low : BOOL;`);
+        varDecls.push(`  b_${id}_High : BOOL;`);
+        wireExprMap.set(`${b.id}.Q_LOW`, `b_${id}_Low`);
+        wireExprMap.set(`${b.id}.Q_HIGH`, `b_${id}_High`);
+      } else if (b.type === "SCALE" || b.type === "MOV_AVG") {
+        varDecls.push(`  r_${id} : REAL;`);
+        wireExprMap.set(`${b.id}.OUT`, `r_${id}`);
+      } else if (b.type === "PID") {
+        varDecls.push(`  r_${id}_Err : REAL;`);
+        varDecls.push(`  r_${id}_Int : REAL := 0.0;`);
+        varDecls.push(`  r_${id}_PrevErr : REAL := 0.0;`);
+        varDecls.push(`  r_${id}_Out : REAL := 0.0;`);
+        varDecls.push(`  b_${id}_Up : BOOL;`);
+        varDecls.push(`  b_${id}_Dn : BOOL;`);
+        wireExprMap.set(`${b.id}.OUT`, `r_${id}_Out`);
+        wireExprMap.set(`${b.id}.ERR`, `r_${id}_Err`);
+        wireExprMap.set(`${b.id}.UP`, `b_${id}_Up`);
+        wireExprMap.set(`${b.id}.DN`, `b_${id}_Dn`);
+      } else if (b.type === "OUT_TAG") {
+        const tag = sanitizeIdent(String(p.tag || id).split(".").pop());
+        varDecls.push(`  ${tag} : BOOL;`);
+      }
+    }
+
+    // Dédoublonner les déclarations VAR par nom
+    const seenVar = new Set();
+    const uniqueDecls = varDecls.filter((line) => {
+      const m = line.trim().match(/^([A-Za-z0-9_]+)/);
+      if (!m || seenVar.has(m[1])) return false;
+      seenVar.add(m[1]);
+      return true;
+    });
+
+    // Génération des instructions ST dans l'ordre topologique
+    for (const b of order) {
+      const id = sanitizeIdent(b.id);
+      const p = b.params;
+      if (b.type === "AND") {
+        bodyLines.push(`b_${id} := ${getIn(b.id, "IN1", "FALSE")} AND ${getIn(b.id, "IN2", "FALSE")};`);
+      } else if (b.type === "OR") {
+        bodyLines.push(`b_${id} := ${getIn(b.id, "IN1", "FALSE")} OR ${getIn(b.id, "IN2", "FALSE")};`);
+      } else if (b.type === "XOR") {
+        bodyLines.push(`b_${id} := ${getIn(b.id, "IN1", "FALSE")} XOR ${getIn(b.id, "IN2", "FALSE")};`);
+      } else if (b.type === "NOT") {
+        bodyLines.push(`b_${id} := NOT ${getIn(b.id, "IN", "FALSE")};`);
+      } else if (b.type === "SR") {
+        bodyLines.push(`fb_${id}(SET1 := ${getIn(b.id, "S1", "FALSE")}, RESET := ${getIn(b.id, "R", "FALSE")});`);
+      } else if (b.type === "RS") {
+        bodyLines.push(`fb_${id}(SET := ${getIn(b.id, "S", "FALSE")}, RESET1 := ${getIn(b.id, "R1", "FALSE")});`);
+      } else if (b.type === "R_TRIG" || b.type === "F_TRIG") {
+        bodyLines.push(`fb_${id}(CLK := ${getIn(b.id, "CLK", "FALSE")});`);
+      } else if (["TON", "TOF", "TP"].includes(b.type)) {
+        bodyLines.push(`fb_${id}(IN := ${getIn(b.id, "IN", "FALSE")}, PT := T#${Math.round(p.ptMs ?? 2000)}ms);`);
+      } else if (b.type === "CTU") {
+        bodyLines.push(`fb_${id}(CU := ${getIn(b.id, "CU", "FALSE")}, RESET := ${getIn(b.id, "R", "FALSE")}, PV := ${Math.round(p.pv ?? 5)});`);
+      } else if (b.type === "CMP") {
+        const op = p.op === "==" ? "=" : (p.op || ">");
+        bodyLines.push(`b_${id} := ${getIn(b.id, "IN1", "0")} ${op} ${getIn(b.id, "IN2", String(p.fallbackIn2 ?? 500))};`);
+      } else if (b.type === "HYST") {
+        const pv = getIn(b.id, "PV", "0");
+        const sp = getIn(b.id, "SP", String(p.sp ?? 600));
+        const half = Math.round((p.band ?? 40) / 2);
+        bodyLines.push(`IF ${pv} < (${sp} - ${half}) THEN`);
+        bodyLines.push(`  b_${id}_Low := TRUE; b_${id}_High := FALSE;`);
+        bodyLines.push(`ELSIF ${pv} > (${sp} + ${half}) THEN`);
+        bodyLines.push(`  b_${id}_Low := FALSE; b_${id}_High := TRUE;`);
+        bodyLines.push(`END_IF;`);
+      } else if (b.type === "SCALE") {
+        const inp = getIn(b.id, "IN", "0");
+        const span = (p.inMax ?? 1000) - (p.inMin ?? 0) || 1;
+        const outSpan = (p.outMax ?? 100) - (p.outMin ?? 0);
+        bodyLines.push(`r_${id} := ${p.outMin ?? 0} + ((${inp} - ${p.inMin ?? 0}) * ${outSpan}) / ${span};`);
+      } else if (b.type === "MOV_AVG") {
+        const inp = getIn(b.id, "IN", "0");
+        const alpha = (1 / Math.max(1, Number(p.window ?? 8))).toFixed(3);
+        bodyLines.push(`r_${id} := r_${id} + (${inp} - r_${id}) * ${alpha};`);
+      } else if (b.type === "PID") {
+        const sp = getIn(b.id, "SP", String(p.spDefault ?? 600));
+        const pv = getIn(b.id, "PV", "0");
+        const en = getIn(b.id, "EN", "TRUE");
+        bodyLines.push(`(* Régulateur PID ${id} *)`);
+        bodyLines.push(`r_${id}_Err := ${sp} - ${pv};`);
+        bodyLines.push(`IF ${en} THEN`);
+        bodyLines.push(`  r_${id}_Int := r_${id}_Int + (${Number(p.ki ?? 0.08)} * r_${id}_Err * 0.05);`);
+        bodyLines.push(`  r_${id}_Out := (${Number(p.kp ?? 0.45)} * r_${id}_Err) + r_${id}_Int + (${Number(p.kd ?? 0.12)} * (r_${id}_Err - r_${id}_PrevErr) / 0.05);`);
+        bodyLines.push(`  r_${id}_PrevErr := r_${id}_Err;`);
+        bodyLines.push(`  b_${id}_Up := (r_${id}_Err > ${Number(p.deadband ?? 12)}) AND (r_${id}_Out > 0.0);`);
+        bodyLines.push(`  b_${id}_Dn := (r_${id}_Err < -${Number(p.deadband ?? 12)}) AND (r_${id}_Out < 0.0);`);
+        bodyLines.push(`ELSE`);
+        bodyLines.push(`  r_${id}_Out := 0.0; b_${id}_Up := FALSE; b_${id}_Dn := FALSE;`);
+        bodyLines.push(`END_IF;`);
+      } else if (b.type === "OUT_MOTOR") {
+        const m = String(p.target || "M1");
+        const fwd = getIn(b.id, "FWD", "FALSE");
+        const rev = getIn(b.id, "REV", "FALSE");
+        bodyLines.push(`IF ${fwd} AND NOT ${rev} THEN`);
+        bodyLines.push(`  IO.${m} := M_DROITE;`);
+        bodyLines.push(`ELSIF ${rev} AND NOT ${fwd} THEN`);
+        bodyLines.push(`  IO.${m} := M_GAUCHE;`);
+        bodyLines.push(`ELSE`);
+        bodyLines.push(`  IO.${m} := M_STOP;`);
+        bodyLines.push(`END_IF;`);
+      } else if (b.type === "OUT_LAMP") {
+        const m = String(p.target || "M2");
+        const en = getIn(b.id, "EN", "FALSE");
+        bodyLines.push(`IF ${en} THEN IO.${m} := M_MARCHE; ELSE IO.${m} := M_STOP; END_IF;`);
+      } else if (b.type === "OUT_TAG") {
+        const tag = sanitizeIdent(String(p.tag || id).split(".").pop());
+        bodyLines.push(`${tag} := ${getIn(b.id, "IN", "FALSE")};`);
+      }
+    }
+
+    return {
+      declaration: `PROGRAM ${programName}\nVAR\n${uniqueDecls.join("\n")}\nEND_VAR`,
+      body: bodyLines.join("\n"),
+      fullCode: `PROGRAM ${programName}\nVAR\n${uniqueDecls.join("\n")}\nEND_VAR\n\n${bodyLines.join("\n")}\nEND_PROGRAM`,
+    };
+  }
+
+  return {
+    BLOCK_CATALOG,
+    FBDRuntime,
+    topologicalOrder,
+    generateStructuredText,
+  };
+});
+
+  </script>
+  <script>
+/**
+ * FBD Studio Educatif & Pro — 5 Projets Pré-câblés (CEI 61131-3)
+ * Compatible Navigateur (window.FBDPresets) et Node.js (module.exports)
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) {
+    module.exports = factory();
+  } else {
+    root.FBDPresets = factory();
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  const FBD_PRESETS = [
+    {
+      id: "pid_tank",
+      name: "1. 🛢️ Régulation Cuve PID + Filtre Anti-Bruit (SCADA Pro)",
+      description:
+        "Filtre le capteur niveau EX (MOV_AVG), compare à la consigne SCADA (PLC_PRG.nConsigne) dans un bloc PID industriel qui pilote la Pompe M1 et la Vanne M2. Idéal pour observer la réponse indicielle dans les Tendances SCADA et tester l'injecteur de bruit/fuite !",
+      simModel: "tank",
+      blocks: [
+        { id: "in_sp", type: "IN_ANALOG", x: 30, y: 40, label: "Consigne SCADA", params: { source: "PLC_PRG.nConsigne" } },
+        { id: "in_ex", type: "IN_ANALOG", x: 30, y: 155, label: "Niveau Cuve EX", params: { source: "EX" } },
+        { id: "in_auto", type: "IN_BOOL", x: 30, y: 270, label: "Mode AUTO", params: { source: "PLC_PRG.bAuto" } },
+        { id: "flt_ex", type: "MOV_AVG", x: 255, y: 155, label: "Filtre Anti-Bruit", params: { window: 6 } },
+        {
+          id: "pid1",
+          type: "PID",
+          x: 485,
+          y: 75,
+          label: "Régulateur PID",
+          params: { kp: 0.48, ki: 0.09, kd: 0.14, deadband: 12, pwmPeriodMs: 800, spDefault: 600 },
+        },
+        { id: "m1_pump", type: "OUT_LAMP", x: 760, y: 60, label: "Pompe Rempl. (M1)", params: { target: "M1" } },
+        { id: "m2_valve", type: "OUT_LAMP", x: 760, y: 155, label: "Vanne Vidange (M2)", params: { target: "M2" } },
+        { id: "tag_pid", type: "OUT_TAG", x: 760, y: 250, label: "Sortie PID (%)", params: { tag: "FBD.PID_Out" } },
+        { id: "cmp_hh", type: "CMP", x: 485, y: 310, label: "Niveau Très Haut", params: { op: ">", fallbackIn2: 850 } },
+        { id: "m3_alm", type: "OUT_LAMP", x: 760, y: 345, label: "Gyrophare (M3)", params: { target: "M3" } },
+        { id: "tag_alm", type: "OUT_TAG", x: 760, y: 430, label: "Alarme SCADA", params: { tag: "PLC_PRG.bAlarme" } },
+      ],
+      wires: [
+        { id: "w1", fromBlock: "in_sp", fromPort: "VAL", toBlock: "pid1", toPort: "SP" },
+        { id: "w2", fromBlock: "in_ex", fromPort: "VAL", toBlock: "flt_ex", toPort: "IN" },
+        { id: "w3", fromBlock: "flt_ex", fromPort: "OUT", toBlock: "pid1", toPort: "PV" },
+        { id: "w4", fromBlock: "in_auto", fromPort: "Q", toBlock: "pid1", toPort: "EN" },
+        { id: "w5", fromBlock: "pid1", fromPort: "UP", toBlock: "m1_pump", toPort: "EN" },
+        { id: "w6", fromBlock: "pid1", fromPort: "DN", toBlock: "m2_valve", toPort: "EN" },
+        { id: "w7", fromBlock: "pid1", fromPort: "OUT", toBlock: "tag_pid", toPort: "IN" },
+        { id: "w8", fromBlock: "flt_ex", fromPort: "OUT", toBlock: "cmp_hh", toPort: "IN1" },
+        { id: "w9", fromBlock: "cmp_hh", fromPort: "Q", toBlock: "m3_alm", toPort: "EN" },
+        { id: "w10", fromBlock: "cmp_hh", fromPort: "Q", toBlock: "tag_alm", toPort: "IN" },
+      ],
+    },
+    {
+      id: "hyst_thermostat",
+      name: "2. 🌡️ Régulation 3-Points à Hystérésis (Cuve / Thermostat)",
+      description:
+        "Régulation tout-ou-rien sans battement grâce au bloc HYST (bande morte ±40 autour de la consigne). Affiche aussi le niveau converti en % via SCALE.",
+      simModel: "tank",
+      blocks: [
+        { id: "ex", type: "IN_ANALOG", x: 40, y: 80, label: "Capteur EX", params: { source: "EX" } },
+        { id: "sp", type: "CONST", x: 40, y: 200, label: "Consigne 550", params: { value: 550 } },
+        { id: "hyst", type: "HYST", x: 290, y: 100, label: "Hystérésis ±40", params: { sp: 550, band: 80 } },
+        { id: "scale", type: "SCALE", x: 290, y: 270, label: "Conversion %", params: { inMin: 0, inMax: 1000, outMin: 0, outMax: 100 } },
+        { id: "m1", type: "OUT_LAMP", x: 580, y: 75, label: "Pompe (M1)", params: { target: "M1" } },
+        { id: "m2", type: "OUT_LAMP", x: 580, y: 175, label: "Vanne (M2)", params: { target: "M2" } },
+        { id: "tag_pct", type: "OUT_TAG", x: 580, y: 275, label: "Niveau %", params: { tag: "FBD.NiveauPct" } },
+      ],
+      wires: [
+        { id: "w1", fromBlock: "ex", fromPort: "VAL", toBlock: "hyst", toPort: "PV" },
+        { id: "w2", fromBlock: "sp", fromPort: "VAL", toBlock: "hyst", toPort: "SP" },
+        { id: "w3", fromBlock: "hyst", fromPort: "Q_LOW", toBlock: "m1", toPort: "EN" },
+        { id: "w4", fromBlock: "hyst", fromPort: "Q_HIGH", toBlock: "m2", toPort: "EN" },
+        { id: "w5", fromBlock: "ex", fromPort: "VAL", toBlock: "scale", toPort: "IN" },
+        { id: "w6", fromBlock: "scale", fromPort: "OUT", toBlock: "tag_pct", toPort: "IN" },
+      ],
+    },
+    {
+      id: "telerupteur",
+      name: "3. 💡 Télérupteur & Compteur d'Appuis (Atelier Niv. 1)",
+      description:
+        "Chaque appui sur E1 (front montant R_TRIG) inverse l'état de la lampe M2 via une boucle XOR + bascule. Un compteur CTU allume M3 après 5 appuis (reset sur E2).",
+      simModel: "bench",
+      blocks: [
+        { id: "e1", type: "IN_BOOL", x: 40, y: 70, label: "Bouton E1", params: { source: "E1" } },
+        { id: "e2", type: "IN_BOOL", x: 40, y: 260, label: "Reset E2", params: { source: "E2" } },
+        { id: "rt", type: "R_TRIG", x: 240, y: 70, label: "Front E1", params: {} },
+        { id: "xor1", type: "XOR", x: 440, y: 70, label: "Bascule XOR", params: {} },
+        { id: "m2", type: "OUT_LAMP", x: 670, y: 70, label: "Lampe (M2)", params: { target: "M2" } },
+        { id: "ctu1", type: "CTU", x: 440, y: 220, label: "Compteur (5)", params: { pv: 5 } },
+        { id: "m3", type: "OUT_LAMP", x: 670, y: 220, label: "Voyant 5x (M3)", params: { target: "M3" } },
+      ],
+      wires: [
+        { id: "w1", fromBlock: "e1", fromPort: "Q", toBlock: "rt", toPort: "CLK" },
+        { id: "w2", fromBlock: "rt", fromPort: "Q", toBlock: "xor1", toPort: "IN1" },
+        { id: "w3", fromBlock: "xor1", fromPort: "Q", toBlock: "xor1", toPort: "IN2" },
+        { id: "w4", fromBlock: "xor1", fromPort: "Q", toBlock: "m2", toPort: "EN" },
+        { id: "w5", fromBlock: "rt", fromPort: "Q", toBlock: "ctu1", toPort: "CU" },
+        { id: "w6", fromBlock: "e2", fromPort: "Q", toBlock: "ctu1", toPort: "R" },
+        { id: "w7", fromBlock: "ctu1", fromPort: "Q", toBlock: "m3", toPort: "EN" },
+      ],
+    },
+    {
+      id: "barrier_auto",
+      name: "4. 🚧 Barrière de Parking Temporisée & Sécurité Optique",
+      description:
+        "Appui E1 ouvre la barrière (M1 Droite) jusqu'au fin de course haut E2. Après 3 s (TON) et voie libre (EX < 600), elle redescend (M1 Gauche) jusqu'à E3.",
+      simModel: "barrier",
+      blocks: [
+        { id: "e1", type: "IN_BOOL", x: 30, y: 40, label: "Appel E1", params: { source: "E1" } },
+        { id: "e2", type: "IN_BOOL", x: 30, y: 130, label: "Fin Haut E2", params: { source: "E2" } },
+        { id: "e3", type: "IN_BOOL", x: 30, y: 240, label: "Fin Bas E3", params: { source: "E3" } },
+        { id: "ex", type: "IN_ANALOG", x: 30, y: 335, label: "Optique EX", params: { source: "EX" } },
+        { id: "rs_up", type: "RS", x: 250, y: 55, label: "Ordre Montée", params: {} },
+        { id: "ton_wait", type: "TON", x: 250, y: 175, label: "Attente 3s", params: { ptMs: 3000 } },
+        { id: "cmp_free", type: "CMP", x: 250, y: 315, label: "Voie Libre", params: { op: "<", fallbackIn2: 600 } },
+        { id: "and_dn", type: "AND", x: 470, y: 235, label: "Autorise Desc.", params: {} },
+        { id: "rs_dn", type: "RS", x: 660, y: 235, label: "Ordre Descente", params: {} },
+        { id: "m1", type: "OUT_MOTOR", x: 870, y: 110, label: "Moteur Lisse (M1)", params: { target: "M1" } },
+        { id: "or_feu", type: "OR", x: 660, y: 55, label: "Feu Actif", params: {} },
+        { id: "m2", type: "OUT_LAMP", x: 870, y: 250, label: "Feu Orange (M2)", params: { target: "M2" } },
+      ],
+      wires: [
+        { id: "w1", fromBlock: "e1", fromPort: "Q", toBlock: "rs_up", toPort: "S" },
+        { id: "w2", fromBlock: "e2", fromPort: "Q", toBlock: "rs_up", toPort: "R1" },
+        { id: "w3", fromBlock: "e2", fromPort: "Q", toBlock: "ton_wait", toPort: "IN" },
+        { id: "w4", fromBlock: "ex", fromPort: "VAL", toBlock: "cmp_free", toPort: "IN1" },
+        { id: "w5", fromBlock: "ton_wait", fromPort: "Q", toBlock: "and_dn", toPort: "IN1" },
+        { id: "w6", fromBlock: "cmp_free", fromPort: "Q", toBlock: "and_dn", toPort: "IN2" },
+        { id: "w7", fromBlock: "and_dn", fromPort: "Q", toBlock: "rs_dn", toPort: "S" },
+        { id: "w8", fromBlock: "e3", fromPort: "Q", toBlock: "rs_dn", toPort: "R1" },
+        { id: "w9", fromBlock: "rs_up", fromPort: "Q1", toBlock: "m1", toPort: "FWD" },
+        { id: "w10", fromBlock: "rs_dn", fromPort: "Q1", toBlock: "m1", toPort: "REV" },
+        { id: "w11", fromBlock: "rs_up", fromPort: "Q1", toBlock: "or_feu", toPort: "IN1" },
+        { id: "w12", fromBlock: "rs_dn", fromPort: "Q1", toBlock: "or_feu", toPort: "IN2" },
+        { id: "w13", fromBlock: "or_feu", fromPort: "Q", toBlock: "m2", toPort: "EN" },
+      ],
+    },
+    {
+      id: "press_bimanual",
+      name: "5. 💨 Presse Industrielle Bimanuelle Sécurisée",
+      description:
+        "La presse (M3) ne descend que si les 2 mains (E1 ET E2) sont maintenues pendant 0,5 s (TON) ET qu'une pièce est présente (E3).",
+      simModel: "bench",
+      blocks: [
+        { id: "e1", type: "IN_BOOL", x: 40, y: 50, label: "Main Gauche E1", params: { source: "E1" } },
+        { id: "e2", type: "IN_BOOL", x: 40, y: 150, label: "Main Droite E2", params: { source: "E2" } },
+        { id: "e3", type: "IN_BOOL", x: 40, y: 260, label: "Pièce Prés. E3", params: { source: "E3" } },
+        { id: "and_hands", type: "AND", x: 260, y: 90, label: "2 Mains", params: {} },
+        { id: "ton_ok", type: "TON", x: 460, y: 90, label: "Maintien 0.5s", params: { ptMs: 500 } },
+        { id: "and_press", type: "AND", x: 670, y: 165, label: "Autorisation", params: {} },
+        { id: "m3", type: "OUT_LAMP", x: 880, y: 165, label: "Vérin Presse (M3)", params: { target: "M3" } },
+      ],
+      wires: [
+        { id: "w1", fromBlock: "e1", fromPort: "Q", toBlock: "and_hands", toPort: "IN1" },
+        { id: "w2", fromBlock: "e2", fromPort: "Q", toBlock: "and_hands", toPort: "IN2" },
+        { id: "w3", fromBlock: "and_hands", fromPort: "Q", toBlock: "ton_ok", toPort: "IN" },
+        { id: "w4", fromBlock: "ton_ok", fromPort: "Q", toBlock: "and_press", toPort: "IN1" },
+        { id: "w5", fromBlock: "e3", fromPort: "Q", toBlock: "and_press", toPort: "IN2" },
+        { id: "w6", fromBlock: "and_press", fromPort: "Q", toBlock: "m3", toPort: "EN" },
+      ],
+    },
+  ];
+
+  return { FBD_PRESETS };
+});
+
+  </script>
+  <script>
+/**
+ * FBD Studio CEI 61131-3 — Contrôleur Éditeur Graphique & Runtime Temps Réel
+ * Relie : FBDEngine + FBDPresets + FT30402Driver (Web Serial & Serveur SCADA WS)
+ */
+(function () {
+  "use strict";
+
+  const { BLOCK_CATALOG, FBDRuntime, generateStructuredText } = window.FBDEngine;
+  const { FBD_PRESETS } = window.FBDPresets;
+  const { FT30402Driver } = window.FT30402Serial;
+  const $ = (id) => document.getElementById(id);
+
+  // =========================================================================
+  // ÉTAT APPLICATION
+  // =========================================================================
+  let graph = { blocks: [], wires: [] };
+  let runtime = new FBDRuntime(graph);
+  let isRunning = false;
+  let scanTimer = null;
+  let selectedBlockId = null;
+  let selectedWireId = null;
+  let wiringFrom = null; // { blockId, portId, type }
+  let mouseBoard = { x: 0, y: 0 };
+  let dragInfo = null;
+  let nextBlockSeq = 1;
+  let lastScadaSyncMs = 0;
+
+  // Entrées locales simulées + Tags SCADA reçus
+  const localInputs = { E1: false, E2: false, E3: false, E4: false, E5: false, E6: false, E7: false, E8: false };
+  const localAnalog = { EX: 320, EY: 500 };
+  const externalTags = { "PLC_PRG.nConsigne": 600, "PLC_PRG.bAuto": true };
+
+  // Physique locale simplifiée (si non connecté au SCADA / 30 402)
+  let localTankLevel = 320;
+  let localBarrierAngle = 0;
+  let currentSimModel = "tank";
+
+  // =========================================================================
+  // PILOTE 30 402 (WEB SERIAL + SERVEUR SCADA WEBSOCKET)
+  // =========================================================================
+  const driver = new FT30402Driver(
+    (connected, mode) => {
+      const btnSer = $("btnSerial");
+      const btnBr = $("btnScadaBridge");
+      const pill = $("pillConn");
+      if (connected && mode === "BRIDGE") {
+        btnSer.textContent = "🔌 30 402 (SIM)";
+        btnSer.classList.remove("btn-online");
+        btnBr.textContent = "🟢 SCADA OK";
+        btnBr.classList.add("btn-online");
+        pill.textContent = "SCADA WS";
+        pill.className = "pill bridge";
+      } else if (connected) {
+        btnSer.textContent = "🟢 30 402 ONLINE";
+        btnSer.classList.add("btn-online");
+        btnBr.textContent = "🌐 Serveur SCADA";
+        btnBr.classList.remove("btn-online");
+        pill.textContent = "USB 30402";
+        pill.className = "pill run";
+      } else {
+        btnSer.textContent = "🔌 30 402 (SIM)";
+        btnSer.classList.remove("btn-online");
+        btnBr.textContent = "🌐 Serveur SCADA";
+        btnBr.classList.remove("btn-online");
+        pill.textContent = "SIM LOCAL";
+        pill.className = "pill";
+      }
+    },
+    (bridgeData) => {
+      if (!bridgeData) return;
+      if (bridgeData.tags) {
+        Object.assign(externalTags, bridgeData.tags);
+        if (bridgeData.tags["PLC_PRG.nConsigne"] !== undefined && document.activeElement !== $("simSpSlider")) {
+          const sp = Number(bridgeData.tags["PLC_PRG.nConsigne"]);
+          $("simSpSlider").value = sp;
+          $("lblSimSp").textContent = String(Math.round(sp));
+        }
+      }
+      const pending = bridgeData.pending_plc_writes || {};
+      const ackKeys = Object.keys(pending);
+      if (ackKeys.length) {
+        Object.assign(externalTags, pending);
+        driver.sendPlcSync(null, ackKeys);
+      }
+      if (bridgeData.estop && isRunning) {
+        stopPlc();
+      }
+    }
+  );
+
+  // =========================================================================
+  // PALETTE & PRESETS
+  // =========================================================================
+  function buildPalette() {
+    const groups = new Map();
+    for (const [type, def] of Object.entries(BLOCK_CATALOG)) {
+      if (!groups.has(def.cat)) groups.set(def.cat, []);
+      groups.get(def.cat).push({ type, def });
+    }
+    const container = $("paletteList");
+    container.innerHTML = "";
+    for (const [cat, items] of groups.entries()) {
+      const sec = document.createElement("div");
+      sec.innerHTML = `<div class="pal-cat-title">${cat}</div><div class="pal-grid"></div>`;
+      const grid = sec.querySelector(".pal-grid");
+      for (const { type, def } of items) {
+        const b = document.createElement("button");
+        b.className = "pal-item";
+        b.style.borderLeftColor = def.color;
+        b.title = def.label;
+        b.textContent = def.short;
+        b.onclick = () => addBlock(type);
+        grid.appendChild(b);
+      }
+      container.appendChild(sec);
+    }
+  }
+
+  function buildPresetSelect() {
+    const sel = $("presetSelect");
+    sel.innerHTML = FBD_PRESETS.map((p) => `<option value="${p.id}">${p.name}</option>`).join("");
+    sel.onchange = () => loadPreset(sel.value);
+  }
+
+  function loadPreset(presetId) {
+    const p = FBD_PRESETS.find((x) => x.id === presetId) || FBD_PRESETS[0];
+    stopPlc();
+    graph = {
+      blocks: p.blocks.map((b) => ({ ...b, params: { ...(b.params || {}) } })),
+      wires: p.wires.map((w) => ({ ...w })),
+    };
+    currentSimModel = p.simModel || "tank";
+    $("chkLocalTank").checked = currentSimModel === "tank";
+    $("presetBanner").innerHTML = `<strong>${p.name}</strong> — ${p.description}`;
+    selectedBlockId = null;
+    selectedWireId = null;
+    wiringFrom = null;
+    localTankLevel = 320;
+    localBarrierAngle = 0;
+    rebuildRuntime(true);
+    renderAll();
+    renderInspector();
+  }
+
+  function addBlock(type) {
+    const def = BLOCK_CATALOG[type];
+    if (!def) return;
+    const id = `${type.toLowerCase()}_${nextBlockSeq++}_${Date.now().toString(36).slice(-3)}`;
+    const x = 140 + ((graph.blocks.length * 35) % 420);
+    const y = 80 + ((graph.blocks.length * 30) % 280);
+    graph.blocks.push({
+      id,
+      type,
+      x: Math.round(x / 10) * 10,
+      y: Math.round(y / 10) * 10,
+      label: def.short,
+      params: { ...def.defaultParams },
+    });
+    selectedBlockId = id;
+    selectedWireId = null;
+    rebuildRuntime(false);
+    renderAll();
+    renderInspector();
+  }
+
+  function deleteSelected() {
+    if (selectedWireId) {
+      graph.wires = graph.wires.filter((w) => w.id !== selectedWireId);
+      selectedWireId = null;
+      rebuildRuntime(false);
+      renderAll();
+      return;
+    }
+    if (selectedBlockId) {
+      graph.blocks = graph.blocks.filter((b) => b.id !== selectedBlockId);
+      graph.wires = graph.wires.filter((w) => w.fromBlock !== selectedBlockId && w.toBlock !== selectedBlockId);
+      selectedBlockId = null;
+      rebuildRuntime(false);
+      renderAll();
+      renderInspector();
+    }
+  }
+
+  function rebuildRuntime(fullReset) {
+    const prevState = fullReset ? {} : runtime.state;
+    runtime = new FBDRuntime(graph);
+    if (!fullReset) {
+      for (const b of runtime.blocks) {
+        if (prevState[b.id]) runtime.state[b.id] = prevState[b.id];
+      }
+    }
+  }
+
+  // =========================================================================
+  // RENDU BLOCS & FILS BÉZIER
+  // =========================================================================
+  function renderAll() {
+    renderBlocks();
+    renderWires();
+    updateLiveVisuals();
+  }
+
+  function renderBlocks() {
+    const layer = $("blockLayer");
+    layer.innerHTML = "";
+    for (const b of graph.blocks) {
+      const def = BLOCK_CATALOG[b.type];
+      if (!def) continue;
+
+      const el = document.createElement("div");
+      el.className = "fbd-block" + (b.id === selectedBlockId ? " selected" : "");
+      el.id = `blk-${b.id}`;
+      el.style.left = `${b.x}px`;
+      el.style.top = `${b.y}px`;
+
+      const inRows = def.inputs.map((inp) => `
+        <div class="port-row">
+          <span class="port-dot pin-in ${inp.type === "REAL" ? "num" : ""}"
+                data-role="in" data-block="${b.id}" data-port="${inp.id}" data-type="${inp.type}"
+                title="Entrée ${inp.label} (${inp.type})"></span>
+          <span>${inp.label}</span>
+        </div>`).join("");
+
+      const outRows = def.outputs.map((out) => `
+        <div class="port-row">
+          <span>${out.label}</span>
+          <span class="port-dot pin-out ${out.type === "REAL" ? "num" : ""}"
+                data-role="out" data-block="${b.id}" data-port="${out.id}" data-type="${out.type}"
+                title="Sortie ${out.label} (${out.type})"></span>
+        </div>`).join("");
+
+      el.innerHTML = `
+        <div class="blk-head" data-drag="${b.id}">
+          <span class="blk-type" style="background:${def.color}">${def.short}</span>
+          <span class="blk-title" title="${b.label || def.label}">${b.label || def.label}</span>
+        </div>
+        <div class="blk-body">
+          <div class="blk-col">${inRows}</div>
+          <div class="blk-col blk-col-out">${outRows}</div>
+        </div>
+        <div class="blk-live" id="live-${b.id}">—</div>
+      `;
+
+      el.addEventListener("mousedown", (e) => {
+        if (e.target.classList.contains("port-dot")) return;
+        selectedBlockId = b.id;
+        selectedWireId = null;
+        document.querySelectorAll(".fbd-block").forEach((n) => n.classList.toggle("selected", n.id === `blk-${b.id}`));
+        renderInspector();
+        renderWires();
+        if (e.target.closest(".blk-head")) {
+          dragInfo = {
+            block: b,
+            startX: e.clientX,
+            startY: e.clientY,
+            origX: b.x,
+            origY: b.y,
+          };
+        }
+      });
+
+      el.querySelectorAll(".port-dot").forEach((dot) => {
+        dot.addEventListener("click", (e) => {
+          e.stopPropagation();
+          onPortClick(dot.dataset.block, dot.dataset.port, dot.dataset.role, dot.dataset.type);
+        });
+      });
+
+      layer.appendChild(el);
+    }
+  }
+
+  function onPortClick(blockId, portId, role, type) {
+    if (role === "out") {
+      wiringFrom = { blockId, portId, type };
+      $("wireHint").textContent = `Câblage depuis ${blockId}.${portId} → cliquez un port d'entrée (ou Échap pour annuler)`;
+      renderWires();
+      highlightWiringPin();
+      return;
+    }
+    if (role === "in") {
+      if (wiringFrom) {
+        // Remplace tout fil déjà branché sur cette entrée
+        graph.wires = graph.wires.filter((w) => !(w.toBlock === blockId && w.toPort === portId));
+        graph.wires.push({
+          id: `w_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
+          fromBlock: wiringFrom.blockId,
+          fromPort: wiringFrom.portId,
+          toBlock: blockId,
+          toPort: portId,
+        });
+        wiringFrom = null;
+        $("wireHint").textContent = "Fil connecté ! Double-clic sur un fil pour le supprimer.";
+        rebuildRuntime(false);
+        renderWires();
+        highlightWiringPin();
+        updateLiveVisuals();
+      } else {
+        // Clic sur une entrée déjà câblée sans source active -> débranche le fil existant
+        const existing = graph.wires.find((w) => w.toBlock === blockId && w.toPort === portId);
+        if (existing) {
+          selectedWireId = existing.id;
+          selectedBlockId = null;
+          renderWires();
+        }
+      }
+    }
+  }
+
+  function highlightWiringPin() {
+    document.querySelectorAll(".port-dot.wiring").forEach((d) => d.classList.remove("wiring"));
+    if (!wiringFrom) return;
+    const sel = `.port-dot[data-role="out"][data-block="${wiringFrom.blockId}"][data-port="${wiringFrom.portId}"]`;
+    const el = document.querySelector(sel);
+    if (el) el.classList.add("wiring");
+  }
+
+  function getPinCenter(blockId, portId, role) {
+    const board = $("canvasBoard").getBoundingClientRect();
+    const sel = `.port-dot[data-role="${role}"][data-block="${blockId}"][data-port="${portId}"]`;
+    const dot = document.querySelector(sel);
+    if (!dot) return null;
+    const r = dot.getBoundingClientRect();
+    return {
+      x: r.left - board.left + r.width / 2,
+      y: r.top - board.top + r.height / 2,
+    };
+  }
+
+  function bezierPath(p1, p2) {
+    const dx = Math.max(40, Math.abs(p2.x - p1.x) * 0.5);
+    return `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} C ${(p1.x + dx).toFixed(1)} ${p1.y.toFixed(1)}, ${(p2.x - dx).toFixed(1)} ${p2.y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+
+  function renderWires() {
+    const svg = $("wireLayer");
+    let html = "";
+
+    for (const w of graph.wires) {
+      const p1 = getPinCenter(w.fromBlock, w.fromPort, "out");
+      const p2 = getPinCenter(w.toBlock, w.toPort, "in");
+      if (!p1 || !p2) continue;
+
+      const d = bezierPath(p1, p2);
+      const val = runtime.wireValues[w.id];
+      const isNum = typeof val === "number";
+      const cls = [
+        "wire-path",
+        isNum ? "num" : (val ? "bool-on" : ""),
+        w.id === selectedWireId ? "selected" : "",
+      ].join(" ");
+
+      html += `<path class="wire-path hit" data-wire="${w.id}" d="${d}"></path>`;
+      html += `<path class="${cls}" id="wire-${w.id}" data-wire="${w.id}" d="${d}"></path>`;
+
+      if (isNum) {
+        const mx = (p1.x + p2.x) / 2;
+        const my = (p1.y + p2.y) / 2;
+        const txt = Math.abs(val) >= 100 ? String(Math.round(val)) : Number(val).toFixed(1);
+        html += `
+          <g id="wpill-${w.id}">
+            <rect class="wire-pill-bg" x="${(mx - 20).toFixed(1)}" y="${(my - 9).toFixed(1)}" width="40" height="18"></rect>
+            <text class="wire-pill-txt" x="${mx.toFixed(1)}" y="${my.toFixed(1)}">${txt}</text>
+          </g>`;
+      }
+    }
+
+    if (wiringFrom) {
+      const p1 = getPinCenter(wiringFrom.blockId, wiringFrom.portId, "out");
+      if (p1) {
+        html += `<path class="wire-preview" d="${bezierPath(p1, mouseBoard)}"></path>`;
+      }
+    }
+
+    svg.innerHTML = html;
+    svg.querySelectorAll("[data-wire]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectedWireId = el.dataset.wire;
+        selectedBlockId = null;
+        document.querySelectorAll(".fbd-block").forEach((n) => n.classList.remove("selected"));
+        renderWires();
+      });
+      el.addEventListener("dblclick", (e) => {
+        e.stopPropagation();
+        graph.wires = graph.wires.filter((w) => w.id !== el.dataset.wire);
+        selectedWireId = null;
+        rebuildRuntime(false);
+        renderWires();
+      });
+    });
+  }
+
+  function updateLiveVisuals() {
+    $("lblCycleInfo").textContent = `Cycle: ${runtime.cycleCount} | Blocs: ${graph.blocks.length} | Fils: ${graph.wires.length}`;
+
+    // Mise à jour dynamique des blocs (valeurs live, barres TON/PID/CTU)
+    for (const b of graph.blocks) {
+      const liveEl = $(`live-${b.id}`);
+      const blkEl = $(`blk-${b.id}`);
+      if (!liveEl || !blkEl) continue;
+      const out = runtime.outputs[b.id] || {};
+      const st = runtime.state[b.id] || {};
+      const p = b.params || {};
+
+      let html = "";
+      let active = false;
+
+      if (b.type === "IN_BOOL") {
+        active = Boolean(out.Q);
+        html = `${p.source} = <b style="color:${active ? "#34d399" : "#64748b"}">${active ? "TRUE" : "FALSE"}</b>`;
+      } else if (b.type === "IN_ANALOG") {
+        html = `${p.source} = <b style="color:#38bdf8">${Math.round(Number(out.VAL ?? 0))}</b>`;
+      } else if (b.type === "CONST") {
+        html = `VAL = <b style="color:#cbd5e1">${p.value}</b>`;
+      } else if (b.type === "OUT_MOTOR") {
+        const idx = Math.max(0, Math.min(3, Number(String(p.target || "M1").replace("M", "")) - 1));
+        const m = runtime.motors[idx];
+        const lbl = ["ARRÊT", "◀ GAUCHE", "DROITE ▶", "FREIN"][m] || "ARRÊT";
+        active = m === 1 || m === 2;
+        html = `${p.target} : <b style="color:${active ? "#38bdf8" : "#64748b"}">${lbl}</b>`;
+      } else if (b.type === "OUT_LAMP") {
+        const idx = Math.max(0, Math.min(3, Number(String(p.target || "M2").replace("M", "")) - 1));
+        active = runtime.motors[idx] !== 0;
+        html = `${p.target} : <b style="color:${active ? "#34d399" : "#64748b"}">${active ? "MARCHE" : "ARRÊT"}</b>`;
+      } else if (b.type === "OUT_TAG") {
+        const val = runtime.publishedTags[p.tag];
+        html = `${p.tag} = <b style="color:#c084fc">${val === undefined ? "—" : val}</b>`;
+      } else if (["TON", "TOF", "TP"].includes(b.type)) {
+        const pt = Math.max(1, Number(p.ptMs ?? 2000));
+        const et = Number(out.ET || 0);
+        const pct = Math.min(100, Math.round((et / pt) * 100));
+        active = Boolean(out.Q);
+        html = `${et} / ${pt} ms (${active ? "Q=1" : "Q=0"})<div class="live-bar-track"><div class="live-bar-fill" style="width:${pct}%;background:${active ? "#10b981" : "#38bdf8"}"></div></div>`;
+      } else if (b.type === "CTU") {
+        const pv = Math.max(1, Number(p.pv ?? 5));
+        const cv = Number(out.CV || 0);
+        const pct = Math.min(100, Math.round((cv / pv) * 100));
+        active = Boolean(out.Q);
+        html = `CV ${cv} / PV ${pv}<div class="live-bar-track"><div class="live-bar-fill" style="width:${pct}%;background:${active ? "#10b981" : "#38bdf8"}"></div></div>`;
+      } else if (b.type === "PID") {
+        const u = Number(out.OUT || 0);
+        const err = Number(out.ERR || 0);
+        active = Boolean(out.UP || out.DN);
+        const pct = Math.min(100, Math.abs(u));
+        html = `OUT: <b style="color:#f472b6">${u.toFixed(1)}%</b> | ERR: ${err.toFixed(0)}<br>
+                <span style="font-size:9.5px">P:${st.lastP ?? 0} I:${st.lastI ?? 0} D:${st.lastD ?? 0}</span>
+                <div class="live-bar-track"><div class="live-bar-fill" style="width:${pct}%;background:${u >= 0 ? "#10b981" : "#f59e0b"}"></div></div>`;
+      } else if (b.type === "HYST") {
+        active = Boolean(out.Q_LOW || out.Q_HIGH);
+        html = `SP:${p.sp} ±${Math.round((p.band || 40) / 2)} | ${out.Q_LOW ? "▲ REMPL" : (out.Q_HIGH ? "▼ VID" : "STABLE")}`;
+      } else if (b.type === "CMP") {
+        active = Boolean(out.Q);
+        html = `${p.op || ">"} ${p.fallbackIn2} → <b style="color:${active ? "#34d399" : "#64748b"}">${active ? "TRUE" : "FALSE"}</b>`;
+      } else if (b.type === "MOV_AVG" || b.type === "SCALE") {
+        html = `OUT = <b style="color:#38bdf8">${out.OUT ?? 0}</b>`;
+      } else {
+        const q = out.Q !== undefined ? out.Q : out.Q1;
+        active = Boolean(q);
+        html = `Q = <b style="color:${active ? "#34d399" : "#64748b"}">${active ? "TRUE" : "FALSE"}</b>`;
+      }
+
+      liveEl.innerHTML = html;
+      blkEl.classList.toggle("active-out", active);
+
+      // Colorer les ports de sortie
+      const def = BLOCK_CATALOG[b.type];
+      if (def) {
+        for (const o of def.outputs) {
+          const dot = blkEl.querySelector(`.port-dot[data-role="out"][data-port="${o.id}"]`);
+          if (dot && o.type === "BOOL") {
+            dot.classList.toggle("bool-on", Boolean(out[o.id]));
+          }
+        }
+      }
+    }
+
+    // Mettre à jour couleur et étiquettes des fils sans reconstruire le DOM si possible
+    for (const w of graph.wires) {
+      const pathEl = $(`wire-${w.id}`);
+      if (!pathEl) continue;
+      const val = runtime.wireValues[w.id];
+      if (typeof val === "number") {
+        pathEl.classList.add("num");
+        const g = $(`wpill-${w.id}`);
+        if (g) {
+          const txt = Math.abs(val) >= 100 ? String(Math.round(val)) : Number(val).toFixed(1);
+          const tEl = g.querySelector("text");
+          if (tEl) tEl.textContent = txt;
+        }
+      } else {
+        pathEl.classList.toggle("bool-on", Boolean(val));
+      }
+    }
+
+    renderLocalIOStatus();
+  }
+
+  // =========================================================================
+  // INSPECTEUR DE BLOC (ÉDITION À CHAUD)
+  // =========================================================================
+  function renderInspector() {
+    const box = $("inspectorBox");
+    const b = graph.blocks.find((x) => x.id === selectedBlockId);
+    if (!b) {
+      box.innerHTML = `<div class="muted">Sélectionnez un bloc sur la feuille pour éditer ses paramètres (Kp/Ki/Kd, PT, seuil, broche E/S, Tag SCADA...).</div>`;
+      return;
+    }
+    const def = BLOCK_CATALOG[b.type];
+    const p = b.params;
+
+    const fields = [];
+    fields.push(`
+      <div class="insp-field">
+        <label>Étiquette du bloc</label>
+        <input id="inspLabel" value="${b.label || def.short}">
+      </div>`);
+
+    if (b.type === "IN_BOOL") {
+      fields.push(`
+        <div class="insp-field">
+          <label>Source (E1..E8 ou Tag SCADA)</label>
+          <input id="inspParam_source" list="dlBoolSrc" value="${p.source || "E1"}">
+          <datalist id="dlBoolSrc">
+            <option value="E1"><option value="E2"><option value="E3"><option value="E4">
+            <option value="E5"><option value="E6"><option value="E7"><option value="E8">
+            <option value="PLC_PRG.bAuto">
+          </datalist>
+        </div>`);
+    } else if (b.type === "IN_ANALOG") {
+      fields.push(`
+        <div class="insp-field">
+          <label>Source (EX, EY ou Tag SCADA)</label>
+          <input id="inspParam_source" list="dlAnaSrc" value="${p.source || "EX"}">
+          <datalist id="dlAnaSrc">
+            <option value="EX"><option value="EY">
+            <option value="PLC_PRG.nConsigne"><option value="PLC_PRG.nSeuilHaut">
+          </datalist>
+        </div>`);
+    } else if (b.type === "CONST") {
+      fields.push(numField("value", "Valeur constante", p.value ?? 0, 1));
+    } else if (b.type === "OUT_MOTOR" || b.type === "OUT_LAMP") {
+      fields.push(`
+        <div class="insp-field">
+          <label>Sortie 30 402</label>
+          <select id="inspParam_target">
+            ${["M1", "M2", "M3", "M4"].map((m) => `<option value="${m}" ${p.target === m ? "selected" : ""}>${m}</option>`).join("")}
+          </select>
+        </div>`);
+    } else if (b.type === "OUT_TAG") {
+      fields.push(`
+        <div class="insp-field">
+          <label>Nom du Tag publié vers SCADA</label>
+          <input id="inspParam_tag" value="${p.tag || "FBD.Out"}">
+        </div>`);
+    } else if (["TON", "TOF", "TP"].includes(b.type)) {
+      fields.push(numField("ptMs", "Durée PT (ms)", p.ptMs ?? 2000, 100));
+    } else if (b.type === "CTU") {
+      fields.push(numField("pv", "Seuil de comptage (PV)", p.pv ?? 5, 1));
+    } else if (b.type === "CMP") {
+      fields.push(`
+        <div class="insp-field">
+          <label>Opérateur</label>
+          <select id="inspParam_op">
+            ${[">", ">=", "<", "<=", "=="].map((op) => `<option value="${op}" ${p.op === op ? "selected" : ""}>${op}</option>`).join("")}
+          </select>
+        </div>`);
+      fields.push(numField("fallbackIn2", "Seuil par défaut (si IN2 non câblé)", p.fallbackIn2 ?? 500, 10));
+    } else if (b.type === "HYST") {
+      fields.push(numField("sp", "Consigne SP (si non câblée)", p.sp ?? 600, 10));
+      fields.push(numField("band", "Largeur bande hystérésis", p.band ?? 40, 5));
+    } else if (b.type === "SCALE") {
+      fields.push(numField("inMin", "Entrée Min", p.inMin ?? 0, 10));
+      fields.push(numField("inMax", "Entrée Max", p.inMax ?? 1000, 10));
+      fields.push(numField("outMin", "Sortie Min", p.outMin ?? 0, 1));
+      fields.push(numField("outMax", "Sortie Max", p.outMax ?? 100, 1));
+    } else if (b.type === "MOV_AVG") {
+      fields.push(numField("window", "Nombre d'échantillons (1..50)", p.window ?? 8, 1));
+    } else if (b.type === "PID") {
+      fields.push(numField("kp", "Gain Proportionnel (Kp)", p.kp ?? 0.45, 0.05));
+      fields.push(numField("ki", "Gain Intégral (Ki)", p.ki ?? 0.08, 0.01));
+      fields.push(numField("kd", "Gain Dérivé (Kd)", p.kd ?? 0.12, 0.02));
+      fields.push(numField("deadband", "Bande morte (Deadband)", p.deadband ?? 12, 2));
+      fields.push(numField("pwmPeriodMs", "Période PWM 3-points (ms)", p.pwmPeriodMs ?? 800, 100));
+    }
+
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="blk-type" style="background:${def.color}">${def.label}</span>
+        <button id="btnDelBlock" class="btn btn-danger btn-sm">🗑️ Suppr.</button>
+      </div>
+      ${fields.join("")}
+    `;
+
+    $("btnDelBlock").onclick = () => deleteSelected();
+    $("inspLabel").oninput = (e) => {
+      b.label = e.target.value;
+      const t = document.querySelector(`#blk-${b.id} .blk-title`);
+      if (t) t.textContent = b.label;
+    };
+
+    box.querySelectorAll("[id^='inspParam_']").forEach((inp) => {
+      const key = inp.id.replace("inspParam_", "");
+      const handler = () => {
+        const val = inp.type === "number" ? Number(inp.value) : inp.value;
+        b.params[key] = val;
+        // Applique à chaud dans le runtime sans perdre les mémoires
+        const rtBlk = runtime.blocks.find((x) => x.id === b.id);
+        if (rtBlk) rtBlk.params[key] = val;
+      };
+      inp.oninput = handler;
+      inp.onchange = handler;
+    });
+  }
+
+  function numField(key, label, val, step) {
+    return `
+      <div class="insp-field">
+        <label>${label}</label>
+        <input id="inspParam_${key}" type="number" step="${step}" value="${val}">
+      </div>`;
+  }
+
+  // =========================================================================
+  // BOUCLE DE SCAN AUTOMATE (50 ms = 20 Hz)
+  // =========================================================================
+  function stepCycle(dtMs = 50) {
+    const dt = dtMs / 1000.0;
+    const effInputs = {};
+    const effAnalog = {};
+
+    if (driver.connected) {
+      for (let i = 1; i <= 8; i++) effInputs[`E${i}`] = Boolean(driver.hwInputs[`E${i}`]);
+      effAnalog.EX = Number(driver.hwAnalog.EX || 0);
+      effAnalog.EY = Number(driver.hwAnalog.EY || 0);
+    } else {
+      // Physique locale optionnelle (Cuve / Barrière) pour tester sans serveur
+      if ($("chkLocalTank").checked && currentSimModel === "tank") {
+        if (runtime.motors[0] === 2) localTankLevel += 110 * dt;
+        if (runtime.motors[1] === 2) localTankLevel -= 95 * dt;
+        localTankLevel = Math.max(0, Math.min(1000, localTankLevel));
+        localAnalog.EX = Math.round(localTankLevel);
+        $("simExSlider").value = localAnalog.EX;
+        $("lblSimEx").textContent = String(localAnalog.EX);
+      } else if (currentSimModel === "barrier") {
+        if (runtime.motors[0] === 2) localBarrierAngle = Math.min(90, localBarrierAngle + 45 * dt);
+        if (runtime.motors[0] === 1) localBarrierAngle = Math.max(0, localBarrierAngle - 45 * dt);
+        localInputs.E2 = localBarrierAngle >= 88;
+        localInputs.E3 = localBarrierAngle <= 2;
+      }
+      for (let i = 1; i <= 8; i++) effInputs[`E${i}`] = Boolean(localInputs[`E${i}`]);
+      effAnalog.EX = localAnalog.EX;
+      effAnalog.EY = localAnalog.EY;
+    }
+
+    const res = runtime.step(dtMs, {
+      inputs: effInputs,
+      analog: effAnalog,
+      tags: externalTags,
+    });
+
+    driver.setMotors(res.motors[0], res.motors[1], res.motors[2], res.motors[3]);
+    if (driver.mode === "BRIDGE") {
+      const now = performance.now();
+      if (now - lastScadaSyncMs >= 60) {
+        lastScadaSyncMs = now;
+        driver.sendPlcSync({ "FBD.Running": isRunning, ...res.tags });
+      }
+    }
+
+    updateLiveVisuals();
+  }
+
+  function startPlc() {
+    if (isRunning) return;
+    isRunning = true;
+    $("btnRun").classList.add("active");
+    $("pillRun").textContent = "RUN";
+    $("pillRun").className = "pill run";
+    scanTimer = setInterval(() => stepCycle(50), 50);
+  }
+
+  function stopPlc() {
+    isRunning = false;
+    if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+    runtime.motors = [0, 0, 0, 0];
+    driver.setMotors(0, 0, 0, 0);
+    if (driver.mode === "BRIDGE") {
+      driver.sendPlcSync({ "FBD.Running": false });
+    }
+    $("btnRun").classList.remove("active");
+    $("pillRun").textContent = "STOP";
+    $("pillRun").className = "pill";
+    updateLiveVisuals();
+  }
+
+  // =========================================================================
+  // PANNEAU E/S LOCAL
+  // =========================================================================
+  function initLocalIO() {
+    const inpWrap = $("localInputs");
+    inpWrap.innerHTML = "";
+    for (let i = 1; i <= 8; i++) {
+      const btn = document.createElement("button");
+      btn.className = "io-btn";
+      btn.textContent = `E${i}`;
+      btn.dataset.e = `E${i}`;
+      btn.onclick = () => {
+        localInputs[`E${i}`] = !localInputs[`E${i}`];
+        renderLocalIOStatus();
+      };
+      inpWrap.appendChild(btn);
+    }
+
+    const mWrap = $("localMotors");
+    mWrap.innerHTML = "";
+    for (let m = 1; m <= 4; m++) {
+      const d = document.createElement("div");
+      d.className = "m-badge";
+      d.id = `locM${m}`;
+      d.textContent = `M${m}: 0`;
+      mWrap.appendChild(d);
+    }
+
+    $("simExSlider").oninput = (e) => {
+      localAnalog.EX = Number(e.target.value);
+      localTankLevel = localAnalog.EX;
+      $("lblSimEx").textContent = e.target.value;
+    };
+    $("simEySlider").oninput = (e) => {
+      localAnalog.EY = Number(e.target.value);
+      $("lblSimEy").textContent = e.target.value;
+    };
+    $("simSpSlider").oninput = (e) => {
+      const v = Number(e.target.value);
+      externalTags["PLC_PRG.nConsigne"] = v;
+      $("lblSimSp").textContent = String(v);
+    };
+  }
+
+  function renderLocalIOStatus() {
+    const inpSrc = driver.connected ? driver.hwInputs : localInputs;
+    $("localInputs").querySelectorAll(".io-btn").forEach((b) => {
+      b.classList.toggle("on", Boolean(inpSrc[b.dataset.e]));
+    });
+    if (driver.connected) {
+      $("simExSlider").value = driver.hwAnalog.EX;
+      $("lblSimEx").textContent = String(driver.hwAnalog.EX);
+      $("simEySlider").value = driver.hwAnalog.EY;
+      $("lblSimEy").textContent = String(driver.hwAnalog.EY);
+    }
+    const labels = ["0", "◀G", "D▶", "BRK"];
+    for (let m = 1; m <= 4; m++) {
+      const st = runtime.motors[m - 1] || 0;
+      const el = $(`locM${m}`);
+      el.textContent = `M${m}:${labels[st]}`;
+      el.classList.toggle("on", st === 1 || st === 2);
+    }
+  }
+
+  // =========================================================================
+  // ÉVÉNEMENTS GLOBAUX (DRAG, CLAVIER, MODALE ST, EXPORT/IMPORT)
+  // =========================================================================
+  function wireEvents() {
+    window.addEventListener("mousemove", (e) => {
+      const boardRect = $("canvasBoard").getBoundingClientRect();
+      mouseBoard.x = e.clientX - boardRect.left;
+      mouseBoard.y = e.clientY - boardRect.top;
+
+      if (dragInfo) {
+        const nx = Math.max(10, Math.round((dragInfo.origX + (e.clientX - dragInfo.startX)) / 10) * 10);
+        const ny = Math.max(10, Math.round((dragInfo.origY + (e.clientY - dragInfo.startY)) / 10) * 10);
+        dragInfo.block.x = nx;
+        dragInfo.block.y = ny;
+        const el = $(`blk-${dragInfo.block.id}`);
+        if (el) { el.style.left = `${nx}px`; el.style.top = `${ny}px`; }
+        renderWires();
+      } else if (wiringFrom) {
+        renderWires();
+      }
+    });
+
+    window.addEventListener("mouseup", () => { dragInfo = null; });
+
+    $("canvasViewport").addEventListener("click", (e) => {
+      if (e.target === $("canvasViewport") || e.target === $("canvasBoard")) {
+        wiringFrom = null;
+        selectedBlockId = null;
+        selectedWireId = null;
+        highlightWiringPin();
+        document.querySelectorAll(".fbd-block").forEach((n) => n.classList.remove("selected"));
+        renderWires();
+        renderInspector();
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA") return;
+      if (e.key === "Delete" || e.key === "Backspace") {
+        e.preventDefault();
+        deleteSelected();
+      } else if (e.key === "Escape") {
+        wiringFrom = null;
+        highlightWiringPin();
+        renderWires();
+        $("stModal").classList.add("hidden");
+      }
+    });
+
+    // Connexions 30 402 & SCADA
+    $("btnSerial").onclick = async () => {
+      if (driver.connected && driver.mode === "SERIAL") {
+        await driver.disconnect();
+      } else {
+        try { await driver.connect(); } catch (err) {
+          if (err.name !== "NotFoundError") alert(err.message);
+        }
+      }
+    };
+    $("btnScadaBridge").onclick = async () => {
+      if (driver.mode === "BRIDGE") {
+        driver.disconnectBridge();
+      } else {
+        try { await driver.connectBridge(null, "FBD Studio (Logigramme)"); } catch (err) {
+          alert(err.message);
+        }
+      }
+    };
+
+    // RUN / STOP / PAS / RESET
+    $("btnRun").onclick = startPlc;
+    $("btnStop").onclick = stopPlc;
+    $("btnStep").onclick = () => stepCycle(50);
+    $("btnReset").onclick = () => {
+      stopPlc();
+      localTankLevel = 320;
+      localBarrierAngle = 0;
+      runtime.reset();
+      updateLiveVisuals();
+      renderWires();
+    };
+
+    // Modale Code ST équivalent
+    $("btnShowST").onclick = () => {
+      const st = generateStructuredText(graph, "PLC_PRG");
+      $("stCodePre").textContent = st.fullCode;
+      $("stModal").classList.remove("hidden");
+    };
+    $("btnCloseST").onclick = () => $("stModal").classList.add("hidden");
+    $("btnCopyST").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText($("stCodePre").textContent);
+        $("btnCopyST").textContent = "✅ Copié !";
+        setTimeout(() => { $("btnCopyST").textContent = "📋 Copier"; }, 1400);
+      } catch (_) {}
+    };
+
+    // Export / Import / Vider
+    $("btnExportJson").onclick = () => {
+      const blob = new Blob([JSON.stringify(graph, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "projet_fbd_30402.json";
+      a.click();
+    };
+    $("btnImportJson").onclick = () => $("fileImport").click();
+    $("fileImport").onchange = (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (Array.isArray(parsed.blocks) && Array.isArray(parsed.wires)) {
+            stopPlc();
+            graph = parsed;
+            rebuildRuntime(true);
+            renderAll();
+            renderInspector();
+          }
+        } catch (err) {
+          alert("JSON FBD invalide : " + err.message);
+        }
+      };
+      r.readAsText(f);
+      e.target.value = "";
+    };
+    $("btnClear").onclick = () => {
+      stopPlc();
+      graph = { blocks: [], wires: [] };
+      selectedBlockId = null;
+      selectedWireId = null;
+      rebuildRuntime(true);
+      renderAll();
+      renderInspector();
+    };
+  }
+
+  // Initialisation
+  buildPalette();
+  buildPresetSelect();
+  initLocalIO();
+  wireEvents();
+  loadPreset("pid_tank");
+})();
+
+  </script>
+</body>
+</html>

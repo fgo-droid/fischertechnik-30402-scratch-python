@@ -1,0 +1,472 @@
+/* ==========================================================================
+   FT-View — Éditeur & Runtime de Synoptiques Industriels (Onglet SCADA)
+   Inclut les animations SVG industrielles, popups flottants et 3 thèmes.
+   ========================================================================== */
+
+.ftv-root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  min-height: calc(100vh - 135px);
+}
+
+.ftv-root.ftv-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: var(--bg-root);
+  padding: 8px 10px;
+  min-height: 100vh;
+}
+
+.ftv-root.ftv-mode-runtime .ftv-edit-only {
+  display: none !important;
+}
+
+/* ---------------- TOOLBAR ---------------- */
+.ftv-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 10px;
+}
+
+.ftv-tb-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ftv-mode-switch {
+  display: inline-flex;
+  background: var(--bg-root);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.ftv-inline-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+/* ---------------- WORKSPACE 3 COLONNES ---------------- */
+.ftv-workspace {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* PALETTE GAUCHE */
+.ftv-palette {
+  width: 215px;
+  flex-shrink: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px;
+  overflow-y: auto;
+  max-height: calc(100vh - 195px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ftv-pal-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+
+.ftv-pal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.ftv-pal-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 4px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  cursor: grab;
+  transition: border-color 0.12s, background 0.12s;
+  text-align: center;
+}
+
+.ftv-pal-item:hover {
+  border-color: var(--accent);
+  background: var(--bg-hover);
+}
+
+.ftv-pal-ico { font-size: 16px; line-height: 1; }
+.ftv-pal-lbl { font-size: 10.5px; line-height: 1.15; }
+
+/* STAGE CENTRAL */
+.ftv-stage-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ftv-pipe-hint {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.ftv-canvas-box {
+  flex: 1;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 460px;
+}
+
+#ftvSvg {
+  width: 100%;
+  height: 100%;
+  max-height: calc(100vh - 255px);
+  display: block;
+  user-select: none;
+  touch-action: none;
+}
+
+.ftv-fullscreen #ftvSvg {
+  max-height: calc(100vh - 145px);
+}
+
+.ftv-comp.ftv-editable { cursor: move; }
+.ftv-comp.ftv-clickable { cursor: pointer; }
+.ftv-comp.ftv-clickable:hover { filter: brightness(1.1); }
+.ftv-resize-handle { cursor: nwse-resize; }
+
+/* BANDEAU ALARME INLINE */
+.ftv-alarm-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-muted);
+}
+
+.ftv-alarm-strip.crit {
+  background: #b91c1c;
+  border-color: #ef4444;
+  color: #ffffff;
+}
+
+/* BARRE MULTI-VUES (BAS D'ÉCRAN STYLE RSVIEW) */
+.ftv-views-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 8px;
+  flex-wrap: wrap;
+}
+
+.ftv-views-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ftv-view-tab {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ftv-view-tab:hover { border-color: var(--accent); }
+.ftv-view-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0b1120;
+}
+
+.ftv-views-edit-btns {
+  display: flex;
+  gap: 4px;
+}
+
+/* INSPECTEUR DROITE */
+.ftv-inspector {
+  width: 265px;
+  flex-shrink: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+  overflow-y: auto;
+  max-height: calc(100vh - 195px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ftv-insp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+
+.ftv-insp-title { font-weight: 700; margin-bottom: 6px; }
+.ftv-insp-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+.ftv-insp-section:last-child { border-bottom: none; }
+.ftv-insp-sub {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--accent);
+}
+
+.ftv-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.ftv-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ftv-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.ftv-grid-4 label { display: flex; flex-direction: column; gap: 2px; font-size: 10.5px; color: var(--text-muted); }
+
+/* ---------------- POPUPS FLOTTANTS DÉPLAÇABLES ---------------- */
+.ftv-popup {
+  position: fixed;
+  z-index: 950;
+  background: var(--bg-card);
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.ftv-popup-head {
+  background: linear-gradient(90deg, #0f172a, #1d4ed8);
+  color: #ffffff;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: move;
+  user-select: none;
+}
+
+.ftv-popup-close {
+  background: rgba(255, 255, 255, 0.16);
+  border: none;
+  color: #fff;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.ftv-popup-close:hover { background: #ef4444; }
+
+.ftv-popup-body {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ftv-trend-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ftv-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ftv-trend-readout {
+  background: var(--bg-root);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 8px;
+  text-align: center;
+}
+
+.ftv-fp-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+.ftv-fp-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.ftv-fp-force {
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+}
+
+/* ---------------- THÈME RÉTRO RSVIEW 98 (CLIN D'ŒIL WINDOWS 98) ---------------- */
+.ftv-root.theme-rsview98 .ftv-canvas-box {
+  border: 3px inset #ffffff;
+  border-radius: 0;
+  background: #3b7a80;
+}
+
+.ftv-root.theme-rsview98 .ftv-views-bar {
+  background: #c0c0c0;
+  border: 2px outset #ffffff;
+  border-radius: 0;
+}
+
+.ftv-root.theme-rsview98 .ftv-view-tab {
+  background: #c0c0c0;
+  color: #000000;
+  border: 2px outset #ffffff;
+  border-radius: 0;
+  font-family: "MS Sans Serif", Tahoma, sans-serif;
+}
+
+.ftv-root.theme-rsview98 .ftv-view-tab.active {
+  background: #e2e8f0;
+  border: 2px solid #00aa00;
+  color: #000000;
+}
+
+.ftv-root.theme-rsview98 .ftv-alarm-strip {
+  border-radius: 0;
+  border: 2px inset #ffffff;
+}
+
+.ftv-root.theme-rsview98 .ftv-popup {
+  background: #c0c0c0;
+  color: #000000;
+  border: 2px outset #ffffff;
+  border-radius: 0;
+}
+
+.ftv-root.theme-rsview98 .ftv-popup-head {
+  background: linear-gradient(90deg, #000080, #1084d0);
+}
+
+.ftv-root.theme-rsview98 .ftv-popup-close {
+  background: #c0c0c0;
+  color: #000;
+  border: 2px outset #fff;
+  border-radius: 0;
+}
+
+/* ---------------- ANIMATIONS SVG INDUSTRIELLES ---------------- */
+@keyframes ftvFlow {
+  from { stroke-dashoffset: 36; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes ftvFlowRev {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 36; }
+}
+@keyframes ftvSpinCW {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes ftvSpinCCW {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+@keyframes ftvAgitator {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.25); }
+}
+@keyframes ftvScrewR {
+  from { transform: translateX(0px); }
+  to { transform: translateX(16px); }
+}
+@keyframes ftvScrewL {
+  from { transform: translateX(16px); }
+  to { transform: translateX(0px); }
+}
+@keyframes ftvBlinkSoft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.ftv-pipe-flow { animation: ftvFlow 0.7s linear infinite; }
+.ftv-pipe-flow-rev { animation: ftvFlowRev 0.7s linear infinite; }
+.ftv-spin-cw { animation: ftvSpinCW 1.1s linear infinite; }
+.ftv-spin-ccw { animation: ftvSpinCCW 1.1s linear infinite; }
+.ftv-agitator-spin { animation: ftvAgitator 0.55s ease-in-out infinite; }
+.ftv-screw-right { animation: ftvScrewR 0.6s linear infinite; }
+.ftv-screw-left { animation: ftvScrewL 0.6s linear infinite; }
+.ftv-blink-soft { animation: ftvBlinkSoft 0.9s ease-in-out infinite; }
+.ftv-flow-vert { animation: ftvBlinkSoft 0.4s linear infinite; }

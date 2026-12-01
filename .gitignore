@@ -8,6 +8,16 @@ venv/
 # Dossier photos local
 Photos-1-001/
 
+# Base SQLite Historien SCADA (générée à l'exécution)
+scada_server/*.db
+scada_server/*.db-wal
+scada_server/*.db-shm
+
+# Packaging & Build
+dist/
+build/
+*.egg-info/
+
 # IDE & OS
 .vscode/
 .idea/

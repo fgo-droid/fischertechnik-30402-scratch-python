@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ft30402-scada-kit"
+version = "2.1.0"
+description = "Kit pédagogique complet Scratch (TurboWarp), Python, Studios CEI 61131-3, Serveur SCADA ISA-101 / FT-View et MCP pour l'interface fischertechnik Intelligent Interface 30 402."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "pyserial>=3.5",
+    "starlette>=0.36.0",
+    "uvicorn>=0.27.0",
+    "wsproto>=1.2.0",
+]
+
+[project.optional-dependencies]
+mcp = [
+    "mcp>=1.10.0",
+    "httpx>=0.27.0",
+]
+ai = [
+    "google-genai>=3.2.0",
+]
+all = [
+    "mcp>=1.10.0",
+    "httpx>=0.27.0",
+    "google-genai>=3.2.0",
+]
+
+[project.scripts]
+ft30402-scada = "scada_server.server:main"
+ft30402-mcp = "mcp_server.ft30402_mcp:main"
+
+[tool.setuptools]
+py-modules = ["ft30402", "lancer_scada"]
+
+[tool.setuptools.packages.find]
+include = ["scada_server*", "mcp_server*"]
+
+[tool.setuptools.package-data]
+scada_server = ["web/*"]
+mcp_server = ["*.mjs", "*.json", "*.md"]

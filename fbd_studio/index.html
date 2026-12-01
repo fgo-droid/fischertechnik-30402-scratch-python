@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FBD Studio CEI 61131-3 — Logigramme & PID [fischertechnik 30 402]</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- =================================================================== -->
+  <!-- BARRE SUPÉRIEURE                                                    -->
+  <!-- =================================================================== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">FBD</div>
+      <div>
+        <div class="brand-title">FBD Studio — CEI 61131-3</div>
+        <div class="brand-sub">Logigramme, Régulation PID &amp; Générateur ST [30 402]</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button id="btnSerial" class="btn" title="Connecter directement le 30 402 en Web Serial">🔌 30 402 (SIM)</button>
+      <button id="btnScadaBridge" class="btn" title="Connecter au Serveur SCADA Python (ws://127.0.0.1:8402/ws)">🌐 Serveur SCADA</button>
+      <span class="sep"></span>
+      <button id="btnRun" class="btn btn-ok">▶ RUN</button>
+      <button id="btnStop" class="btn btn-danger">⏹ STOP</button>
+      <button id="btnStep" class="btn" title="Exécuter 1 cycle de 50 ms">⏭ PAS</button>
+      <button id="btnReset" class="btn" title="Réinitialiser les mémoires (timers, PID, bascules)">🔄 RESET</button>
+      <span class="sep"></span>
+      <select id="presetSelect" class="input" title="Charger un projet pré-câblé"></select>
+      <span class="sep"></span>
+      <button id="btnShowST" class="btn btn-primary" title="Afficher le code Structured Text IEC 61131-3 équivalent">📜 Voir Code ST</button>
+      <button id="btnExportJson" class="btn" title="Exporter le schéma (.json)">💾</button>
+      <button id="btnImportJson" class="btn" title="Importer un schéma (.json)">📂</button>
+      <button id="btnClear" class="btn" title="Vider la feuille">🗑️</button>
+      <input id="fileImport" type="file" accept=".json" style="display:none">
+    </div>
+
+    <div class="status-pills">
+      <span id="pillRun" class="pill">STOP</span>
+      <span id="pillConn" class="pill">SIM LOCAL</span>
+    </div>
+  </header>
+
+  <!-- =================================================================== -->
+  <!-- ESPACE DE TRAVAIL 3 COLONNES                                        -->
+  <!-- =================================================================== -->
+  <main class="workspace">
+    <!-- COLONNE GAUCHE : PALETTE DE BLOCS -->
+    <aside class="panel panel-left">
+      <div class="panel-head">🧩 Palette de Blocs FBD</div>
+      <div class="panel-hint">Cliquez un bloc pour l'ajouter sur la feuille. Cliquez un port <b>sortie → entrée</b> pour câbler.</div>
+      <div id="paletteList" class="palette-list"></div>
+    </aside>
+
+    <!-- CENTRE : FEUILLE DE CÂBLAGE INTERACTIVE -->
+    <section class="canvas-col">
+      <div id="presetBanner" class="preset-banner"></div>
+      <div id="canvasViewport" class="canvas-viewport">
+        <div id="canvasBoard" class="canvas-board">
+          <svg id="wireLayer" class="wire-layer"></svg>
+          <div id="blockLayer" class="block-layer"></div>
+        </div>
+      </div>
+      <div class="canvas-footer">
+        <span id="wireHint">Astuce : cliquez une sortie (droite) puis une entrée (gauche) pour relier • Double-clic sur un fil pour le supprimer • Touche Suppr pour effacer le bloc sélectionné</span>
+        <span class="mono" id="lblCycleInfo">Cycle: 0 | Blocs: 0 | Fils: 0</span>
+      </div>
+    </section>
+
+    <!-- COLONNE DROITE : INSPECTEUR + SIMULATEUR LOCAL -->
+    <aside class="panel panel-right">
+      <div class="panel-head">🔧 Inspecteur de Bloc</div>
+      <div id="inspectorBox" class="inspector-box">
+        <div class="muted">Sélectionnez un bloc sur la feuille pour éditer ses paramètres (Kp/Ki/Kd, PT, seuil, broche E/S, Tag SCADA...).</div>
+      </div>
+
+      <div class="panel-head" style="margin-top:6px;">
+        <span>🎛️ Bornier 30 402 &amp; Sim. Locale</span>
+        <label class="chk-mini"><input id="chkLocalTank" type="checkbox" checked> Physique Cuve</label>
+      </div>
+      <div class="io-panel">
+        <div class="io-sub">Entrées E1..E8</div>
+        <div id="localInputs" class="io-grid-8"></div>
+
+        <div class="io-sub">Analogiques EX / EY</div>
+        <label class="slider-row">
+          <span class="mono">EX</span>
+          <input id="simExSlider" type="range" min="0" max="1000" value="320">
+          <span class="mono" id="lblSimEx">320</span>
+        </label>
+        <label class="slider-row">
+          <span class="mono">EY</span>
+          <input id="simEySlider" type="range" min="0" max="1000" value="500">
+          <span class="mono" id="lblSimEy">500</span>
+        </label>
+        <label class="slider-row">
+          <span class="mono" title="Tag PLC_PRG.nConsigne (synchronisé avec SCADA si connecté)">SP</span>
+          <input id="simSpSlider" type="range" min="0" max="1000" value="600">
+          <span class="mono" id="lblSimSp">600</span>
+        </label>
+
+        <div class="io-sub">Sorties Moteurs M1..M4</div>
+        <div id="localMotors" class="motors-row"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MODALE CODE ST ÉQUIVALENT -->
+  <div id="stModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>📜 Code Structured Text (IEC 61131-3) généré — Compatible CODESYS Studio</span>
+        <div class="row">
+          <button id="btnCopyST" class="btn btn-primary btn-sm">📋 Copier</button>
+          <button id="btnCloseST" class="btn btn-sm">✕ Fermer</button>
+        </div>
+      </div>
+      <pre id="stCodePre" class="st-pre"></pre>
+    </div>
+  </div>
+
+  <script src="../codesys_studio/ft30402_serial.js"></script>
+  <script src="./fbd_engine.js"></script>
+  <script src="./fbd_presets.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

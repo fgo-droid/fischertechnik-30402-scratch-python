@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "ft30402-scada": {
+      "command": "python",
+      "args": [
+        "-m",
+        "mcp_server.ft30402_mcp"
+      ],
+      "cwd": "C:/CoderDojo/AntiGravity/FischerTechnik",
+      "env": {
+        "FT30402_SCADA_URL": "http://127.0.0.1:8402"
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="76" height="86" viewBox="0 0 76 86">
+        <circle cx="38" cy="36" r="28" fill="#1e293b" stroke="#94a3b8" stroke-width="2.5"/>
+        <circle cx="38" cy="36" r="21" fill="#ef4444" stroke="#0f172a" stroke-width="1.5"/>
+        <circle cx="31" cy="28" r="6" fill="#ffffff" opacity="0.35"/>
+        <text x="38" y="80" text-anchor="middle" font-size="11" font-weight="bold" font-family="sans-serif" fill="#e2e8f0">ALARME</text>
+        </svg>
